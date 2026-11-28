@@ -17,10 +17,11 @@ Términos del dominio, con el sentido preciso que tienen en las reglas y en el m
 | **Cuota** | Importe mensual que debe un alumno por un mes abierto. Guarda el monto y el descuento vigentes al generarse. | RN-02, RN-03, RN-06 |
 | **Recargo** | Importe porcentual que se suma al saldo impago de una cuota vencida. Hasta dos escalones. | RN-08, RN-09 |
 | **Condonación** | Decisión del administrador de no aplicar un recargo, con motivo. | RN-10 |
-| **Ajuste** | Modificación manual del importe de una cuota o deuda, con valor anterior, nuevo y motivo. | RN-33 |
+| **Ajuste** | Modificación manual del importe de una cuota, con valor anterior, nuevo y motivo. Las demás deudas no se ajustan: se anulan. | RN-33 |
 | **Saldo** | Lo que falta pagar de una cuota o recargo. | RN-13, RN-20 |
 | **Deuda** | Suma de saldos impagos de un alumno. | RN-32, RN-49 |
-| **Saldo a favor** | Importe pagado por adelantado que todavía no se imputó a ninguna cuota. | RN-15 |
+| **Saldo a favor** | Importe pagado en el concepto cuotas que todavía no se imputó ni se devolvió. Solo existe en las cuotas. | RN-14, RN-15 |
+| **Devolución** | Reintegro a la familia de un saldo a favor, con fecha, forma, importe y motivo. Resta en la recaudación del mes. | RN-50, RN-63 |
 | **Operación** | Ingreso de dinero registrado una vez (un efectivo o una transferencia), que puede repartirse entre hermanos. | RN-16 |
 | **Pago** | Parte de una operación asignada a un alumno y a un concepto. Cada pago genera un recibo. | RN-16, RN-19 |
 | **Concepto** | Lo que se cobra: cuotas, un evento o un pedido de indumentaria. Cada concepto tiene su deuda y su recaudación. | RN-14, RN-60 |

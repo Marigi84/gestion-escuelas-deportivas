@@ -39,6 +39,7 @@ Casos de uso de la v1.0 por actor. Los marcados con ⭐ son los principales: se 
 | CU-15 ⭐ | Registrar un pago | RF-12, RF-13 | RN-11 a RN-16, RN-19, RN-62 |
 | CU-16 ⭐ | Registrar un pago sin conexión y sincronizarlo | RF-12, RF-17 | RN-17 |
 | CU-17 | Anular un pago o un recibo | RF-12, RF-13 | RN-18, RN-23 |
+| CU-28 | Registrar la devolución de un saldo a favor | RF-12 | RN-50, RN-63 |
 | CU-18 | Compartir un recibo por WhatsApp | RF-13 | RN-24 |
 | CU-19 | Ver el dashboard | RF-15 | RN-49, RN-50 |
 | CU-20 | Sacar listados y reportes (por categoría, deudores, recaudación, altas y bajas) | RF-04, RF-15 | RN-51 a RN-54 |
@@ -117,6 +118,7 @@ flowchart LR
             CU15(["CU-15 Registrar un pago"])
             CU16(["CU-16 Registrar un pago sin conexión"])
             CU17(["CU-17 Anular un pago o recibo"])
+            CU28(["CU-28 Devolver un saldo a favor"])
             CU18(["CU-18 Compartir un recibo"])
         end
         subgraph REP["Consultas y configuración"]
@@ -130,7 +132,7 @@ flowchart LR
     A --- CU05 & CU06 & CU07 & CU08
     A --- CU09 & CU10 & CU11 & CU12
     A --- CU13 & CU14
-    A --- CU15 & CU16 & CU17 & CU18
+    A --- CU15 & CU16 & CU17 & CU28 & CU18
     A --- CU19 & CU20 & CU26 & CU27 & CU21
     CU16 -. "«include»" .-> CU15
     CU07 -. "«extend»" .-> CU05
@@ -175,7 +177,7 @@ Cada caso detallado sigue esta plantilla:
 **Flujos alternativos**
 
 - 2a. El alumno no tiene deuda: se muestra "al día".
-- 2b. El alumno tiene saldo a favor: se muestra aparte, debajo de la deuda. *Lee: pago, imputación.*
+- 2b. El alumno tiene saldo a favor: se muestra aparte, debajo de la deuda. *Lee: pago, imputación, devolución.*
 - 2c. Hay pagos pendientes de sincronizar (CU-16): no se muestran hasta que el servidor los confirma.
 
 **Excepciones**
@@ -283,11 +285,11 @@ Cada caso detallado sigue esta plantilla:
 
 1. El administrador elige la forma de pago, el importe total, la fecha de pago (por defecto, hoy) y una descripción opcional. *Lee: forma de pago de la escuela.*
 2. Elige los alumnos y, para cada uno, el concepto y el importe: cuotas, un evento o un pedido. El sistema muestra la deuda de cada concepto. *Lee: cuota, recargo, inscripción a evento, pedido, imputación.*
-3. El sistema controla que la suma de las partes sea igual al importe total.
+3. El sistema controla que la suma de las partes sea igual al importe total, y que la parte de un evento o un pedido no supere su saldo pendiente (RN-14).
 4. El sistema verifica si hay una operación con el mismo importe, la misma fecha y los mismos alumnos, y si la hay, pregunta si ya se cargó. *Lee: operación, pago.*
 5. El administrador confirma. En una sola transacción, el sistema:
     1. crea la operación y un pago por cada parte; *Escribe: operación, pago.*
-    2. imputa cada pago: en cuotas, de la deuda más antigua a la más nueva; en eventos y pedidos, a esa deuda; lo que sobra queda como saldo a favor; *Escribe: imputación.*
+    2. imputa cada pago: en cuotas, de la deuda más antigua a la más nueva; en eventos y pedidos, a esa deuda; en cuotas, lo que sobra queda como saldo a favor; *Escribe: imputación.*
     3. emite un recibo por pago con el siguiente número de la escuela; *Escribe: recibo, numerador.*
     4. registra la auditoría. *Escribe: auditoría.*
 6. El sistema muestra los recibos emitidos.
@@ -334,7 +336,7 @@ Cada caso detallado sigue esta plantilla:
 
 - 4a. El identificador ya se había recibido (doble envío): el servidor responde con la operación existente y no la duplica.
 - 5a. El servidor detecta un posible duplicado (RN-12): la operación queda **en espera** hasta que el administrador la confirme o la descarte.
-- 5b. La deuda cambió mientras tanto (por ejemplo, otro administrador cobró lo mismo): el sistema imputa a lo que quede pendiente y lo que sobra queda como saldo a favor. El administrador ve el resultado y puede anular (CU-17).
+- 5b. La deuda cambió mientras tanto (por ejemplo, otro administrador cobró lo mismo): el sistema imputa a lo que quede pendiente. En cuotas, lo que sobra queda como saldo a favor; en un evento o un pedido, la operación queda **en espera**, porque no se puede pagar más que el saldo (RN-14). El administrador ve el resultado y puede anular (CU-17).
 
 **Excepciones**
 

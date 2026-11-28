@@ -32,7 +32,7 @@ Las tablas globales no tienen `escuela_id`: escuela, usuario, tutor, disciplina,
 
 ### 1.3 Atributos multivaluados
 
-Los escalones de recargo (de la configuración y del mes) se guardan en tablas propias, con una fila por escalón. Cumple la primera forma normal y permite validar cada escalón por separado.
+Los escalones de recargo (de la configuración y del mes) se guardan en tablas propias, con una fila por escalón. Cumple la primera forma normal y permite validar cada escalón por separado. El segundo escalón es opcional: si no tiene fila, no hay segundo recargo (RN-09).
 
 ### 1.4 Imputación a cuatro tipos de deuda
 
@@ -51,7 +51,7 @@ Los estados se guardan como texto con una restricción `CHECK` que enumera los v
 
 ### 1.7 Atributos derivados
 
-Categoría, activo, deudor, saldo, saldo a favor y participantes **no se guardan**: se calculan con consultas o vistas (principio 3 del [modelo conceptual](index.md)).
+Categoría, activo, deudor, saldo, saldo a favor (importe menos lo imputado y lo devuelto) y participantes **no se guardan**: se calculan con consultas o vistas (principio 3 del [modelo conceptual](index.md)).
 
 ### 1.8 Tipos y nombres
 
@@ -104,7 +104,7 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 | escuela_id | bigint | No | PK, FK → configuracion | |
 | escalon | smallint | No | PK | 1 o 2 (RN-09) |
 | porcentaje | numeric(5,2) | No | | RN-08 |
-| dia | smallint | No | | Día del mes en que se aplica |
+| dia | smallint | Sí | | Día fijo del mes. Vacío: se aplica al vencer (RN-09). |
 
 #### disciplina
 
@@ -201,6 +201,7 @@ Las columnas de contraseña y bloqueo se agregan en este paso porque el DER las 
 | escuela_id | bigint | No | FK → escuela | |
 | recibida_en | timestamptz | No | | |
 | estado | varchar(20) | No | | `pendiente`, `aprobada`, `rechazada` (RN-27) |
+| dni_alumno | varchar(12) | Sí | | Copia del DNI del formulario, para avisar si hay otra preinscripción pendiente del mismo alumno (RN-29). Se vacía junto con `datos`. |
 | datos | jsonb | Sí | | Datos del formulario tal como llegaron. Se vacía al aprobar, y en las rechazadas a los 30 días (RN-27). |
 | resuelta_por | bigint | Sí | FK → usuario | |
 | resuelta_en | timestamptz | Sí | | |
@@ -453,6 +454,24 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 | anulado_en | timestamptz | Sí | | |
 | motivo_anulacion | varchar(200) | Sí | | |
 
+#### devolucion
+
+| Columna | Tipo | Nulo | Clave | Observación |
+|---|---|---|---|---|
+| id | bigint | No | PK | |
+| escuela_id | bigint | No | | |
+| pago_id | bigint | No | FK (escuela_id, pago_id) → pago | Solo pagos del concepto cuotas (RN-63) |
+| forma_pago_id | smallint | No | FK (escuela_id, forma_pago_id) → escuela_forma_pago | Efectivo o transferencia |
+| fecha_devolucion | date | No | | Mes en que resta de la recaudación (RN-50) |
+| importe | numeric(12,2) | No | | No supera el saldo a favor del pago |
+| motivo | varchar(200) | No | | RN-63 |
+| registrada_por | bigint | No | FK → usuario | |
+| registrada_en | timestamptz | No | | |
+| estado | varchar(20) | No | | `vigente`, `anulada` (si se registró por error) |
+| anulada_por | bigint | Sí | FK → usuario | |
+| anulada_en | timestamptz | Sí | | |
+| motivo_anulacion | varchar(200) | Sí | | |
+
 #### numerador_recibo
 
 | Columna | Tipo | Nulo | Clave | Observación |
@@ -479,7 +498,7 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 
 | Elemento del DER | Tabla o columna |
 |---|---|
-| 23 entidades | 23 tablas con el mismo nombre |
+| 24 entidades | 24 tablas con el mismo nombre |
 | Recargos sugeridos (multivaluado) | `configuracion_recargo` |
 | Escalones de recargo del mes (multivaluado) | `mes_recargo` |
 | dicta (N:M) | `escuela_disciplina` |
@@ -493,7 +512,8 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 | Atributos derivados | No se guardan; se calculan |
 | Numerador y auditoría (fuera del DER) | `numerador_recibo`, `auditoria` |
 
-En total son **33 tablas**: 23 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 2 técnicas.
+En total son **34 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 2 técnicas.
+
 
 ## 4. Diagrama relacional
 
@@ -642,6 +662,7 @@ erDiagram
         bigint escuela_id FK
         timestamptz recibida_en
         varchar estado
+        varchar dni_alumno
         jsonb datos
         bigint resuelta_por FK
         timestamptz resuelta_en
@@ -840,6 +861,8 @@ erDiagram
     inscripcion_evento ||--o{ imputacion : ""
     pedido_indumentaria ||--o{ imputacion : ""
     pago ||--o{ recibo : ""
+    pago ||--o{ devolucion : ""
+    escuela_forma_pago ||--o{ devolucion : ""
     escuela {
         bigint id PK
     }
@@ -896,6 +919,21 @@ erDiagram
         varchar estado
         bigint anulado_por FK
         timestamptz anulado_en
+        varchar motivo_anulacion
+    }
+    devolucion {
+        bigint id PK
+        bigint escuela_id FK
+        bigint pago_id FK
+        smallint forma_pago_id FK
+        date fecha_devolucion
+        numeric importe
+        varchar motivo
+        bigint registrada_por FK
+        timestamptz registrada_en
+        varchar estado
+        bigint anulada_por FK
+        timestamptz anulada_en
         varchar motivo_anulacion
     }
     cuota {

@@ -60,7 +60,7 @@ En `tutor`, el mail es un dato de contacto y `usuario.mail` es el que usa un adm
 
 | Tabla | Claves candidatas | Dependencias funcionales | Forma normal |
 |---|---|---|---|
-| preinscripcion | id; alumno_id (cuando no es nulo) | CC → resto | FNBC (con la excepción de 1FN de la sección 2) |
+| preinscripcion | id; alumno_id (cuando no es nulo) | CC → resto (`dni_alumno` es una copia del DNI que está en `datos`, para buscar duplicados; se vacían juntos) | FNBC (con la excepción de 1FN de la sección 2) |
 | grupo_familiar | id | id → escuela_id | FNBC |
 | alumno | id; (escuela_id, dni) | CC → resto | FNBC |
 | datos_salud | alumno_id | alumno_id → resto | FNBC |
@@ -96,6 +96,7 @@ En `alumno`, la categoría depende de la fecha de nacimiento (RN-36). Si se guar
 | pago | id; (operacion_id, numero_parte) | CC → resto; **operacion_id → escuela_id**; **alumno_id → escuela_id** | 1FN (ver sección 4) |
 | imputacion | id | id → resto; **pago_id → escuela_id** | 2FN (ver sección 4) |
 | recibo | id; (escuela_id, numero) | CC → resto; pago_id → escuela_id | 3FN |
+| devolucion | id | id → resto; **pago_id → escuela_id** | 2FN (ver sección 4) |
 
 `recibo` está en 3FN pero no en FNBC: `pago_id` determina `escuela_id` sin ser clave. La 3FN lo admite porque `escuela_id` forma parte de una clave candidata (escuela y número). No genera inconsistencias porque la clave foránea `(escuela_id, pago_id)` obliga a que coincida con la escuela del pago.
 
@@ -141,7 +142,7 @@ Estos datos se pueden calcular a partir de otros. Guardarlos crearía dependenci
 | Alumno activo | Tiene una permanencia sin fecha de baja (RN-35). |
 | Alumno deudor | Tiene alguna deuda vencida con saldo (RN-49). |
 | Saldo de una deuda | Importe menos las imputaciones vigentes. |
-| Saldo a favor de un pago | Importe menos las imputaciones vigentes (RN-15). |
+| Saldo a favor de un pago | Importe menos las imputaciones y las devoluciones vigentes (RN-15, RN-63). |
 | Participantes de un evento | Cantidad de inscripciones vigentes (RN-64). |
 
 `operacion.importe` no es la suma de sus pagos: es el total que carga el administrador, y sirve para controlar que los pagos sumen lo mismo (RN-16). Si después se anula un pago, la suma de los vigentes deja de coincidir, y el importe original se conserva.
@@ -149,5 +150,5 @@ Estos datos se pueden calcular a partir de otros. Guardarlos crearía dependenci
 ## 7. Conclusión
 
 - **21 tablas** están en FNBC y **1** (`recibo`) en 3FN.
-- **11 tablas** no llegan a 3FN solo por repetir `escuela_id`. Es una redundancia intencional (ADR-006), que la base mantiene consistente con claves foráneas compuestas y que se completa con la regla de no modificar la escuela.
+- **12 tablas** no llegan a 3FN solo por repetir `escuela_id`. Es una redundancia intencional (ADR-006), que la base mantiene consistente con claves foráneas compuestas y que se completa con la regla de no modificar la escuela.
 - No hay otras desnormalizaciones. Si más adelante se agrega alguna para mejorar el rendimiento, tiene que justificarse con mediciones (EXPLAIN) y documentar cómo se mantiene sincronizada.

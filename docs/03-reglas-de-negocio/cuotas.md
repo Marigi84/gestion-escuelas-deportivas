@@ -32,7 +32,7 @@
 
 **RN-08 – Recargo.** Si al vencimiento la cuota tiene saldo impago, se aplica un recargo porcentual. La escuela configura un valor sugerido y el administrador lo confirma al abrir el mes (RN-03). El recargo se calcula sobre el **saldo impago de la cuota con el descuento ya aplicado**.
 
-**RN-09 – Escalones.** La escuela puede configurar hasta dos escalones de recargo, cada uno con su porcentaje y su fecha de aplicación (por ejemplo, el primero al vencer y el segundo desde el día 20). Cada escalón se cobra una sola vez. Rojas FC usa un solo escalón.
+**RN-09 – Escalones.** La escuela puede configurar hasta dos escalones de recargo, cada uno con su porcentaje y su fecha de aplicación. La fecha puede ser **al vencer** (el día siguiente al vencimiento de ese mes) o un **día fijo** del mes (por ejemplo, desde el día 20). El segundo escalón es opcional: al abrir el mes, el administrador confirma uno o los dos. Cada escalón se cobra una sola vez. Rojas FC usa un solo escalón, al vencer.
 
 **RN-10 – Condonación.** El administrador puede no aplicar un recargo en casos puntuales. Debe indicar un motivo, y el sistema registra quién lo hizo y cuándo.
 
