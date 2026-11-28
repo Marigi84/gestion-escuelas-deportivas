@@ -69,6 +69,7 @@ nav:
   - Modelo de datos:
       - Modelo conceptual: 04-modelo-de-datos/index.md
       - DER (notación de Chen): 04-modelo-de-datos/der.md
+      - Modelo lógico: 04-modelo-de-datos/modelo-logico.md
   - Arquitectura: 05-arquitectura/index.md
   - Sitio público: 06-sitio-publico/rojas-fc.md
   - ADR:
