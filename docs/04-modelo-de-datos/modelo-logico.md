@@ -12,6 +12,10 @@ Cada tabla tiene una clave primaria propia, `id`, generada por la base. La clave
 - Las claves foráneas quedan más simples: una cuota referencia a un alumno con una columna, no con la escuela y el DNI.
 - Spring Data JPA trabaja mejor con claves de una columna.
 
+El riesgo de una clave artificial es que, sola, no impide duplicados: dos alumnos con el mismo DNI en la misma escuela recibirían `id` distintos. Por eso **toda tabla conserva su clave natural como clave única**, y la base rechaza los duplicados igual que si esa clave fuera la primaria. La normalización se analiza sobre esas claves candidatas.
+
+En el Trabajo Final las claves naturales alcanzaban porque había una sola escuela. Acá la clave del alumno ya es escuela + DNI, y con claves naturales las tablas débiles las acumularían en cadena: una imputación tendría que repetir la escuela, el DNI, el año, el mes y la fecha de generación de la cuota que cancela.
+
 Hay tres excepciones:
 
 - **Operación** usa un `uuid` que se genera donde se registra, incluso en el dispositivo sin conexión, para que el servidor reconozca un doble envío (RN-17, CU-16).
