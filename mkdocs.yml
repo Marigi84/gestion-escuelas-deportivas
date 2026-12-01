@@ -72,6 +72,7 @@ nav:
       - Modelo lógico: 04-modelo-de-datos/modelo-logico.md
       - Normalización: 04-modelo-de-datos/normalizacion.md
       - Claves y restricciones: 04-modelo-de-datos/restricciones.md
+      - Índices, vistas y transacciones: 04-modelo-de-datos/indices-vistas-transacciones.md
   - Arquitectura: 05-arquitectura/index.md
   - Sitio público: 06-sitio-publico/rojas-fc.md
   - ADR:
