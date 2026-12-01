@@ -12,7 +12,7 @@ Si se intenta registrar otra operación con el mismo importe, la misma fecha de 
 
 **RN-13 – Pagos parciales.** Se permite pagar una parte de la cuota. El saldo queda pendiente y, si sigue impago al vencimiento, recibe el recargo según RN-08.
 
-**RN-14 – Imputación.** Al registrar un pago, el administrador elige a qué **concepto** se aplica: cuotas, un evento o un pedido de indumentaria ([RN-55 a RN-60](eventos-e-indumentaria.md)). Dentro de las cuotas, el pago cancela siempre la deuda **más antigua** primero: recargos y cuotas de los meses anteriores antes que los del mes en curso.
+**RN-14 – Imputación.** Al registrar un pago, el administrador elige a qué **concepto** se aplica: cuotas, un evento o un pedido de indumentaria ([RN-55 a RN-60](eventos-e-indumentaria.md)). Dentro de las cuotas, el pago cancela siempre la deuda **más antigua** primero: recargos y cuotas de los meses anteriores antes que los del mes en curso. Lo que sobra en el concepto cuotas queda como saldo a favor (RN-15). En un evento o un pedido de indumentaria no se puede pagar más que su saldo pendiente.
 
 **RN-15 – Pagos adelantados.** Se puede pagar por adelantado cuotas de meses que todavía no se generaron. El importe queda como **saldo a favor** del alumno y se imputa automáticamente cuando se genera la cuota de ese mes. Si para entonces aumentó el monto (RN-02), la diferencia queda pendiente como saldo de ese mes.
 
@@ -22,4 +22,4 @@ Si se intenta registrar otra operación con el mismo importe, la misma fecha de 
 
 **RN-18 – Anulación.** Un pago no se borra. Se anula indicando motivo, y el sistema registra usuario y fecha. Al anularse, se revierte su imputación y se anulan los recibos asociados (RN-23). En un pago familiar (RN-16) se puede anular solo el pago de un alumno, y el resto de la operación queda igual; si el error es de toda la operación, se anulan todos sus pagos.
 
-**RN-63 – Saldo a favor al dar de baja.** Si un alumno se da de baja con saldo a favor, el saldo queda guardado por si vuelve. Si se le devuelve el dinero a la familia, el administrador anula el saldo a favor con motivo.
+**RN-63 – Saldo a favor al dar de baja.** Si un alumno se da de baja con saldo a favor, el saldo queda guardado por si vuelve. Si se le devuelve el dinero a la familia, el administrador registra una **devolución** con la fecha, el importe, la forma (efectivo o transferencia) y el motivo, y el sistema registra quién la hizo. La devolución reduce el saldo a favor y no puede superarlo. No se anula nada: el pago original sigue vigente.

@@ -124,4 +124,11 @@ graph G {
   r_numera [shape=diamond, style=filled, fillcolor="#fff3cd", color="#b8860b", peripheries=2, label="numera", fontsize=10, margin=0.02];
   r_numera -- ESC [label="1", len=1.6];
   r_numera -- RCB [label="N", color="#424242:white:#424242", len=1.6];
+  DEV [shape=box, style="filled", fillcolor="#fde2e2", color="#c62828", peripheries=2, label="Devolución", fontsize=12];
+  r_devuelve [shape=diamond, style=filled, fillcolor="#fff3cd", color="#b8860b", peripheries=2, label="se devuelve en", fontsize=10, margin=0.02];
+  r_devuelve -- PAG [label="1", len=1.6];
+  r_devuelve -- DEV [label="N", color="#424242:white:#424242", len=1.6];
+  r_dev_con [shape=diamond, style=filled, fillcolor="#fff3cd", color="#b8860b", peripheries=1, label="se devuelve con", fontsize=10, margin=0.02];
+  r_dev_con -- DEV [label="N", color="#424242:white:#424242", len=1.6];
+  r_dev_con -- FDP [label="1", len=1.6];
 }

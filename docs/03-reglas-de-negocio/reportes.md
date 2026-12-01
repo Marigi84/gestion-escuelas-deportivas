@@ -10,7 +10,7 @@
 - **Recaudación del mes en curso**, con un botón para ocultar o mostrar el monto.
 - Un aviso si el mes en curso todavía no se abrió (RN-03). El administrador puede cerrarlo marcando el mes como sin cobro (RN-04).
 
-**RN-50 – Recaudación.** Desde el indicador de recaudación se accede al detalle, donde se puede filtrar por mes y sumar varios períodos, con el total separado por forma de pago y por concepto (cuotas, eventos e indumentaria).
+**RN-50 – Recaudación.** Desde el indicador de recaudación se accede al detalle, donde se puede filtrar por mes y sumar varios períodos, con el total separado por forma de pago y por concepto (cuotas, eventos e indumentaria). Las devoluciones de saldo a favor (RN-63) restan en la recaudación del mes en que se hacen: el detalle muestra lo cobrado, lo devuelto y el neto.
 
 ## Listados
 

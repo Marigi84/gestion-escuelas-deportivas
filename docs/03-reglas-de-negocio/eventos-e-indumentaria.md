@@ -8,13 +8,13 @@ Además de las cuotas, la escuela cobra **eventos** (torneos, campamentos, viaje
 
 **RN-56 – Inscripción.** El administrador anota a cada alumno en el evento a medida que la familia reserva. La inscripción genera una deuda por el precio vigente en ese momento; si después cambia el precio del evento, los ya anotados conservan el suyo.
 
-**RN-57 – Pago del evento.** El evento se puede pagar en partes, por lo general una seña y después el resto (RN-13). No tiene fecha límite de pago ni recargo: las excepciones las maneja el administrador.
+**RN-57 – Pago del evento.** El evento se puede pagar en partes, por lo general una seña y después el resto (RN-13). No tiene fecha límite de pago ni recargo: las excepciones las maneja el administrador. No se puede pagar más que el saldo pendiente de la inscripción (RN-14).
 
 ## Indumentaria
 
 **RN-58 – Pedido.** El administrador registra cada pedido con el alumno, la fecha, el importe y una descripción opcional (por ejemplo, "camiseta talle 10"). No hay catálogo de artículos, talles, estados ni stock: el administrador se encarga del encargo fuera del sistema.
 
-**RN-59 – Pago del pedido.** El pedido se paga con una seña y el saldo, o en las partes que haga falta (RN-13).
+**RN-59 – Pago del pedido.** El pedido se paga con una seña y el saldo, o en las partes que haga falta (RN-13). No se puede pagar más que el saldo pendiente del pedido (RN-14).
 
 ## Para los dos
 

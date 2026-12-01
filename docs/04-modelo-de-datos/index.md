@@ -1,13 +1,13 @@
 # Modelo de datos
 
 !!! info "Modelo conceptual revisado"
-    Modelo conceptual de la v1.0, revisado el 27/11/2026 a partir de las [reglas de negocio](../03-reglas-de-negocio/index.md) y de los ADR [006](../adr/0006-aislamiento-multiescuela.md) a [009](../adr/0009-numeracion-de-recibos.md). Los términos siguen el [glosario](../03-reglas-de-negocio/glosario.md). El detalle de atributos, cardinalidades y restricciones está en el [DER en notación de Chen](der.md). Próximos pasos: modelo lógico (relacional) y modelo físico.
+    Modelo conceptual de la v1.0, revisado el 27/11/2026 a partir de las [reglas de negocio](../03-reglas-de-negocio/index.md) y de los ADR [006](../adr/0006-aislamiento-multiescuela.md) a [009](../adr/0009-numeracion-de-recibos.md). Los términos siguen el [glosario](../03-reglas-de-negocio/glosario.md). El detalle de atributos, cardinalidades y restricciones está en el [DER en notación de Chen](der.md). El paso a tablas está en el [modelo lógico](modelo-logico.md), con su [normalización](normalizacion.md), sus [restricciones](restricciones.md) y sus [índices, vistas y transacciones](indices-vistas-transacciones.md). Falta el modelo físico: seguridad por filas, usuarios de la base y respaldos.
 
 ## Principios
 
 1. **Aislamiento por escuela.** Toda entidad con datos de una escuela pertenece a una escuela ([ADR-006](../adr/0006-aislamiento-multiescuela.md)). Escuela, usuario, tutor y disciplina son globales.
 2. **Nada contable se borra.** Cuotas, recargos, inscripciones a eventos, pedidos, operaciones, pagos y recibos cambian de estado. Las correcciones son registros propios ([ADR-008](../adr/0008-historial-y-auditoria.md)).
-3. **Los saldos se calculan.** El saldo de una deuda es su importe menos lo imputado; el saldo a favor de un pago es su importe menos lo imputado. No se guardan saldos que puedan desincronizarse.
+3. **Los saldos se calculan.** El saldo de una deuda es su importe menos lo imputado; el saldo a favor de un pago es su importe menos lo imputado y lo devuelto. No se guardan saldos que puedan desincronizarse.
 4. **Los valores se congelan.** La cuota guarda el monto y el descuento vigentes; la inscripción guarda el precio del evento; el mes guarda su vencimiento y sus recargos.
 5. **Conceptos separados.** Cuotas, eventos e indumentaria tienen su propia deuda y su propia recaudación ([RN-60](../03-reglas-de-negocio/eventos-e-indumentaria.md)).
 
@@ -50,6 +50,7 @@ erDiagram
     IMPUTACION }o--o| INSCRIPCION_EVENTO : cancela
     IMPUTACION }o--o| PEDIDO_INDUMENTARIA : cancela
     PAGO ||--o{ RECIBO : emite
+    PAGO ||--o{ DEVOLUCION : "se devuelve en"
 ```
 
 Por claridad, el diagrama no muestra la auditoría ni el numerador de recibos.
@@ -88,7 +89,7 @@ La **categoría** no es una entidad: es el año de nacimiento del alumno, calcul
 | Mes | Mes de una escuela: abierto (con monto, vencimiento y escalones de recargo), anulado o sin cobro. Registra quién lo abrió, anuló o marcó y cuándo. | RN-03 a RN-05, RN-08, RN-09, RN-61 |
 | Cuota | Lo que debe un alumno por un mes abierto, con el monto y el descuento congelados. | RN-03, RN-06, RN-31 |
 | Recargo | Escalón de recargo aplicado a una cuota vencida. Puede condonarse, o anularse y recalcularse si se registra un pago con fecha anterior al vencimiento. | RN-08 a RN-10, RN-62 |
-| Ajuste | Cambio manual del importe de una deuda o su anulación, con valor anterior, nuevo y motivo. | RN-30, RN-33 |
+| Ajuste | Cambio manual del importe de una cuota, con valor anterior, nuevo y motivo. Las anulaciones no son ajustes: cada deuda cambia de estado. | RN-30, RN-33 |
 
 ### Eventos e indumentaria
 
@@ -105,6 +106,7 @@ La **categoría** no es una entidad: es el año de nacimiento del alumno, calcul
 | Operación | Ingreso de dinero registrado una vez: forma de pago, importe, fecha de pago (la carga el administrador), fecha de registro, descripción opcional y si se cargó sin conexión. | RN-11, RN-12, RN-16, RN-17 |
 | Pago | Parte de la operación que corresponde a un alumno y a un concepto. Lo no imputado es saldo a favor. | RN-13 a RN-18, RN-63 |
 | Imputación | Aplicación de un pago a una cuota, un recargo, una inscripción a evento o un pedido. | RN-14, RN-60 |
+| Devolución | Reintegro a la familia de un saldo a favor, con fecha, forma, importe y motivo. Resta en la recaudación. | RN-50, RN-63 |
 | Recibo | Comprobante numerado por escuela, uno por pago. Si se anula, se emite otro para el mismo pago con un número nuevo. | RN-19 a RN-24, ADR-009 |
 | Numerador | Último número de recibo usado por cada escuela. | ADR-009 |
 | Auditoría | Registro de quién hizo qué y cuándo, incluidos los accesos en modo soporte. | RN-39, RN-43, ADR-008 |

@@ -90,7 +90,7 @@ Parámetros de cada escuela. Se identifica por su escuela, porque cada escuela t
 | Colores | |
 | Contacto | Teléfono, mail y dirección. |
 | Día de vencimiento sugerido | RN-05 |
-| Recargos sugeridos | Multivaluado: hasta dos escalones, cada uno con su porcentaje y su día (RN-08, RN-09). |
+| Recargos sugeridos | Multivaluado: uno o dos escalones, cada uno con su porcentaje y su día. Sin día, el escalón se aplica al vencer (RN-08, RN-09). |
 | Descuento por hermanos | Porcentaje (RN-06). |
 
 #### Disciplina
@@ -314,7 +314,7 @@ Parte de una operación que corresponde a un alumno y a un concepto (RN-14, RN-1
 | Concepto | Cuotas, evento o indumentaria (RN-14, RN-60). |
 | Importe | |
 | Estado | Vigente o anulado (RN-18). |
-| Saldo a favor | Derivado: importe menos lo imputado (RN-15, RN-63). |
+| Saldo a favor | Derivado: importe menos lo imputado y lo devuelto. Solo en el concepto cuotas (RN-14, RN-15, RN-63). |
 
 #### Imputación (entidad débil de Pago)
 
@@ -335,6 +335,18 @@ Comprobante de un pago, numerado por escuela (RN-19 a RN-23, ADR-009).
 | *Número* | Discriminador: correlativo dentro de la escuela (RN-21). |
 | Fecha de emisión | |
 | Estado | Vigente o anulado (RN-23). |
+
+#### Devolución (entidad débil de Pago)
+
+Reintegro a la familia de un saldo a favor (RN-63). Resta en la recaudación del mes en que se hace (RN-50).
+
+| Atributo | Observación |
+|---|---|
+| *Fecha y hora* | Discriminador. |
+| Fecha de devolución | La carga el administrador. |
+| Importe | No supera el saldo a favor del pago. |
+| Motivo | Obligatorio (RN-63). |
+| Estado | Vigente o anulada, si se registró por error. |
 
 ## 3. Relaciones y cardinalidades
 
@@ -399,6 +411,8 @@ Escuela tiene participación total en "administra" porque siempre debe tener al 
 | cancela | Imputación – Pedido | N:1 | Ambas parciales | | RN-59, RN-60 |
 | emite | Pago – Recibo | 1:N | Recibo total | | RN-19, RN-23 |
 | numera *(identificadora)* | Escuela – Recibo | 1:N | Recibo total | | RN-21, ADR-009 |
+| se devuelve en *(identificadora)* | Pago – Devolución | 1:N | Devolución total | | RN-63 |
+| se devuelve con | Devolución – Forma de pago | N:1 | Devolución total | | RN-63 |
 
 Pago es parcial en "se aplica en" porque un pago adelantado puede quedar entero como saldo a favor (RN-15). Un pago tiene varios recibos solo cuando se anula uno y se emite otro (RN-23). Un pago sin conexión no tiene recibo hasta que el servidor lo confirma, pero en el servidor el pago recién existe al confirmarse (RN-17).
 
@@ -420,6 +434,7 @@ Estas relaciones registran quién hizo cada operación relevante y cuándo (RN-3
 | registra | Usuario – Operación | 1:N | Operación total | | RN-39 |
 | anula | Usuario – Pago | 1:N | Pago parcial | Fecha, Motivo | RN-18 |
 | anula | Usuario – Recibo | 1:N | Recibo parcial | Fecha, Motivo | RN-23 |
+| registra | Usuario – Devolución | 1:N | Devolución total | | RN-63 |
 | accede en modo soporte | Usuario – Escuela | N:M | Ambas parciales | Fecha y hora | RN-43 |
 
 "Anula la apertura" es N:M porque un mismo mes puede abrirse, anularse y volver a abrirse más de una vez.
@@ -439,9 +454,11 @@ Estas relaciones registran quién hizo cada operación relevante y cuándo (RN-3
 | RN-09 | Un mes tiene uno o dos escalones de recargo, y una cuota a lo sumo un recargo vigente por escalón. |
 | RN-61 | La apertura de un mes solo se anula si ninguna de sus cuotas tiene imputaciones de pagos registrados después de la apertura. |
 | RN-56 | Un alumno tiene a lo sumo una inscripción vigente en cada evento. |
-| RN-16 | La suma de los pagos vigentes de una operación es igual a su importe. |
+| RN-16 | La suma de todos los pagos de una operación, vigentes o anulados, es igual a su importe. Anular el pago de un hermano no cambia el importe de la operación (RN-18). |
 | RN-14 | Cada imputación cancela exactamente una deuda: una cuota, un recargo, una inscripción o un pedido. La deuda corresponde al concepto del pago y es del mismo alumno. |
-| RN-14 | Lo imputado a una deuda no supera su importe, y lo imputado por un pago no supera el importe del pago. |
+| RN-14 | Lo imputado a una deuda no supera su importe, y lo imputado y devuelto de un pago no supera el importe del pago. |
+| RN-14 | Un pago de un evento o un pedido no supera el saldo pendiente de esa deuda: el saldo a favor solo existe en las cuotas. |
+| RN-63 | Solo se devuelve el saldo a favor de pagos del concepto cuotas. |
 | RN-14 | En el concepto cuotas, el pago se imputa primero a la deuda más antigua. |
 | RN-18, RN-32 | Las deudas anuladas, los pagos anulados y las imputaciones revertidas no cuentan para los saldos ni para la recaudación. |
 | RN-19, RN-23 | Un pago vigente tiene exactamente un recibo vigente. |

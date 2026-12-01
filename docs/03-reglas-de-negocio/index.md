@@ -31,7 +31,7 @@ Las reglas RN-61 a RN-64 se agregaron después en sus capítulos: RN-61 y RN-62 
 | Apertura del mes | Manual por el administrador | RN-03, RN-61 |
 | Vencimiento | Variable por mes; se sugiere el día 10 | RN-05 |
 | Descuento por hermanos | Porcentaje fijo | RN-06 |
-| Recargo por mora | Porcentaje sugerido, confirmado al abrir el mes; un escalón | RN-08, RN-09 |
+| Recargo por mora | Porcentaje sugerido, confirmado al abrir el mes; un escalón, al vencer | RN-08, RN-09 |
 | Formas de pago | Efectivo y transferencia | RN-11 |
 | Categoría | Año de nacimiento, calculada | RN-36 |
 
