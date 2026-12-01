@@ -162,4 +162,4 @@ Las restricciones se probaron en PostgreSQL 16 con datos ficticios: 34 casos, en
 
 Las primeras pruebas encontraron dos errores en el borrador, ya corregidos: un pago anulado sin motivo y un mes abierto sin monto se aceptaban por el comportamiento de los CHECK con valores vacíos (sección 1.3).
 
-El script de las restricciones se convierte en una migración de Flyway en el último paso del modelo, junto con estas pruebas.
+Las restricciones están en la migración [`V2__restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/main/resources/db/migration/V2__restricciones.sql) y las pruebas, en [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/test/resources/db/pruebas-restricciones.sql).

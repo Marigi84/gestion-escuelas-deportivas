@@ -949,3 +949,16 @@ erDiagram
         bigint id PK
     }
 ```
+
+## 5. Migraciones
+
+El modelo se crea con migraciones de Flyway, en [`backend/src/main/resources/db`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/main/resources/db), que se probaron sobre una base vacía de PostgreSQL 16:
+
+| Versión | Contenido |
+|---|---|
+| V1 | Las 34 tablas de la sección 2, con sus claves primarias, foráneas y únicas. |
+| V2 | Las [restricciones](restricciones.md). |
+| V3 | Los [índices](indices-vistas-transacciones.md#2-indices). |
+| V4 | Las [vistas](indices-vistas-transacciones.md#3-vistas). |
+
+Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

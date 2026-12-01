@@ -17,7 +17,7 @@ Este documento define cómo se consulta y se modifica el [modelo lógico](modelo
 
 - **Medición:** cada consulta se ejecutó cinco veces con `EXPLAIN (ANALYZE, BUFFERS)` y se tomó la mediana. Se registró el tiempo, los bloques leídos y el tipo de acceso a cada tabla. *Antes* significa solo con los índices que crean las claves primarias y únicas; *después*, con los índices de la sección 2.
 
-Los tiempos sirven para comparar, no como valores de producción: el servidor real tendrá otra máquina, varias conexiones y la seguridad por filas activa.
+Los tiempos sirven para comparar, no como valores de producción: el servidor real tendrá otra máquina, varias conexiones y la seguridad por filas activa. Los datos se generan con [`volumen-referencia.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/test/resources/db/volumen-referencia.sql) y las mediciones, con [`medir-consultas.py`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/scripts/medir-consultas.py). Las lecturas de solo índice (I-02) necesitan que PostgreSQL haya hecho su mantenimiento automático (`VACUUM`) después de una carga grande; sin él, C-03 tarda unos 160 ms en lugar de 138.
 
 ## 2. Índices
 

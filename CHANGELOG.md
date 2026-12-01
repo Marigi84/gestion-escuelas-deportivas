@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Agregado
 - Modelo lógico: 34 tablas con columnas, claves primarias, foráneas y únicas, decisiones de diseño y diagrama relacional en cinco vistas.
 - Normalización del modelo lógico: dependencias funcionales y forma normal de cada tabla, con la redundancia intencional de la columna de escuela justificada.
+- Migraciones de Flyway del modelo lógico (V1 a V4), datos ficticios de demostración y scripts de prueba y de volumen.
 - Índices medidos con EXPLAIN sobre datos ficticios del volumen de referencia, vistas de deuda, saldo a favor y recaudación, y transacciones críticas con su estrategia de bloqueo.
 - Claves y restricciones del modelo lógico: CHECK, índices únicos parciales, exclusión de permanencias superpuestas y reglas que controla el servicio, probadas en PostgreSQL.
 - Devolución de saldo a favor (RN-63, CU-28), que resta en la recaudación del mes (RN-50).
