@@ -10,10 +10,18 @@ El esquema de PostgreSQL se crea solo con migraciones de Flyway ([ADR-007](../..
 | V2 | Restricciones de valores, unicidades según el estado y regla de no cambiar la escuela | [Claves y restricciones](../../../../../docs/04-modelo-de-datos/restricciones.md) |
 | V3 | Índices | [Índices, vistas y transacciones](../../../../../docs/04-modelo-de-datos/indices-vistas-transacciones.md) |
 | V4 | Vistas de deuda, saldo a favor, recaudación y estado del alumno | Ídem, sección 3 |
+| V5 | Forma de pago habilitada o deshabilitada | [Modelo físico](../../../../../docs/04-modelo-de-datos/modelo-fisico.md) |
+| V6 | Seguridad por filas entre escuelas y funciones que cruzan escuelas | Ídem, sección 1 |
+| V7 | Permisos del usuario de la aplicación | Ídem, sección 2 |
+| V8 | Anonimización de escuelas dadas de baja y borrado de preinscripciones rechazadas | Ídem, sección 3 |
 
 Una migración ya aplicada no se modifica: cualquier cambio va en una versión nueva.
 
 V2 usa la extensión `btree_gist`, que viene con PostgreSQL y está disponible en los servicios administrados habituales.
+
+## Usuarios de la base
+
+Antes de la primera migración se crean, una vez por servidor, los usuarios `gestion_owner` (Flyway) y `gestion_app` (backend) con [`backend/scripts/crear-usuarios.sql`](../../../../scripts/crear-usuarios.sql). Flyway se conecta como `gestion_owner` y la aplicación como `gestion_app`, para que se le aplique la seguridad por filas. Las contraseñas van en variables de entorno.
 
 ## Datos ficticios (`datos-prueba/`)
 
@@ -31,7 +39,9 @@ Usa la extensión `pgcrypto` para generar las contraseñas.
 
 | Archivo | Para qué |
 |---|---|
-| `pruebas-restricciones.sql` | 34 casos válidos e inválidos de las restricciones. Se ejecuta sobre una base vacía con V1 a V4 y muestra cuáles pasaron. |
+| `pruebas-restricciones.sql` | 34 casos válidos e inválidos de las restricciones. Se ejecuta sobre una base vacía con las migraciones y muestra cuáles pasaron. |
+| `pruebas-seguridad.sql` | 33 casos de aislamiento entre escuelas y permisos, con los datos ficticios de V100. Las consultas corren como `gestion_app`. |
+| `pruebas-anonimizacion.sql` | 20 casos de la anonimización y del borrado de preinscripciones rechazadas, con los datos ficticios de V100. |
 | `volumen-referencia.sql` | Datos ficticios con el volumen de referencia de los RNF, en 5 escuelas (500.000 cuotas). |
 
 `backend/scripts/medir-consultas.py` mide las consultas frecuentes con `EXPLAIN (ANALYZE, BUFFERS)` sobre esos datos.

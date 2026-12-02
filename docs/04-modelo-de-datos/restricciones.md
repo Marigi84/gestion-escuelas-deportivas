@@ -140,7 +140,7 @@ R-32 incluye los recargos condonados para que el proceso diario no vuelva a apli
 
 ## 4. Para el modelo físico
 
-Estas restricciones se completan con la seguridad, que se define en el modelo físico:
+Estas restricciones se completan con la seguridad, que se define en el [modelo físico](modelo-fisico.md):
 
 - La **seguridad por filas** en las tablas con `escuela_id`, y una política propia para la tabla `tutor`, que es global: una escuela solo ve a los tutores de sus alumnos.
 - La tabla de **auditoría** solo admite inserciones: el usuario de la aplicación no tiene permiso para modificarla ni borrarla (ADR-008).

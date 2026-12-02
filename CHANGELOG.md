@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Modelo físico: seguridad por filas entre escuelas, usuarios de la base con mínimo privilegio, auditoría de solo inserción, anonimización de escuelas dadas de baja, borrado de preinscripciones rechazadas y procedimiento de respaldos (migraciones V5 a V8, con 53 pruebas).
 - Modelo lógico: 34 tablas con columnas, claves primarias, foráneas y únicas, decisiones de diseño y diagrama relacional en cinco vistas.
 - Normalización del modelo lógico: dependencias funcionales y forma normal de cada tabla, con la redundancia intencional de la columna de escuela justificada.
 - Migraciones de Flyway del modelo lógico (V1 a V4), datos ficticios de demostración y scripts de prueba y de volumen.
@@ -34,6 +35,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Plantillas de issues y pull requests.
 
 ### Cambiado
+- En el portal de cada escuela, el tutor ve solo a sus hijos de esa escuela, con la misma cuenta en todas (RN-45, HU-12).
+- Una escuela puede deshabilitar una forma de pago sin perder la de los pagos anteriores (RN-11, S-18).
 - El saldo a favor existe solo en las cuotas: un pago de un evento o un pedido no supera su saldo (RN-14, RN-57, RN-59).
 - El primer escalón de recargo puede aplicarse al vencer y el segundo es opcional (RN-09).
 - La restricción de la operación usa la suma de todos sus pagos, vigentes o anulados (RN-16, RN-18).
