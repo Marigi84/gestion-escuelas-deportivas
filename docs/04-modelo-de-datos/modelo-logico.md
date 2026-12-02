@@ -132,7 +132,8 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 | Columna | Tipo | Nulo | Clave | Observación |
 |---|---|---|---|---|
 | escuela_id | bigint | No | PK, FK → escuela | |
-| forma_pago_id | smallint | No | PK, FK → forma_pago | Formas que la escuela habilitó (RN-11) |
+| forma_pago_id | smallint | No | PK, FK → forma_pago | Formas que la escuela acepta o aceptó (RN-11) |
+| habilitada | boolean | No | | Falso cuando la escuela deja de aceptarla; la fila no se borra porque la referencian pagos anteriores (RN-11) |
 
 #### monto_cuota
 
@@ -400,7 +401,7 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 |---|---|---|---|---|
 | id | uuid | No | PK | Generado donde se registra (CU-16) |
 | escuela_id | bigint | No | UK (escuela_id, id) | |
-| forma_pago_id | smallint | No | FK (escuela_id, forma_pago_id) → escuela_forma_pago | Solo formas habilitadas (RN-11) |
+| forma_pago_id | smallint | No | FK (escuela_id, forma_pago_id) → escuela_forma_pago | Una forma de la escuela; al registrar, debe estar habilitada (RN-11, S-18) |
 | importe | numeric(12,2) | No | | |
 | fecha_pago | date | No | | La carga el administrador (RN-12) |
 | registrada_en | timestamptz | No | | La pone el servidor |
@@ -577,6 +578,7 @@ erDiagram
     escuela_forma_pago {
         bigint escuela_id PK,FK
         smallint forma_pago_id PK,FK
+        boolean habilitada
     }
     monto_cuota {
         bigint id PK
@@ -872,6 +874,7 @@ erDiagram
     escuela_forma_pago {
         bigint escuela_id PK
         smallint forma_pago_id PK
+        boolean habilitada
     }
     operacion {
         uuid id PK,UK

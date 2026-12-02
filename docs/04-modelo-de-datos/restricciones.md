@@ -113,7 +113,7 @@ R-32 incluye los recargos condonados para que el proceso diario no vuelva a apli
 |---|---|---|---|---|
 | R-47 | Todas las que tienen `escuela_id`, salvo auditoría y acceso en modo soporte | La escuela de una fila no se puede modificar. | *Trigger* `BEFORE UPDATE` | ADR-006, RN-29 |
 | R-48 | Todas las que referencian datos de una escuela | La fila referenciada es de la misma escuela. | Clave foránea compuesta `(escuela_id, …)` | ADR-006 |
-| R-49 | operacion, devolucion | La forma de pago está habilitada en la escuela. | Clave foránea a `escuela_forma_pago` | RN-11 |
+| R-49 | operacion, devolucion | La forma de pago es una de las que la escuela acepta o aceptó. | Clave foránea a `escuela_forma_pago` | RN-11 |
 
 ## 3. Restricciones que controla el servicio
 
@@ -136,10 +136,11 @@ R-32 incluye los recargos condonados para que el proceso diario no vuelva a apli
 | S-15 | RN-12 | Aviso de una operación posiblemente repetida. | Es una advertencia, no un rechazo: el administrador decide. |
 | S-16 | RN-29 | Aviso de un alumno ya existente o de otra preinscripción pendiente con el mismo DNI. | Búsqueda por `dni_alumno` y por el DNI del alumno en la escuela. |
 | S-17 | RN-26 | La fecha de nacimiento no es futura, y la fecha de pago no es posterior a la de registro. | Validación al guardar, con la hora de Argentina (RNF-24). En la base no se puede usar la fecha actual en un CHECK. |
+| S-18 | RN-11 | Una operación o devolución nueva usa una forma de pago habilitada. | Validación al registrar. La base solo exige que la forma sea de la escuela (R-49), porque los pagos anteriores conservan una forma que después se deshabilitó. |
 
 ## 4. Para el modelo físico
 
-Estas restricciones se completan con la seguridad, que se define en el modelo físico:
+Estas restricciones se completan con la seguridad, que se define en el [modelo físico](modelo-fisico.md):
 
 - La **seguridad por filas** en las tablas con `escuela_id`, y una política propia para la tabla `tutor`, que es global: una escuela solo ve a los tutores de sus alumnos.
 - La tabla de **auditoría** solo admite inserciones: el usuario de la aplicación no tiene permiso para modificarla ni borrarla (ADR-008).

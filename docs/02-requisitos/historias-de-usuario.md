@@ -59,7 +59,7 @@ Caso de uso: [CU-15](casos-de-uso.md#cu-15-registrar-un-pago). Reglas: RN-11 a R
 Caso de uso: [CU-02](casos-de-uso.md#cu-02-consultar-la-deuda-de-sus-hijos-por-concepto). Reglas: RN-45, RN-48, RN-60.
 
 1. **Deuda por concepto:** dado un tutor con un hijo que debe una cuota y una seña de un evento, cuando consulta la deuda, entonces la ve separada en cuotas y eventos, con el total.
-2. **Varias escuelas:** dado un tutor con un hijo en cada una de dos escuelas, cuando ingresa al portal, entonces ve a los dos alumnos.
+2. **Varias escuelas:** dado un tutor con un hijo en cada una de dos escuelas, cuando ingresa al portal de la escuela A con su DNI y contraseña, entonces ve solo a su hijo de la escuela A; y cuando ingresa al portal de la escuela B con los mismos datos, ve solo al de la escuela B.
 3. **Solo sus alumnos:** dado un tutor autenticado, cuando pide la deuda o un recibo de un alumno que no está vinculado a él, entonces el sistema lo rechaza.
 4. **Anulados:** dado una cuota anulada, cuando el tutor consulta la deuda, entonces esa cuota no suma.
 5. **Recibo:** dado un pago confirmado, cuando el tutor descarga el recibo, entonces obtiene el PDF a nombre del alumno.

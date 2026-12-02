@@ -2,7 +2,7 @@
 
 **RN-44 – Envío del acceso.** Cuando se aprueba la inscripción, el administrador comparte los datos de acceso al portal por WhatsApp con el botón "Compartir por WhatsApp". Si el tutor no tiene WhatsApp, el sistema se los envía por mail.
 
-**RN-45 – Credenciales.** El tutor ingresa con su DNI, con **una sola cuenta para toda la plataforma**: si tiene hijos en varias escuelas, los ve a todos, y cada escuela sigue viendo solo los suyos. La contraseña inicial es su DNI, y en el primer ingreso el sistema lo obliga a cambiarla.
+**RN-45 – Credenciales.** El tutor ingresa con su DNI, con **una sola cuenta para toda la plataforma**. Cada escuela tiene su propio portal, y en él el tutor ve solo a sus hijos de esa escuela: si tiene hijos en dos escuelas, entra a cada portal con el mismo DNI y contraseña. Los datos de las escuelas nunca se muestran juntos. La contraseña inicial es su DNI, y en el primer ingreso el sistema lo obliga a cambiarla.
 
 **RN-46 – Intentos fallidos.** Después de varios intentos fallidos de ingreso, el acceso se bloquea temporalmente.
 

@@ -1,0 +1,106 @@
+-- Pruebas de la seguridad (docs/04-modelo-de-datos/modelo-fisico.md).
+-- Se ejecutan con un superusuario sobre una base con V1 a V8 y los datos ficticios de V100,
+-- creada con backend/scripts/crear-usuarios.sql. Las consultas corren como gestion_app.
+set client_min_messages = warning;
+create temp table resultado (n serial, prueba text, ok boolean);
+grant all on resultado, resultado_n_seq to gestion_app;
+
+create function pg_temp.debe_fallar(prueba text, sentencia text) returns void language plpgsql as $$
+begin
+  begin
+    execute sentencia;
+    insert into resultado (prueba, ok) values (prueba, false);
+  exception when others then
+    insert into resultado (prueba, ok) values (prueba || ' [' || sqlstate || ']', true);
+  end;
+end $$;
+
+create function pg_temp.debe_dar(prueba text, consulta text, esperado text) returns void language plpgsql as $$
+declare obtenido text;
+begin
+  begin
+    execute consulta into obtenido;
+    insert into resultado (prueba, ok) values (prueba || ' → ' || coalesce(obtenido, 'nulo'), obtenido is not distinct from esperado);
+  exception when others then
+    insert into resultado (prueba, ok) values (prueba || ' → ' || sqlerrm, false);
+  end;
+end $$;
+
+-- Segunda escuela, con un hijo de Laura (tutor 1, usuario 3), cargada por el dueño
+set role gestion_owner;
+insert into escuela (nombre, estado, fecha_alta) values ('Otra Escuela Demo', 'activa', date '2027-01-05');
+insert into alumno (escuela_id, dni, nombre, apellido, fecha_nacimiento, domicilio) values (2, '50999999', 'Pablo', 'Ejemplo', date '2015-01-01', 'Calle Demo 1');
+insert into alumno_tutor (alumno_id, tutor_id, escuela_id, parentesco) values (7, 1, 2, 'Madre');
+insert into usuario_escuela values (2, 2, 'activo', date '2027-01-05');
+reset role;
+
+-- Ninguna tabla con escuela_id queda sin seguridad por filas
+select pg_temp.debe_dar('Tablas con escuela_id sin seguridad por filas',
+  $$select count(*)::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
+      and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'escuela_id')$$, '0');
+
+set role gestion_app;
+
+-- Usuario de la aplicación
+select pg_temp.debe_dar('gestion_app no saltea la seguridad por filas',
+  $$select (rolsuper or rolbypassrls)::text from pg_roles where rolname = current_user$$, 'false');
+select pg_temp.debe_dar('Límites de tiempo de gestion_app', $$select (select string_agg(x, ', ' order by x) from unnest(rolconfig) x) from pg_roles where rolname = 'gestion_app'$$,
+  'idle_in_transaction_session_timeout=60s, statement_timeout=30s');
+
+-- Sin escuela activa no se ve nada
+select pg_temp.debe_dar('Sin escuela: alumnos', $$select count(*)::text from alumno$$, '0');
+select pg_temp.debe_dar('Sin escuela: tutores', $$select count(*)::text from tutor$$, '0');
+select pg_temp.debe_dar('Sin escuela: deuda', $$select count(*)::text from v_deuda$$, '0');
+
+-- Escuela 2 no ve nada de la escuela 1
+set app.escuela_id = '2';
+select pg_temp.debe_dar('Escuela 2: alumnos', $$select count(*)::text from alumno$$, '1');
+select pg_temp.debe_dar('Escuela 2: cuotas de la escuela 1', $$select count(*)::text from cuota$$, '0');
+select pg_temp.debe_dar('Escuela 2: pagos de la escuela 1', $$select count(*)::text from pago$$, '0');
+select pg_temp.debe_dar('Escuela 2: solo el tutor de su alumno', $$select string_agg(nombre, ',') from tutor$$, 'Laura');
+select pg_temp.debe_fallar('Escuela 2 inserta un alumno en la escuela 1',
+  $$insert into alumno (escuela_id, dni, nombre, apellido, fecha_nacimiento, domicilio) values (1, '51111111', 'X', 'Y', date '2015-01-01', 'Z')$$);
+select pg_temp.debe_dar('Escuela 2 modifica alumnos de la escuela 1', $$with u as (update alumno set domicilio = 'X' where escuela_id = 1 returning 1) select count(*)::text from u$$, '0');
+select pg_temp.debe_fallar('Escuela 2 vincula un alumno de la escuela 1',
+  $$select vincular_tutor(1, '20555555', 'Nuevo', 'Tutor', '011', null, 'Abuela', 'hash')$$);
+select pg_temp.debe_dar('Escuela 2 vincula a un tutor que ya existe en la 1',
+  $$select vincular_tutor(7, '20222222', null, null, null, null, 'Padre', null)::text$$, '2');
+select pg_temp.debe_fallar('Escuela 2 registra auditoría de la escuela 1',
+  $$insert into auditoria (fecha, escuela_id, entidad, entidad_id, accion) values (now(), 1, 'alumno', '1', 'prueba')$$);
+
+-- Portal (RN-45): misma cuenta, cada escuela muestra solo sus hijos
+select pg_temp.debe_dar('Portal escuela 2: Sofía no entra', $$select usuario_id_tutor('20333333')::text$$, null);
+select pg_temp.debe_dar('Portal escuela 2: Laura entra', $$select usuario_id_tutor('20111111')::text$$, '3');
+set app.usuario_id = '3';
+select pg_temp.debe_dar('Portal escuela 2: hijos de Laura', $$select string_agg(nombre, ',' order by nombre) from mis_alumnos()$$, 'Pablo');
+set app.escuela_id = '1';
+select pg_temp.debe_dar('Portal escuela 1: hijos de Laura', $$select string_agg(nombre, ',' order by nombre) from mis_alumnos()$$, 'Julia,Tomás');
+reset app.usuario_id;
+
+-- Inicio de sesión de un administrador de dos escuelas
+reset app.escuela_id;
+set app.usuario_id = '2';
+select pg_temp.debe_dar('Admin ve solo sus propias escuelas', $$select string_agg(escuela_id::text, ',' order by escuela_id) from usuario_escuela$$, '1,2');
+reset app.usuario_id;
+
+-- Permisos (mínimo privilegio)
+set app.escuela_id = '1';
+select pg_temp.debe_fallar('Borrar un pago', $$delete from pago where id = 1$$);
+select pg_temp.debe_fallar('Borrar una cuota', $$delete from cuota where id = 1$$);
+select pg_temp.debe_fallar('Vaciar una tabla', $$truncate cuota cascade$$);
+select pg_temp.debe_fallar('Crear una tabla', $$create table intrusa (id int)$$);
+select pg_temp.debe_fallar('Cambiar una tabla', $$alter table alumno add column x int$$);
+select pg_temp.debe_fallar('Desactivar la seguridad por filas', $$alter table alumno disable row level security$$);
+select pg_temp.debe_dar('Registrar auditoría', $$with i as (insert into auditoria (fecha, escuela_id, entidad, entidad_id, accion) values (now(), 1, 'alumno', '1', 'prueba') returning 1) select count(*)::text from i$$, '1');
+select pg_temp.debe_fallar('Modificar la auditoría', $$update auditoria set accion = 'otra'$$);
+select pg_temp.debe_fallar('Borrar la auditoría', $$delete from auditoria$$);
+select pg_temp.debe_dar('Quitar una disciplina de la escuela', $$with d as (delete from escuela_disciplina where disciplina_id = 1 returning 1) select count(*)::text from d$$, '1');
+select pg_temp.debe_fallar('Quitar una forma de pago que ya tiene pagos', $$delete from escuela_forma_pago where forma_pago_id = 2$$);
+select pg_temp.debe_dar('Deshabilitar una forma de pago que ya tiene pagos', $$with u as (update escuela_forma_pago set habilitada = false where forma_pago_id = 2 returning 1) select count(*)::text from u$$, '1');
+select pg_temp.debe_dar('Los pagos viejos conservan su forma de pago', $$select count(*)::text from operacion where forma_pago_id = 2$$, '1');
+
+reset role;
+reset app.escuela_id;
+select n, case when ok then 'OK ' else 'MAL' end as res, prueba from resultado order by n;
+select count(*) filter (where ok) as ok, count(*) filter (where not ok) as mal from resultado;

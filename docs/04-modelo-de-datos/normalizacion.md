@@ -45,7 +45,7 @@ Notación: **CC** clave candidata. Las dependencias que parten de una clave cand
 | disciplina | id; nombre | CC → resto | FNBC |
 | escuela_disciplina | (escuela_id, disciplina_id) | Sin atributos propios | FNBC |
 | forma_pago | id; nombre | CC → resto | FNBC |
-| escuela_forma_pago | (escuela_id, forma_pago_id) | Sin atributos propios | FNBC |
+| escuela_forma_pago | (escuela_id, forma_pago_id) | (escuela_id, forma_pago_id) → habilitada | FNBC |
 | monto_cuota | id; (escuela_id, fecha_desde) | CC → monto | FNBC |
 | usuario | id; mail (cuando no es nulo) | CC → resto | FNBC |
 | usuario_escuela | (usuario_id, escuela_id) | CC → estado, fecha_alta | FNBC |
