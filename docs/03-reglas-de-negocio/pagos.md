@@ -1,6 +1,6 @@
 # Pagos
 
-**RN-11 – Formas de pago.** Cada escuela habilita sus formas de pago. Rojas FC acepta solo **efectivo** y **transferencia**.
+**RN-11 – Formas de pago.** Cada escuela habilita sus formas de pago, y puede deshabilitar una cuando deja de aceptarla: los pagos anteriores la conservan y los nuevos ya no pueden usarla. Rojas FC acepta solo **efectivo** y **transferencia**.
 
 **RN-12 – Registro de la operación.** Una transferencia se registra recién cuando el administrador verifica el ingreso con el comprobante enviado por la familia. Cada operación guarda:
 
