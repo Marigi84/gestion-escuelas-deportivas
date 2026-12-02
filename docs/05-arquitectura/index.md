@@ -35,7 +35,6 @@ flowchart LR
 
 ## Temas pendientes
 
-- Autenticación (incluida la autenticación offline).
 - Sincronización y resolución de conflictos.
 - Almacenamiento de archivos (logos, recibos).
 - Despliegue y respaldos.

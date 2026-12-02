@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 - ADR-010: modelo de desarrollo incremental con Scrum adaptado y prácticas de XP.
+- ADR-011: inicio de sesión con sesiones en el servidor, vencimiento de 30 minutos sin actividad y uso sin conexión acotado.
 - Modelo físico: seguridad por filas entre escuelas, usuarios de la base con mínimo privilegio, auditoría de solo inserción, anonimización de escuelas dadas de baja, borrado de preinscripciones rechazadas y procedimiento de respaldos (migraciones V5 a V8, con 53 pruebas).
 - Modelo lógico: 34 tablas con columnas, claves primarias, foráneas y únicas, decisiones de diseño y diagrama relacional en cinco vistas.
 - Normalización del modelo lógico: dependencias funcionales y forma normal de cada tabla, con la redundancia intencional de la columna de escuela justificada.
