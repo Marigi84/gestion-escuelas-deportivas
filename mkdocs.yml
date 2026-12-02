@@ -88,6 +88,7 @@ nav:
       - ADR-007 Stack tecnológico: adr/0007-stack-tecnologico.md
       - ADR-008 Historial y auditoría: adr/0008-historial-y-auditoria.md
       - ADR-009 Numeración de recibos: adr/0009-numeracion-de-recibos.md
+      - ADR-010 Modelo de desarrollo: adr/0010-modelo-de-desarrollo.md
   - Gestión:
       - Roadmap: gestion/roadmap.md
       - Flujo de trabajo: gestion/flujo-de-trabajo.md
