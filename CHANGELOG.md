@@ -38,6 +38,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Plantillas de issues y pull requests.
 
 ### Cambiado
+- Requisitos, reglas, casos de uso, riesgos, roadmap y arquitectura alineados con ADR-010 a ADR-012: BCrypt, sesión en el servidor, 5 intentos y 15 minutos de bloqueo, sin conexión solo para registrar pagos y UAT al cerrar cada hito.
 - En el portal de cada escuela, el tutor ve solo a sus hijos de esa escuela, con la misma cuenta en todas (RN-45, HU-12).
 - Una escuela puede deshabilitar una forma de pago sin perder la de los pagos anteriores (RN-11, S-18).
 - El saldo a favor existe solo en las cuotas: un pago de un evento o un pedido no supera su saldo (RN-14, RN-57, RN-59).

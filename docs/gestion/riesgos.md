@@ -11,7 +11,7 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 
 | ID | Riesgo | P | I | P×I | Respuesta | Mitigación (para que no ocurra) | Contingencia (si ocurre) | Estado |
 |---|---|---|---|---|---|---|---|---|
-| R-02 | Se exponen datos de menores o de otra escuela | 2 | 3 | 6 | Mitigar | Autorización en el servidor, seguridad por filas (ADR-006), pruebas de acceso por rol (RNF-05, RNF-06, RNF-10) y datos ficticios en el repositorio | Cortar el acceso afectado, revisar la auditoría, avisar a la escuela y corregir antes de volver a habilitar | Abierto |
+| R-02 | Se exponen datos de menores o de otra escuela | 2 | 3 | 6 | Mitigar | Autorización en el servidor, seguridad por filas (ADR-006), pruebas de acceso por rol (RNF-05, RNF-06, RNF-10), sesiones revocables y sin datos de salud en el dispositivo (ADR-011) y datos ficticios en el repositorio | Cortar el acceso afectado, revisar la auditoría, avisar a la escuela y corregir antes de volver a habilitar | Abierto |
 | R-04 | Conflictos o duplicados al sincronizar pagos cargados sin conexión | 2 | 3 | 6 | Mitigar | El servidor confirma todo (ADR-003), con un identificador por operación y aviso de duplicados (RN-12, RNF-15) | Operaciones en espera para que el administrador las revise; anulación con motivo | Abierto |
 | R-07 | Pagos o recibos duplicados por operaciones simultáneas | 2 | 3 | 6 | Mitigar | Transacciones con bloqueo y restricciones de unicidad (ADR-009, RNF-13, RNF-14) y pruebas de concurrencia | Anular el pago o recibo duplicado, que queda registrado | Abierto |
 | R-08 | Alcance creciente: se sumaron eventos, indumentaria y pagos sin conexión a la v1.0 | 3 | 2 | 6 | Mitigar | Alcance con línea base, prioridad por módulos y cambios registrados en minutas y CHANGELOG | Pasar los módulos de prioridad media a una versión posterior, sin tocar el núcleo | Abierto |
@@ -23,6 +23,7 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 | R-14 | Demora del primer pedido en servicios gratuitos que se suspenden por inactividad (pasó en el Trabajo Final) | 3 | 1 | 3 | Aceptar | Avisar en la interfaz que está cargando; evaluar un plan pago para producción | Plan con instancia siempre activa | Abierto |
 | R-15 | Una sola persona desarrolla todo: una ausencia frena el proyecto | 2 | 2 | 4 | Mitigar | Documentación como código, ADR e issues que permitan retomar el trabajo | Repriorizar el backlog y extender los plazos | Abierto |
 | R-16 | Los administradores no adoptan el sistema porque les resulta más lento que la planilla | 2 | 3 | 6 | Mitigar | Validar las pantallas con un administrador real, medir los pasos del pago (RNF-22) y hacer UAT en la escuela piloto | Ajustar los flujos con lo observado antes de sumar otras escuelas | Abierto |
+| R-17 | Un dispositivo sin bloqueo de pantalla queda con la aplicación abierta sin conexión hasta 8 horas | 2 | 2 | 4 | Mitigar | Recomendar a las escuelas el bloqueo de pantalla; el dispositivo no guarda datos de salud y la copia se borra a los 7 días (ADR-011) | Cerrar desde el servidor las sesiones del usuario y cambiar su contraseña | Abierto |
 | R-03 | Configurabilidad excesiva por ser multidisciplina | 2 | 2 | 4 | Mitigar | Alcance acotado en [ADR-004](../adr/0004-plataforma-multidisciplina.md): el vocabulario y los campos propios quedan para después | Mover las configuraciones nuevas al backlog futuro | Abierto |
 | R-06 | Google Forms o Google Sheets cambian o limitan el acceso | 1 | 2 | 2 | Aceptar | Prueba de concepto de la importación y alta directa como alternativa (RN-28) | Cargar los alumnos con el alta directa mientras se adapta la importación | Abierto |
 | R-01 | Reglas de cuotas e intereses sin definir | — | — | — | — | Se documentaron RN-01 a RN-64 | — | Cerrado (27/11/2026) |
@@ -33,7 +34,7 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 | Probabilidad \ Impacto | Bajo (1) | Medio (2) | Alto (3) |
 |---|---|---|---|
 | **Alta (3)** | R-14 | R-08, R-10 | |
-| **Media (2)** | R-12 | R-03, R-11, R-13, R-15 | R-02, R-04, R-07, R-16 |
+| **Media (2)** | R-12 | R-03, R-11, R-13, R-15, R-17 | R-02, R-04, R-07, R-16 |
 | **Baja (1)** | | R-06 | R-09 |
 
 Los riesgos se revisan al cerrar cada sprint y antes de cada hito.

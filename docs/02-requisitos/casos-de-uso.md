@@ -320,8 +320,8 @@ Cada caso detallado sigue esta plantilla:
 | Descripción | El administrador registra un pago sin internet y el servidor lo confirma cuando vuelve la conexión. |
 | Actor principal | Administrador. |
 | Disparador | El administrador necesita registrar un pago y no tiene conexión. |
-| Precondiciones | La aplicación está instalada en el dispositivo y el administrador ya ingresó y sincronizó los datos de su escuela con conexión. |
-| Requisitos y reglas | RF-12, RF-17; RN-12, RN-17; ADR-003. |
+| Precondiciones | La aplicación está instalada en el dispositivo y el administrador ya ingresó y sincronizó los datos de su escuela con conexión. La sesión se inició con conexión en ese dispositivo hace menos de 8 horas (ADR-011). |
+| Requisitos y reglas | RF-12, RF-17; RN-12, RN-17; ADR-003, ADR-011, ADR-012. |
 
 **Flujo principal**
 
@@ -337,11 +337,12 @@ Cada caso detallado sigue esta plantilla:
 - 4a. El identificador ya se había recibido (doble envío): el servidor responde con la operación existente y no la duplica.
 - 5a. El servidor detecta un posible duplicado (RN-12): la operación queda **en espera** hasta que el administrador la confirme o la descarte.
 - 5b. La deuda cambió mientras tanto (por ejemplo, otro administrador cobró lo mismo): el sistema imputa a lo que quede pendiente. En cuotas, lo que sobra queda como saldo a favor; en un evento o un pedido, la operación queda **en espera**, porque no se puede pagar más que el saldo (RN-14). El administrador ve el resultado y puede anular (CU-17).
+- 5c. El servidor rechaza el pago (por ejemplo, el alumno se dio de baja o la forma de pago se deshabilitó): queda en la bandeja como rechazado, con el motivo. El administrador lo corrige y lo reenvía, o lo descarta con confirmación.
 
 **Excepciones**
 
-- E1. Al sincronizar, la sesión del administrador venció: la aplicación le pide ingresar de nuevo y las operaciones siguen guardadas en el dispositivo.
-- E2. Mientras haya operaciones pendientes, la aplicación lo avisa para que el administrador no cierre la sesión ni borre los datos del navegador, porque se perderían.
+- E1. Al sincronizar, la sesión del administrador venció: la aplicación le pide ingresar de nuevo y los pagos siguen guardados en el dispositivo. Si ingresa otra persona, los pagos no se envían a su nombre.
+- E2. Con pagos pendientes o rechazados no se puede cerrar sesión: la aplicación ofrece enviarlos o descartarlos uno por uno. Los pagos pendientes nunca se borran solos (ADR-012).
 
 **Postcondiciones**
 

@@ -153,7 +153,7 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 | mail_verificado | boolean | No | | RN-41 |
 | estado | varchar(20) | No | | `activo`, `baja` (RN-38) |
 | es_superadmin | boolean | No | | RN-43 |
-| contrasena_hash | varchar(100) | No | | BCrypt o Argon2id (RNF-07) |
+| contrasena_hash | varchar(100) | No | | BCrypt (RNF-07, ADR-011) |
 | intentos_fallidos | smallint | No | | RN-46, RNF-09 |
 | bloqueado_hasta | timestamptz | Sí | | RN-46 |
 | debe_cambiar_contrasena | boolean | No | | Primer ingreso del tutor (RN-47) |

@@ -12,6 +12,8 @@
 | API | REST |
 | Base de datos | PostgreSQL |
 | Integraciones | Google Forms / Google Sheets (preinscripción) |
+| Sesión y seguridad | Spring Security y Spring Session sobre PostgreSQL; contraseñas con BCrypt ([ADR-011](../adr/0011-inicio-de-sesion.md)) |
+| Sin conexión | Service worker (Workbox) e IndexedDB, con copia de la escuela y bandeja de salida ([ADR-012](../adr/0012-sincronizacion-sin-conexion.md)) |
 
 ## Diagrama de contexto (C4 – nivel 1)
 

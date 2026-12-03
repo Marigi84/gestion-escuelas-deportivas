@@ -22,10 +22,10 @@ El volumen de referencia para las pruebas es de **2.000 alumnos, 4.000 tutores, 
 |---|---|---|---|---|
 | RNF-05 | Toda operación verifica en el servidor el rol y la escuela del usuario. | El 100 % de los endpoints protegidos rechaza el acceso a datos de otra escuela. | Pruebas de integración que piden datos de otra escuela y esperan un rechazo. | ADR-006 |
 | RNF-06 | La base aísla los datos de cada escuela aunque falle el filtro de la aplicación. | Una consulta sin filtro de escuela no devuelve filas de otras escuelas. | Prueba con seguridad por filas activa. | ADR-006 |
-| RNF-07 | Las contraseñas se guardan con un algoritmo de hash para contraseñas. | BCrypt o Argon2id; ninguna contraseña en texto plano ni con un hash simple. | Revisión de código y de la base. | A validar |
-| RNF-08 | La sesión es segura. | Token en una cookie HttpOnly, Secure y SameSite, con vencimiento. Todo el tráfico va por HTTPS. | Revisión de cabeceras en el navegador. | A validar |
-| RNF-09 | El acceso se bloquea después de varios intentos fallidos. | 5 intentos fallidos bloquean el ingreso por 15 minutos. | Prueba de valores límite: 4, 5 y 6 intentos. | RN-46 (los valores, a validar) |
-| RNF-10 | Los datos de salud solo los ven los administradores de la escuela. | No aparecen en listados, exportaciones, el portal ni las respuestas de la API para otros roles. | Pruebas por rol. | RN-26, RN-54 |
+| RNF-07 | Las contraseñas se guardan con un algoritmo de hash para contraseñas. | BCrypt con un factor de costo de al menos 10; ninguna contraseña en texto plano ni con un hash simple. | Revisión de código y de la base. | ADR-011 |
+| RNF-08 | La sesión es segura. | Sesión guardada en el servidor; la cookie solo lleva un identificador al azar y es HttpOnly, Secure y SameSite=Lax. Se cierra tras 30 minutos sin actividad y a las 8 horas como máximo. Protección CSRF en los pedidos que modifican datos. Todo el tráfico va por HTTPS. | Revisión de cabeceras en el navegador. | ADR-011 |
+| RNF-09 | El acceso se bloquea después de varios intentos fallidos. | 5 intentos fallidos bloquean el ingreso por 15 minutos. | Prueba de valores límite: 4, 5 y 6 intentos. | RN-46, ADR-011 |
+| RNF-10 | Los datos de salud solo los ven los administradores de la escuela. | No aparecen en listados, exportaciones, el portal ni las respuestas de la API para otros roles, ni se guardan en el dispositivo para el uso sin conexión. | Pruebas por rol. | RN-26, RN-54 |
 | RNF-11 | Los recibos solo los descargan los administradores de la escuela y los tutores del alumno. | Cualquier otro usuario recibe un rechazo. | Pruebas por rol. | RN-24, RN-48 |
 | RNF-12 | Las consultas a la base son parametrizadas. | Ninguna consulta arma SQL concatenando datos del usuario. | Análisis estático y revisión de código. | A validar |
 
@@ -56,7 +56,7 @@ El volumen de referencia para las pruebas es de **2.000 alumnos, 4.000 tutores, 
 | RNF-23 | Los datos se respaldan y se pueden recuperar. | Respaldo diario (pérdida máxima de 24 h) y recuperación en 4 h o menos. Una restauración de prueba por mes. | Registro de las restauraciones. | A validar |
 | RNF-24 | Las fechas del negocio usan la hora de Argentina y todo el texto usa UTF-8. | Vencimientos, recargos y fechas de pago se calculan en America/Argentina/Buenos_Aires. Los acentos y las eñes se ven bien en la interfaz, los PDF y las exportaciones. | Pruebas cerca de la medianoche y con textos con acentos. | Lección del Trabajo Final |
 | RNF-25 | Los correos transaccionales llegan en producción. | Se envían por un proveedor de correo que el hosting no bloquee. | Prueba de envío en el entorno de producción. | Lección del Trabajo Final |
-| RNF-26 | Sin conexión, la aplicación muestra los últimos datos sincronizados. | Se ve la fecha y hora de la última sincronización. | Prueba en modo avión. | RF-17 |
+| RNF-26 | Sin conexión, la aplicación muestra los últimos datos sincronizados. | Se ve la fecha y hora de la última sincronización y, aparte, los pagos pendientes de enviar. | Prueba en modo avión. | RF-17, ADR-012 |
 
 ## Mantenibilidad
 
