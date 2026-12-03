@@ -28,7 +28,7 @@
 
 - La sesión se cierra tras **30 minutos sin actividad** y dura como **máximo 8 horas**, aunque esté en uso.
 - Al dar de baja a un usuario, restablecer o cambiar su contraseña, o anonimizar su escuela, se cierran todas sus sesiones.
-- Cerrar sesión borra la sesión del servidor y los datos guardados en el dispositivo.
+- Cerrar sesión borra la sesión del servidor y la copia de datos del dispositivo. Con pagos pendientes de sincronizar no se puede cerrar sesión hasta enviarlos ([ADR-012](0012-sincronizacion-sin-conexion.md)).
 
 ### Escuela activa
 
@@ -47,7 +47,7 @@
 - Funciona solo en un dispositivo donde el administrador **ya inició sesión con conexión**. Sin conexión no hay inicio de sesión nuevo.
 - **Sin conexión, la aplicación no se cierra por inactividad**, porque no podría volver a abrirse sin verificar la contraseña en el servidor. Se cierra al cumplirse las 8 horas desde el inicio de sesión. La protección del dispositivo queda a cargo de su bloqueo de pantalla y de que no guarda datos de salud.
 - En el dispositivo se guarda lo mínimo para cobrar: alumnos, tutores y la deuda. **Nunca datos de salud.**
-- Los datos guardados se borran al cerrar sesión o tras **7 días sin sincronizar**.
+- La copia de datos se borra al cerrar sesión o tras **7 días sin sincronizar**. Los pagos pendientes **nunca se borran solos**: solo se descartan uno por uno, con confirmación ([ADR-012](0012-sincronizacion-sin-conexion.md)).
 - Los pagos pendientes quedan a nombre del usuario que los cargó. Al volver la conexión, si la sesión venció, el usuario inicia sesión de nuevo y recién entonces se envían. Si en el dispositivo inicia sesión otra persona, no se envían a su nombre.
 - El portal de familias no funciona sin conexión.
 

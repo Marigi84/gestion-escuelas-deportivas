@@ -35,6 +35,5 @@ flowchart LR
 
 ## Temas pendientes
 
-- Sincronización y resolución de conflictos.
 - Almacenamiento de archivos (logos, recibos).
 - Despliegue y respaldos.
