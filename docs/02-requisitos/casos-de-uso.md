@@ -170,7 +170,7 @@ Cada caso detallado sigue esta plantilla:
 
 **Flujo principal**
 
-1. El sistema muestra los alumnos vinculados al tutor, de cualquier escuela. *Lee: usuario, tutor, vínculo tutor–alumno, alumno.*
+1. El sistema muestra los alumnos vinculados al tutor en la escuela del portal por el que entró (RN-45). *Lee: usuario, tutor, vínculo tutor–alumno, alumno.*
 2. Para cada alumno muestra la deuda separada en **cuotas**, **eventos** e **indumentaria**, con el total. *Lee: cuota, recargo, ajuste, inscripción a evento, pedido, imputación.*
 3. El tutor abre un concepto y ve el detalle: cada cuota con su mes, vencimiento, recargo y saldo; cada evento o pedido con lo pagado y el saldo. *Lee: mes, cuota, recargo, inscripción a evento, evento, pedido, imputación.*
 
@@ -183,7 +183,7 @@ Cada caso detallado sigue esta plantilla:
 **Excepciones**
 
 - E1. El tutor no tiene alumnos vinculados: el sistema muestra un mensaje y le sugiere comunicarse con la escuela.
-- E2. No hay conexión: la aplicación muestra los datos de la última sincronización, con su fecha y hora.
+- E2. No hay conexión: el portal avisa que necesita conexión para mostrar los datos; no funciona sin conexión (ADR-011).
 
 **Postcondiciones**
 

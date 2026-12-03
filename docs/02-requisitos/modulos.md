@@ -88,7 +88,7 @@ En el Trabajo Final el dashboard y los reportes eran dos módulos. Acá se unen 
 
 ## 9. Portal de familias
 
-**Responsabilidad:** que el tutor consulte, solo para leer, los alumnos vinculados de cualquier escuela, su deuda separada por concepto, el historial de pagos y los recibos.
+**Responsabilidad:** que el tutor consulte, solo para leer, sus alumnos vinculados en la escuela de ese portal (RN-45), su deuda separada por concepto, el historial de pagos y los recibos.
 
 El ingreso y el cambio de contraseña del tutor pertenecen al módulo 2. Este módulo resuelve qué ve el tutor una vez adentro.
 
