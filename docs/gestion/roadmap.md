@@ -1,13 +1,30 @@
 # Roadmap
 
-| Hito | Objetivo | Estado |
-|---|---|---|
-| **M0 – Documentación base** | Visión, alcance, requisitos, reglas de negocio, modelo de datos, arquitectura y ADR | En curso |
-| **M1 – Sitio público** | Plantilla del sitio público + implementación de Rojas FC | Pendiente |
-| **M2 – Administración** | Escuelas, usuarios, alumnos, tutores, preinscripciones, cuotas, pagos, recibos y reportes; incluye el registro de pagos sin conexión (ADR-012) | Pendiente |
-| **M3 – Portal de familias** | Consulta de cuotas, deuda, pagos y recibos; PWA instalable (el portal no funciona sin conexión) | Pendiente |
+| Hito | Objetivo | Estado | Fechas estimadas |
+|---|---|---|---|
+| **M0 – Documentación base** | Visión, alcance, requisitos, reglas de negocio, modelo de datos, arquitectura y ADR | En curso | Hasta el 11/12/2026 |
+| **M1 – Sitio público** | Plantilla del sitio público + implementación de Rojas FC | Pendiente | 14/12/2026 al 24/12/2026 |
+| **M2 – Administración** | Escuelas, usuarios, alumnos, tutores, preinscripciones, cuotas, pagos, recibos y reportes; incluye el registro de pagos sin conexión (ADR-012) | Pendiente | 28/12/2026 al 19/3/2027 |
+| **M3 – Portal de familias** | Consulta de cuotas, deuda, pagos y recibos; PWA instalable (el portal no funciona sin conexión) | Pendiente | 22/3/2027 al 2/4/2027 |
 
 Cada hito se cierra con una prueba de aceptación (UAT) con la escuela piloto. Dentro de M2, el modo sin conexión y los pagos simultáneos se prueban temprano con una prueba de concepto ([ADR-010](../adr/0010-modelo-de-desarrollo.md)).
+
+## Calendario
+
+Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de revisión y decisión, con la construcción delegada. El valor más probable es de unas 15 semanas; el rango va de 11 a 23 semanas, así que en el peor caso la v1.0 terminaría a mediados de mayo de 2027. Cada sprint de M2 lleva entre 31 y 39 puntos, cerca de la capacidad estimada de unos 36 puntos por sprint. Se recalculan al cerrar cada sprint.
+
+| Sprint | Fechas | Hito | Objetivo |
+|---|---|---|---|
+| 1 | 14/12/2026 al 24/12/2026 | M1 | Esqueleto del frontend, proveedores, despliegue y sitio público de Rojas FC |
+| 2 | 28/12/2026 al 8/1/2027 | M2 | Esqueleto del backend, integración continua y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
+| 3 | 11/1/2027 al 22/1/2027 | M2 | Usuarios y acceso, escuelas y configuración, auditoría |
+| 4 | 25/1/2027 al 5/2/2027 | M2 | Alumnos, tutores, categorías y preinscripciones |
+| 5 | 8/2/2027 al 19/2/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria |
+| 6 | 22/2/2027 al 5/3/2027 | M2 | Pagos y recibos |
+| 7 | 8/3/2027 al 19/3/2027 | M2 | Pagos sin conexión, dashboard, reportes y UAT de M2 |
+| 8 | 22/3/2027 al 2/4/2027 | M3 | Portal de familias, PWA instalable y UAT de M3 |
+
+La administración queda lista para la UAT a mediados de marzo, cuando suelen empezar las actividades del año en las escuelas deportivas. Las fechas no descuentan los feriados: se compensan adelantando trabajo.
 
 ## Orden de trabajo de M0
 
