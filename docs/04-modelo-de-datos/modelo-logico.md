@@ -163,7 +163,7 @@ Las columnas de contraseña y bloqueo se agregan en este paso porque el DER las 
 
 #### restablecimiento_contrasena
 
-Enlaces para que un administrador restablezca su contraseña (RN-47). Es una tabla técnica, agregada en V9 por el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)).
+Enlaces para que un administrador restablezca su contraseña (RN-47) o fije la primera al ser invitado (RN-38). Es una tabla técnica, agregada en V9 por el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)).
 
 | Columna | Tipo | Nulo | Clave | Observación |
 |---|---|---|---|---|
@@ -171,7 +171,7 @@ Enlaces para que un administrador restablezca su contraseña (RN-47). Es una tab
 | usuario_id | bigint | No | FK → usuario | |
 | token_hash | varchar(64) | No | UK | Solo el hash del enlace, nunca el enlace |
 | creado_en | timestamptz | No | | |
-| vence_en | timestamptz | No | | 1 hora después de creado |
+| vence_en | timestamptz | No | | 1 hora después de creado, o 48 horas si es una invitación |
 | usado_en | timestamptz | Sí | | Sirve una sola vez |
 
 #### usuario_escuela

@@ -82,6 +82,7 @@ nav:
       - Inventario: 07-pantallas/inventario.md
       - Mapa de navegación: 07-pantallas/navegacion.md
       - Wireframes: 07-pantallas/wireframes.md
+      - Guía de estilo y accesibilidad: 07-pantallas/guia-de-estilo.md
   - ADR:
       - Índice: adr/index.md
       - Plantilla: adr/plantilla.md

@@ -32,7 +32,7 @@ Es la zona de gestión diaria. Todas las pantallas trabajan con la escuela activ
 | P-18 | Devoluciones | Ver las devoluciones por alumno y fechas, y registrar una nueva eligiendo, entre los pagos del alumno con saldo a favor, el pago a devolver, con fecha, importe, forma de pago y motivo. | CU-28 | `GET /devoluciones`, `POST /pagos/{id}/devoluciones`, `GET /pagos` | No |
 | P-19 | Reportes | Cuatro pestañas: alumnos por categoría, deudores (con paso a la ficha del alumno), recaudación por períodos, forma de pago y concepto (cobrado, devuelto y neto) y altas y bajas. Cada una se exporta a Excel o PDF y tiene vista de impresión. | CU-19, CU-20 | `GET /reportes/alumnos-por-categoria`, `GET /reportes/deudores`, `GET /reportes/recaudacion`, `GET /reportes/altas-y-bajas`, `GET /categorias` | No |
 | P-20 | Configuración de la escuela | Pestañas para los datos y colores de la escuela, el logo, el día de vencimiento sugerido, el descuento por hermanos, los escalones de recargo, las disciplinas que ofrece y la habilitación de las formas de pago. | CU-21 | `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/recargos`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` | No |
-| P-21 | Administradores | Listar los administradores de la escuela, dar de alta a otro y dar de baja a uno con confirmación. Se rechaza dar de baja al último activo. | CU-21 | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/baja` | No |
+| P-21 | Administradores | Listar los administradores de la escuela, dar de alta a otro (le llega una invitación por mail), reenviar la invitación y dar de baja a uno con confirmación. Se rechaza dar de baja al último activo. | CU-21 | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/invitacion`, `POST /administradores/{id}/baja` | No |
 | P-22 | Cambiar contraseña | Cambiar la contraseña propia, o fijar una nueva cuando el sistema lo exige. Es la misma pantalla para el administrador y el superadministrador. | RN-47 (sin CU propio) | `PUT /sesion/contrasena`, `GET /sesion` | No |
 
 ## Portal de familias
@@ -129,6 +129,4 @@ Resueltas al revisar el inventario, siguiendo reglas que ya estaban decididas:
 - **Pagos con saldo a devolver.** `GET /pagos` acepta el filtro `?conSaldoAFavor=true`, que usa P-18.
 - **Cambio de escuela con pagos pendientes.** Igual que al cerrar sesión, no se puede cambiar de escuela mientras haya pagos pendientes o rechazados en la bandeja (ADR-011, ADR-012).
 
-A validar:
-
-- **Contraseña inicial de un administrador nuevo.** Ninguna regla dice cómo la recibe un administrador dado de alta por otro o por el superadministrador.
+- **Contraseña de un administrador nuevo.** Recibe una invitación por mail que vence en 48 horas y fija su contraseña en P-32 (RN-38). En P-21 se puede reenviar la invitación.

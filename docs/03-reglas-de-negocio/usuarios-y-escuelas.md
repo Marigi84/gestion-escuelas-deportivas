@@ -4,7 +4,7 @@
 
 **RN-37 – Administradores.** Del lado de la escuela solo usan el sistema los administradores. Los profesores no tienen acceso en la v1.0.
 
-**RN-38 – Gestión de administradores.** Un administrador puede dar de alta y de baja a otros administradores de su misma escuela. Una escuela siempre debe tener al menos un administrador activo.
+**RN-38 – Gestión de administradores.** Un administrador puede dar de alta y de baja a otros administradores de su misma escuela. Una escuela siempre debe tener al menos un administrador activo. El administrador nuevo recibe por mail una **invitación**: un enlace que vence en 48 horas y sirve una sola vez, con el que fija su contraseña. Nadie más la conoce. Si vence, se le puede reenviar.
 
 **RN-39 – Permisos iguales y trazabilidad.** Todos los administradores de una escuela tienen los mismos permisos. Por eso cada operación relevante (pagos, anulaciones, ajustes, condonaciones, bajas) registra qué administrador la hizo y cuándo.
 

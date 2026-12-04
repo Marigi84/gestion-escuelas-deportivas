@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Agregado
 - Pantallas: inventario de 35 pantallas con sus casos de uso y endpoints, mapa de navegación por tipo de usuario y wireframes de baja fidelidad de las seis pantallas críticas.
 - CU-29: iniciar sesión y elegir la escuela.
+- Guía de estilo y accesibilidad: celular primero, colores de cada escuela sobre una base neutra, componentes comunes y WCAG 2.1 AA básico.
+- Invitación por mail para los administradores nuevos (RN-38).
 - ADR-014: convenciones de la API REST, y lista de endpoints por módulo con la cobertura de los casos de uso.
 - Migración V9: código de la escuela para la dirección de su portal, enlaces para restablecer la contraseña del administrador y origen de cada preinscripción importada.
 - ADR-013: almacenamiento de archivos (logos públicos, aptos médicos privados con enlaces que vencen, recibos generados al pedirlos) y estructura de despliegue.
