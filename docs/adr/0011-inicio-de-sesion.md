@@ -32,7 +32,7 @@
 
 ### Escuela activa
 
-- Un administrador de varias escuelas elige una al iniciar sesión. Para cambiar de escuela pide una sesión nueva, que el servidor valida contra `usuario_escuela`.
+- Un administrador de varias escuelas elige una al iniciar sesión. Para cambiar de escuela pide una sesión nueva, que el servidor valida contra `usuario_escuela`. Con pagos pendientes de sincronizar no puede cambiar de escuela, igual que no puede cerrar sesión ([ADR-012](0012-sincronizacion-sin-conexion.md)).
 - El tutor tiene como escuela activa la del portal por el que entró (RN-45).
 - El modo soporte del superadministrador fija la escuela a la que entra y registra el acceso en `acceso_soporte` (RN-43).
 

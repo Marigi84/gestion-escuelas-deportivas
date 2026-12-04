@@ -36,10 +36,10 @@ Reglas que valen para todos los endpoints:
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
-| POST | `/sesion` | Inicia sesión: mail y contraseña para administradores y superadministrador, DNI, contraseña y escuela del portal para tutores. También se usa para cambiar de escuela, pidiendo una sesión nueva. | Admin, Tutor, Superadmin | CU-01, RN-45, RN-46, ADR-011 |
+| POST | `/sesion` | Inicia sesión: mail y contraseña para administradores y superadministrador, DNI, contraseña y escuela del portal para tutores. También se usa para cambiar de escuela, pidiendo una sesión nueva. | Admin, Tutor, Superadmin | CU-01, CU-29, RN-45, RN-46, ADR-011 |
 | GET | `/sesion` | Devuelve los datos de la sesión actual: usuario, rol, escuela activa y si debe cambiar la contraseña. | Admin, Tutor, Superadmin | CU-01, ADR-011 |
 | DELETE | `/sesion` | Cierra la sesión. Con pagos pendientes de sincronizar, la aplicación no deja cerrarla hasta enviarlos (ADR-012). | Admin, Tutor, Superadmin | ADR-011, ADR-012 |
-| GET | `/sesion/escuelas` | Lista las escuelas donde el administrador tiene permisos, para elegir una al iniciar sesión. | Admin | RN-40, ADR-011 |
+| GET | `/sesion/escuelas` | Lista las escuelas donde el administrador tiene permisos, para elegir una al iniciar sesión. | Admin | CU-29, RN-40, ADR-011 |
 | PUT | `/sesion/contrasena` | Cambia la contraseña del usuario de la sesión. Es obligatorio en el primer ingreso del tutor. | Admin, Tutor, Superadmin | CU-01, RN-45, RN-47, ADR-011 |
 | POST | `/tutores/{id}/restablecimiento-contrasena` | Restablece la contraseña del tutor a su DNI, con cambio obligatorio, y cierra sus sesiones. | Admin | RN-47, ADR-011 |
 | POST | `/tutores/{id}/envio-acceso` | Envía por mail los datos de acceso al portal, para el tutor sin WhatsApp. | Admin | CU-05, RN-44 |
@@ -124,7 +124,7 @@ La aplicación de recargos al vencer (CU-24) es una tarea programada y no tiene 
 |---|---|---|---|---|
 | GET | `/alumnos/{id}/deuda` | Devuelve la deuda del alumno separada por concepto (cuotas, eventos e indumentaria) y su saldo a favor. | Admin | CU-15, RN-14, RN-60 |
 | POST | `/pagos` | Registra una operación con su uuid generado en el dispositivo, la reparte en un pago por alumno y concepto, imputa y emite un recibo por pago. Reenviar el mismo uuid devuelve la operación existente. Si parece repetida (RN-12), responde 409 y el administrador la reenvía con `confirmarPosibleDuplicado: true`. | Admin | CU-15, CU-16, RN-11 a RN-16, RN-19, RN-62, RNF-13, RNF-15, ADR-009, ADR-012 |
-| GET | `/pagos` | Lista pagos, con filtros por alumno, concepto, forma de pago, fechas y estado. | Admin | CU-17, RN-60 |
+| GET | `/pagos` | Lista pagos, con filtros por alumno, concepto, forma de pago, fechas, estado y `conSaldoAFavor`. | Admin | CU-17, RN-60 |
 | GET | `/pagos/{id}` | Devuelve un pago con sus imputaciones y su recibo. | Admin | CU-17, RN-18 |
 | POST | `/pagos/{id}/anulacion` | Anula un pago, con motivo. Revierte su imputación y anula su recibo. | Admin | CU-17, RN-18, RN-23 |
 | GET | `/operaciones` | Lista operaciones, con filtros por estado (por ejemplo, en espera) y fechas. | Admin | CU-16, RN-12 |
@@ -252,3 +252,4 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-26 | Ver los participantes de un evento | `GET /eventos/{id}/inscripciones` |
 | CU-27 | Ver los pedidos de indumentaria | `GET /pedidos-indumentaria` |
 | CU-28 | Registrar la devolución de un saldo a favor | `POST /pagos/{id}/devoluciones`, `GET /devoluciones` |
+| CU-29 | Iniciar sesión y elegir la escuela | `POST /sesion`, `GET /sesion/escuelas`, `GET /sesion`, `POST /publico/restablecimientos-contrasena`, `PUT /publico/restablecimientos-contrasena/{token}` |

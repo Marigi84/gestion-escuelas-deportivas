@@ -78,6 +78,10 @@ nav:
       - Visión general: 05-arquitectura/index.md
       - API REST: 05-arquitectura/api.md
   - Sitio público: 06-sitio-publico/rojas-fc.md
+  - Pantallas:
+      - Inventario: 07-pantallas/inventario.md
+      - Mapa de navegación: 07-pantallas/navegacion.md
+      - Wireframes: 07-pantallas/wireframes.md
   - ADR:
       - Índice: adr/index.md
       - Plantilla: adr/plantilla.md

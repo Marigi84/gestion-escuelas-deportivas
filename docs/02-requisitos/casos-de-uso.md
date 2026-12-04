@@ -26,6 +26,7 @@ Casos de uso de la v1.0 por actor. Los marcados con ⭐ son los principales: se 
 
 | ID | Caso de uso | Requisitos | Reglas |
 |---|---|---|---|
+| CU-29 | Iniciar sesión y elegir la escuela | RF-02 | RN-40, RN-41, RN-46, RN-47 |
 | CU-05 ⭐ | Revisar y aprobar o rechazar una preinscripción | RF-05 a RF-08 | RN-25 a RN-29 |
 | CU-06 | Dar de alta un alumno directamente | RF-09 | RN-28 |
 | CU-07 | Vincular tutores y hermanos (grupo familiar) | RF-09, RF-10 | RN-06, RN-29 |
@@ -98,6 +99,7 @@ flowchart LR
 flowchart LR
     A["🧍 Administrador"]
     subgraph SIS["Sistema de gestión"]
+        CU29(["CU-29 Iniciar sesión y elegir la escuela"])
         subgraph ALU["Alumnos"]
             CU05(["CU-05 Revisar una preinscripción"])
             CU06(["CU-06 Dar de alta un alumno"])
@@ -129,6 +131,7 @@ flowchart LR
             CU21(["CU-21 Administradores y configuración"])
         end
     end
+    A --- CU29
     A --- CU05 & CU06 & CU07 & CU08
     A --- CU09 & CU10 & CU11 & CU12
     A --- CU13 & CU14
@@ -348,6 +351,41 @@ Cada caso detallado sigue esta plantilla:
 
 - Antes de sincronizar: el servidor no cambia, la deuda no se actualiza y no hay recibo numerado.
 - Después de sincronizar: lo mismo que en CU-15, con la operación marcada como cargada sin conexión y la fecha de pago original.
+
+### CU-29 – Iniciar sesión y elegir la escuela
+
+Se detalla aunque no es un caso principal, porque fija la escuela activa que usa la seguridad por filas en todo lo demás.
+
+| Campo | Contenido |
+|---|---|
+| Descripción | El administrador entra al sistema y elige con qué escuela trabaja. |
+| Actor principal | Administrador. El superadministrador entra igual, sin elegir escuela. |
+| Disparador | El administrador abre la aplicación sin una sesión vigente. |
+| Precondiciones | El administrador tiene una cuenta activa con el mail verificado (RN-41) y administra al menos una escuela activa. |
+| Requisitos y reglas | RF-02; RN-40, RN-41, RN-46, RN-47; ADR-006, ADR-011. |
+
+**Flujo principal**
+
+1. El administrador ingresa su mail y su contraseña. *Lee: usuario.*
+2. El sistema verifica la contraseña y que la cuenta no esté bloqueada, y pone en cero los intentos fallidos. *Escribe: usuario.*
+3. El sistema busca las escuelas activas que administra. *Lee: usuario_escuela, escuela.*
+4. Si administra una sola, la fija como escuela activa. Crea la sesión con el usuario, el rol y la escuela, y muestra el dashboard (CU-19). *Escribe: sesión, auditoría.*
+
+**Flujos alternativos**
+
+- 1a. Olvidó la contraseña: pide un enlace, que le llega por mail, vence en 1 hora y sirve una sola vez. Con el enlace fija una contraseña nueva, y se cierran sus sesiones abiertas (RN-47). *Escribe: restablecimiento de contraseña, usuario.*
+- 4a. Administra varias escuelas: el sistema las muestra y el administrador elige una. La sesión se crea con esa escuela.
+- 4b. Con la sesión abierta, el administrador cambia de escuela: elige otra de su lista y el sistema crea una sesión nueva, validada contra `usuario_escuela` (ADR-011).
+
+**Excepciones**
+
+- E1. La contraseña es incorrecta: el sistema suma un intento fallido. Al quinto, bloquea el ingreso por 15 minutos y lo avisa (RN-46). El mensaje no dice si el mail existe.
+- E2. La cuenta está dada de baja o no administra ninguna escuela activa: el sistema no inicia la sesión y sugiere comunicarse con la escuela o con soporte.
+- E3. No hay conexión: no se puede iniciar sesión. Solo se puede seguir cobrando en un dispositivo donde ya había una sesión abierta (ADR-011).
+
+**Postcondiciones**
+
+- Hay una sesión en el servidor con el usuario y la escuela activa, que vence a los 30 minutos sin actividad o a las 8 horas. El ingreso queda en la auditoría.
 
 ## Validación del modelo
 

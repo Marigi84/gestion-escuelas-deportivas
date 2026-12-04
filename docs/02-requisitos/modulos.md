@@ -22,7 +22,7 @@ Va primero porque todos los demás datos pertenecen a una escuela ([ADR-006](../
 Se agrupan el administrador y el tutor porque usan el mismo mecanismo de acceso con distintos permisos. Qué ve cada uno una vez adentro lo resuelve su propio módulo.
 
 - **Requisitos:** RF-02, RF-03, RF-18.
-- **Casos de uso:** CU-01 (ingreso), CU-21 (administradores), CU-23.
+- **Casos de uso:** CU-01 (ingreso del tutor), CU-29 (ingreso del administrador), CU-21 (administradores), CU-23.
 - **Reglas:** RN-37 a RN-39, RN-43 a RN-47.
 - **Prioridad:** Alta. Sin acceso no se usa ningún otro módulo.
 
