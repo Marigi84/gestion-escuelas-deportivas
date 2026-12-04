@@ -102,6 +102,8 @@ nav:
       - ADR-014 Convenciones de la API: adr/0014-convenciones-de-la-api.md
   - Gestión:
       - Roadmap: gestion/roadmap.md
+      - EDT: gestion/edt.md
+      - Estimaciones: gestion/estimaciones.md
       - Flujo de trabajo: gestion/flujo-de-trabajo.md
       - Interesados: gestion/interesados.md
       - Riesgos, supuestos y restricciones: gestion/riesgos.md
