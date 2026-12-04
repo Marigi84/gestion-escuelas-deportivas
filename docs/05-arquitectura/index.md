@@ -14,6 +14,7 @@
 | Integraciones | Google Forms / Google Sheets (preinscripción) |
 | Sesión y seguridad | Spring Security y Spring Session sobre PostgreSQL; contraseñas con BCrypt ([ADR-011](../adr/0011-inicio-de-sesion.md)) |
 | Sin conexión | Service worker (Workbox) e IndexedDB, con copia de la escuela y bandeja de salida ([ADR-012](../adr/0012-sincronizacion-sin-conexion.md)) |
+| Archivos y despliegue | Almacenamiento compatible con S3, frontend estático, backend en Docker, PostgreSQL administrado y correo transaccional ([ADR-013](../adr/0013-archivos-y-despliegue.md)) |
 
 ## Diagrama de contexto (C4 – nivel 1)
 
@@ -37,5 +38,5 @@ flowchart LR
 
 ## Temas pendientes
 
-- Almacenamiento de archivos (logos, recibos).
-- Despliegue y respaldos.
+- Diseño de la API.
+- Proveedores de hosting, base, correo y archivos: se eligen antes del primer despliegue (ADR-013).

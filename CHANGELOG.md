@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- ADR-013: almacenamiento de archivos (logos públicos, aptos médicos privados con enlaces que vencen, recibos generados al pedirlos) y estructura de despliegue.
 - ADR-010: modelo de desarrollo incremental con Scrum adaptado y prácticas de XP.
 - ADR-011: inicio de sesión con sesiones en el servidor, vencimiento de 30 minutos sin actividad y 8 horas como máximo, y uso sin conexión acotado.
 - ADR-012: sincronización de pagos cargados sin conexión, con bandeja de salida que nunca se borra sola.
