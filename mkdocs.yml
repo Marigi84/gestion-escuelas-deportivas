@@ -83,6 +83,10 @@ nav:
       - Mapa de navegación: 07-pantallas/navegacion.md
       - Wireframes: 07-pantallas/wireframes.md
       - Guía de estilo y accesibilidad: 07-pantallas/guia-de-estilo.md
+  - Pruebas:
+      - Plan de pruebas: 08-pruebas/plan-de-pruebas.md
+      - Casos de prueba: 08-pruebas/casos-de-prueba.md
+      - Trazabilidad: 08-pruebas/trazabilidad.md
   - ADR:
       - Índice: adr/index.md
       - Plantilla: adr/plantilla.md

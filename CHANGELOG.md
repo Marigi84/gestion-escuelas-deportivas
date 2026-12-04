@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Plan de pruebas por niveles, 91 casos de prueba de caja negra de las funcionalidades críticas y matriz de trazabilidad.
+- Integración continua de la base de datos: crea la base desde cero y corre las 87 pruebas SQL en cada PR que la toca.
 - EDT con 70 paquetes de trabajo y estimaciones en puntos y PERT, con la construcción delegada y la revisión como límite del ritmo.
 - Pantallas: inventario de 35 pantallas con sus casos de uso y endpoints, mapa de navegación por tipo de usuario y wireframes de baja fidelidad de las seis pantallas críticas.
 - CU-29: iniciar sesión y elegir la escuela.

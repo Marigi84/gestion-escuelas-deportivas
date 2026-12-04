@@ -45,4 +45,6 @@ Usa la extensión `pgcrypto` para generar las contraseñas.
 | `pruebas-anonimizacion.sql` | 20 casos de la anonimización y del borrado de preinscripciones rechazadas, con los datos ficticios de V100. |
 | `volumen-referencia.sql` | Datos ficticios con el volumen de referencia de los RNF, en 5 escuelas (500.000 cuotas). |
 
+`backend/scripts/probar-base.sh` crea una base desde cero como en producción y corre los tres archivos de pruebas; la integración continua lo ejecuta en cada PR que toca la base.
+
 `backend/scripts/medir-consultas.py` mide las consultas frecuentes con `EXPLAIN (ANALYZE, BUFFERS)` sobre esos datos.
