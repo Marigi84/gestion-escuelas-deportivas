@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ### Agregado
 - ADR-014: convenciones de la API REST, y lista de endpoints por módulo con la cobertura de los casos de uso.
+- Migración V9: código de la escuela para la dirección de su portal, enlaces para restablecer la contraseña del administrador y origen de cada preinscripción importada.
 - ADR-013: almacenamiento de archivos (logos públicos, aptos médicos privados con enlaces que vencen, recibos generados al pedirlos) y estructura de despliegue.
 - ADR-010: modelo de desarrollo incremental con Scrum adaptado y prácticas de XP.
 - ADR-011: inicio de sesión con sesiones en el servidor, vencimiento de 30 minutos sin actividad y 8 horas como máximo, y uso sin conexión acotado.
@@ -40,6 +41,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Plantillas de issues y pull requests.
 
 ### Cambiado
+- RN-29, RN-42, RN-43, RN-45, RN-47, RN-25 y CU-05: tutor de otra escuela, exportación al dar de baja, modo soporte de solo lectura, código de la escuela en el portal, contraseña olvidada del administrador, importación de preinscripciones y reactivación al aprobar.
 - Requisitos, reglas, casos de uso, riesgos, roadmap y arquitectura alineados con ADR-010 a ADR-012: BCrypt, sesión en el servidor, 5 intentos y 15 minutos de bloqueo, sin conexión solo para registrar pagos y UAT al cerrar cada hito.
 - En el portal de cada escuela, el tutor ve solo a sus hijos de esa escuela, con la misma cuenta en todas (RN-45, HU-12).
 - Una escuela puede deshabilitar una forma de pago sin perder la de los pagos anteriores (RN-11, S-18).

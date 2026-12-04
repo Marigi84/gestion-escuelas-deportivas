@@ -28,6 +28,7 @@ Reglas que valen para todos los endpoints:
 | GET | `/plataforma/escuelas/{id}` | Devuelve los datos de una escuela. | Superadmin | CU-22 |
 | PUT | `/plataforma/escuelas/{id}` | Modifica los datos de una escuela. | Superadmin | CU-22, RN-40 |
 | POST | `/plataforma/escuelas/{id}/baja` | Desactiva una escuela e inicia el plazo de 6 meses antes de anonimizar sus datos. | Superadmin | CU-22, RN-42 |
+| POST | `/plataforma/escuelas/{id}/exportacion` | Genera un archivo con una planilla por tema (alumnos, tutores, cuotas y pagos) de una escuela dada de baja, dentro del plazo. Hito M3. | Superadmin | RN-42 |
 | POST | `/plataforma/escuelas/{id}/reactivacion` | Reactiva una escuela dada de baja, dentro del plazo. | Superadmin | CU-22, RN-42 |
 | POST | `/publico/escuelas` | Registra una escuela nueva y su primer administrador, que debe verificar su mail. | Público | CU-22, RN-41 |
 
@@ -43,12 +44,14 @@ Reglas que valen para todos los endpoints:
 | POST | `/tutores/{id}/restablecimiento-contrasena` | Restablece la contraseña del tutor a su DNI, con cambio obligatorio, y cierra sus sesiones. | Admin | RN-47, ADR-011 |
 | POST | `/tutores/{id}/envio-acceso` | Envía por mail los datos de acceso al portal, para el tutor sin WhatsApp. | Admin | CU-05, RN-44 |
 | POST | `/publico/verificaciones-mail` | Confirma el mail del administrador con el código recibido. | Público | RN-41 |
+| POST | `/publico/restablecimientos-contrasena` | Envía al mail del administrador un enlace para restablecer la contraseña, que vence en 1 hora. Responde lo mismo aunque el mail no exista. | Público | RN-47 |
+| PUT | `/publico/restablecimientos-contrasena/{token}` | Fija la contraseña nueva con el enlace, que sirve una sola vez, y cierra las sesiones del administrador. | Público | RN-47, ADR-011 |
 | GET | `/administradores` | Lista los administradores de la escuela. | Admin | CU-21, RN-37, RN-38 |
 | POST | `/administradores` | Da de alta a otro administrador de la escuela. | Admin | CU-21, RN-38 |
 | POST | `/administradores/{id}/baja` | Da de baja a un administrador y cierra sus sesiones. Se rechaza si es el último activo. | Admin | CU-21, RN-38, ADR-011 |
 | GET | `/plataforma/escuelas/{id}/administradores` | Lista los administradores de una escuela. | Superadmin | RN-43 |
 | POST | `/plataforma/escuelas/{id}/administradores` | Da de alta un administrador en una escuela. | Superadmin | RN-43 |
-| POST | `/plataforma/escuelas/{id}/soporte` | Entra en modo soporte a una escuela y registra el acceso. | Superadmin | CU-23, RN-43 |
+| POST | `/plataforma/escuelas/{id}/soporte` | Entra en modo soporte a una escuela y registra el acceso. La sesión de soporte usa las rutas de la escuela, solo para consultar. | Superadmin | CU-23, RN-43 |
 | DELETE | `/plataforma/escuelas/{id}/soporte` | Sale del modo soporte y cierra el registro del acceso. | Superadmin | CU-23, RN-43 |
 | GET | `/plataforma/accesos-soporte` | Lista los accesos en modo soporte, con fecha, usuario y escuela. | Superadmin | CU-23, RN-43 |
 
@@ -72,7 +75,7 @@ Reglas que valen para todos los endpoints:
 | PUT | `/alumnos/{id}/tutores/{tutorId}` | Vincula un tutor al alumno, con su parentesco. | Admin | CU-07, RN-29 |
 | DELETE | `/alumnos/{id}/tutores/{tutorId}` | Desvincula un tutor del alumno. | Admin | CU-07 |
 | GET | `/tutores` | Busca tutores por DNI, nombre, apellido o alumno. | Admin | RN-52 |
-| POST | `/tutores` | Crea un tutor. Si ya existe uno con ese DNI en la plataforma, responde con un conflicto para que se lo vincule. | Admin | CU-06, RN-29, RN-45 |
+| POST | `/tutores` | Crea un tutor. Si ya existe uno con ese DNI en la plataforma, responde con un conflicto que muestra solo su nombre y apellido, para confirmar el vínculo. | Admin | CU-06, RN-29, RN-45 |
 | GET | `/tutores/{id}` | Devuelve los datos del tutor y sus alumnos en la escuela. | Admin | RN-52 |
 | PUT | `/tutores/{id}` | Modifica los datos de contacto del tutor. | Admin | RN-26 |
 | POST | `/grupos-familiares` | Crea un grupo familiar con los alumnos que son hermanos. | Admin | CU-07, RN-06 |
@@ -87,12 +90,12 @@ Los datos personales de una preinscripción se borran al aprobarla y, si se rech
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
-| POST | `/preinscripciones/importacion` | Importa las respuestas nuevas de la planilla del formulario. Cada una queda como preinscripción pendiente. | Admin | CU-05, RN-25, ADR-002 |
+| POST | `/preinscripciones/importacion` | Importa las respuestas nuevas de la planilla del formulario. Cada una queda como preinscripción pendiente, y una fila ya importada no se vuelve a importar. | Admin | CU-05, RN-25, ADR-002 |
 | GET | `/preinscripciones` | Lista preinscripciones, con filtro por estado. | Admin | CU-05, RN-27 |
 | GET | `/preinscripciones/{id}` | Devuelve los datos de una preinscripción. | Admin | CU-05, RN-27 |
 | GET | `/preinscripciones/{id}/duplicados` | Busca tutores, alumnos y otras preinscripciones pendientes con el mismo DNI. | Admin | CU-05, RN-29 |
 | PUT | `/preinscripciones/{id}` | Corrige los datos de una preinscripción pendiente. | Admin | CU-05, RN-26 |
-| POST | `/preinscripciones/{id}/aprobacion` | Aprueba la preinscripción: crea el alumno y crea o vincula sus tutores, todo en una transacción. | Admin | CU-05, RN-27, RN-29, ADR-002 |
+| POST | `/preinscripciones/{id}/aprobacion` | Aprueba la preinscripción: crea el alumno, o reactiva el existente si se indica, y crea o vincula sus tutores, todo en una transacción. | Admin | CU-05, RN-27, RN-29, ADR-002 |
 | POST | `/preinscripciones/{id}/rechazo` | Rechaza la preinscripción. | Admin | CU-05, RN-27 |
 
 ## 5. Cuotas
@@ -202,20 +205,20 @@ El contenido del sitio (categorías y horarios, galería, novedades, actividades
 |---|---|---|---|---|
 | GET | `/publico/{escuela}` | Devuelve los datos públicos de la escuela: nombre, logo, colores, contacto y disciplinas. | Público | RFP-01, RFP-04 |
 
-## Pendientes
+## Decisiones de diseño
 
-Decisiones que faltan, cada una con la opción que se propone. Están a validar.
+Decididas el 2026-12-04, al revisar esta lista:
 
-- **Identificador de la escuela en la dirección.** El portal de cada escuela y la zona pública necesitan un identificador corto de la escuela, por ejemplo `rojas-fc` (RN-45), y la tabla `escuela` no lo tiene. A validar: agregar `escuela.codigo`, único, con una migración nueva. `POST /sesion` del tutor lo recibe en el cuerpo.
-- **Autorregistro y verificación de mail.** `POST /publico/escuelas` y `POST /publico/verificaciones-mail` no llevan `{escuela}` porque la escuela todavía no existe. A validar: son las dos excepciones de la zona pública.
-- **Contraseña olvidada del administrador.** RN-47 solo define la del tutor. A validar: un enlace por mail que vence en 1 hora y sirve una sola vez, con `POST /publico/restablecimientos-contrasena` y `PUT /publico/restablecimientos-contrasena/{token}`. Necesita guardar el enlace en la base.
-- **Modo soporte.** RN-43 dice que sirve para consultar. A validar: es de solo lectura, y usa las mismas rutas de la escuela con la sesión de soporte.
-- **Exportación de datos al dar de baja una escuela.** RN-42 permite exportarlos en el plazo de 6 meses. A validar: el superadministrador genera un archivo con una planilla por tema (alumnos, tutores, cuotas, pagos), en el hito M3.
-- **Importación de preinscripciones.** A validar: el administrador la dispara con un botón (`POST /preinscripciones/importacion`), y cada respuesta guarda el identificador de su fila en la planilla para no importarla dos veces.
-- **Preinscripción de un alumno que ya existe.** CU-05 (2b) ofrece reactivarlo. A validar: la aprobación recibe el alumno existente, lo reactiva y cierra la preinscripción como aprobada.
-- **Tutor que ya existe en otra escuela.** El DNI del tutor es único en la plataforma (RN-29). A validar: `POST /tutores` responde que el DNI ya existe y muestra solo nombre y apellido para confirmar el vínculo, sin datos de contacto ni de la otra escuela.
-- **Consulta de la auditoría.** A validar: en la v1.0 no hay pantalla de auditoría, salvo los accesos en modo soporte. Se agrega al backlog futuro.
-- **Datos públicos de la escuela.** El sitio público no usa la base de gestión. A validar: `GET /publico/{escuela}` se mantiene, porque la pantalla de ingreso al portal muestra el nombre, el logo y los colores de la escuela.
+- **Código de la escuela.** Cada escuela tiene un código corto y único, por ejemplo `rojas-fc`, que va en la dirección de su portal y de su sitio público (`escuela.codigo`, V9). `POST /sesion` del tutor lo recibe en el cuerpo.
+- **Excepciones de la zona pública.** El autorregistro, la verificación de mail y el restablecimiento de contraseña no llevan `{escuela}`, porque no dependen de una escuela.
+- **Contraseña olvidada del administrador.** Un enlace por mail que vence en 1 hora y sirve una sola vez (`restablecimiento_contrasena`, V9, RN-47).
+- **Modo soporte.** Es de solo lectura (RN-43): con la sesión de soporte, el backend rechaza los pedidos que modifican datos.
+- **Exportación al dar de baja una escuela.** El superadministrador genera un archivo con una planilla por tema, en el hito M3 (RN-42).
+- **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda la fila de la planilla de la que salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9).
+- **Preinscripción de un alumno que ya existe.** La aprobación reactiva ese alumno y la preinscripción queda aprobada (RN-29, CU-05).
+- **Tutor que ya existe en otra escuela.** El administrador ve solo su nombre y apellido para confirmar el vínculo (RN-29).
+- **Consulta de la auditoría.** En la v1.0 no hay pantalla de auditoría, salvo los accesos en modo soporte. Quedó en el [backlog futuro](../01-vision-y-alcance/backlog-futuro.md).
+- **Datos públicos de la escuela.** `GET /publico/{escuela}` se mantiene, porque la pantalla de ingreso al portal muestra el nombre, el logo y los colores de la escuela.
 
 ## Cobertura de casos de uso
 
@@ -242,7 +245,7 @@ Decisiones que faltan, cada una con la opción que se propone. Están a validar.
 | CU-19 | Ver el dashboard | `GET /dashboard`, `GET /reportes/deudores`, `GET /reportes/recaudacion` |
 | CU-20 | Sacar listados y reportes | `GET /reportes/alumnos-por-categoria`, `GET /reportes/deudores`, `GET /reportes/recaudacion`, `GET /reportes/altas-y-bajas`, `GET /categorias` |
 | CU-21 | Gestionar otros administradores y la configuración de la escuela | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/baja`, `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/recargos`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` |
-| CU-22 | Registrar o crear una escuela | `POST /publico/escuelas`, `POST /publico/verificaciones-mail`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
+| CU-22 | Registrar o crear una escuela | `POST /publico/escuelas`, `POST /publico/verificaciones-mail`, `POST /plataforma/escuelas/{id}/exportacion`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
 | CU-23 | Entrar a una escuela en modo soporte | `POST /plataforma/escuelas/{id}/soporte`, `DELETE /plataforma/escuelas/{id}/soporte`, `GET /plataforma/accesos-soporte` |
 | CU-24 | Aplicar recargos al vencer una cuota | Sin endpoint: tarea programada |
 | CU-25 | Borrar preinscripciones rechazadas y anonimizar escuelas | Sin endpoint: tarea programada |

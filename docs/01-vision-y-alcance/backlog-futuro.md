@@ -19,6 +19,7 @@ Funcionalidades identificadas que quedan fuera de la v1.0:
 | Otros descuentos y becas | En la v1.0 solo existe el descuento por hermanos |
 | Facturación electrónica | Integración con ARCA; en la v1.0 solo hay un enlace |
 | Cierre de sesiones | Que el usuario vea y cierre sus sesiones abiertas en otros dispositivos (el cierre al cambiar o restablecer la contraseña ya está en la v1.0, ADR-011) |
+| Consulta de la auditoría | Pantalla para ver el historial de cambios; en la v1.0 se registra todo y solo se consultan los accesos en modo soporte |
 | Portal con secciones desplegables | Mejora de uso detectada en el Trabajo Final |
 | Categorías propias | Categorías definidas por cada escuela ("Sub-12", "Principiantes") con días, horarios y lugar; en la v1.0 la categoría es el año de nacimiento |
 | Vocabulario por escuela | Términos propios de la interfaz ("profe" o "entrenador", "alumno" o "jugador") |

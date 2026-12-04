@@ -212,7 +212,7 @@ Cada caso detallado sigue esta plantilla:
 **Flujos alternativos**
 
 - 2a. El tutor ya existe: se vincula en lugar de crearlo.
-- 2b. El alumno ya existe en la escuela: el sistema ofrece reactivarlo (CU-08) en lugar de crearlo.
+- 2b. El alumno ya existe en la escuela: el sistema ofrece reactivarlo (CU-08) en lugar de crearlo. Al aprobar, se reactiva ese alumno y la preinscripción queda aprobada.
 - 2c. Hay otra preinscripción pendiente con el mismo DNI: el sistema avisa y el administrador puede rechazar la repetida.
 - 4a. El administrador la rechaza: queda rechazada, con quién y cuándo, y sus datos se borran a los 30 días (CU-25). *Escribe: preinscripción, auditoría.*
 - 5a. El alumno tiene un hermano en la escuela: el administrador lo vincula al grupo familiar (CU-07).

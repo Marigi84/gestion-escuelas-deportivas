@@ -14,6 +14,7 @@ El esquema de PostgreSQL se crea solo con migraciones de Flyway ([ADR-007](../..
 | V6 | Seguridad por filas entre escuelas y funciones que cruzan escuelas | Ídem, sección 1 |
 | V7 | Permisos del usuario de la aplicación | Ídem, sección 2 |
 | V8 | Anonimización de escuelas dadas de baja y borrado de preinscripciones rechazadas | Ídem, sección 3 |
+| V9 | Código de la escuela, enlaces para restablecer la contraseña y origen de cada preinscripción | [Modelo lógico](../../../../../docs/04-modelo-de-datos/modelo-logico.md) y [API](../../../../../docs/05-arquitectura/api.md) |
 
 Una migración ya aplicada no se modifica: cualquier cambio va en una versión nueva.
 

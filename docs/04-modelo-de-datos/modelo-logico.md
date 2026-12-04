@@ -79,6 +79,7 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 |---|---|---|---|---|
 | id | bigint | No | PK | |
 | nombre | varchar(120) | No | | |
+| codigo | varchar(40) | No | UK | Identificador corto para la dirección de su portal y su sitio público, por ejemplo `rojas-fc` (RN-45, V9) |
 | estado | varchar(20) | No | | `activa`, `baja` (RN-42) |
 | fecha_alta | date | No | | RN-41 |
 | fecha_baja | date | Sí | | Inicia el plazo de anonimización (RN-42) |
@@ -160,6 +161,19 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 
 Las columnas de contraseña y bloqueo se agregan en este paso porque el DER las dejó afuera por ser mecanismos de acceso.
 
+#### restablecimiento_contrasena
+
+Enlaces para que un administrador restablezca su contraseña (RN-47). Es una tabla técnica, agregada en V9 por el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)).
+
+| Columna | Tipo | Nulo | Clave | Observación |
+|---|---|---|---|---|
+| id | bigint | No | PK | |
+| usuario_id | bigint | No | FK → usuario | |
+| token_hash | varchar(64) | No | UK | Solo el hash del enlace, nunca el enlace |
+| creado_en | timestamptz | No | | |
+| vence_en | timestamptz | No | | 1 hora después de creado |
+| usado_en | timestamptz | Sí | | Sirve una sola vez |
+
 #### usuario_escuela
 
 | Columna | Tipo | Nulo | Clave | Observación |
@@ -206,7 +220,8 @@ Las columnas de contraseña y bloqueo se agregan en este paso porque el DER las 
 | datos | jsonb | Sí | | Datos del formulario tal como llegaron. Se vacía al aprobar, y en las rechazadas a los 30 días (RN-27). |
 | resuelta_por | bigint | Sí | FK → usuario | |
 | resuelta_en | timestamptz | Sí | | |
-| alumno_id | bigint | Sí | FK → alumno, UK | Alumno creado al aprobarla |
+| alumno_id | bigint | Sí | FK → alumno, UK | Alumno creado o reactivado al aprobarla |
+| origen_fila | varchar(100) | Sí | UK (escuela_id, origen_fila) | Fila de la planilla de la que se importó, para no importarla dos veces (V9) |
 
 #### grupo_familiar
 
@@ -511,9 +526,9 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 | Relaciones 1:N y 1:1 | Clave foránea en la tabla del lado N, o del lado con participación total |
 | Operaciones del administrador 1:N | Columnas `*_por` y `*_en` en la tabla afectada |
 | Atributos derivados | No se guardan; se calculan |
-| Numerador y auditoría (fuera del DER) | `numerador_recibo`, `auditoria` |
+| Numerador, auditoría y restablecimiento de contraseña (fuera del DER) | `numerador_recibo`, `auditoria`, `restablecimiento_contrasena` |
 
-En total son **34 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 2 técnicas.
+En total son **35 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 3 técnicas. La tercera tabla técnica, `restablecimiento_contrasena`, se agregó en V9.
 
 
 ## 4. Diagrama relacional
@@ -538,10 +553,12 @@ erDiagram
     escuela ||--o{ acceso_soporte : ""
     escuela ||--o{ numerador_recibo : ""
     usuario ||--o{ auditoria : ""
+    usuario ||--o{ restablecimiento_contrasena : ""
     escuela ||--o{ auditoria : ""
     escuela {
         bigint id PK
         varchar nombre
+        varchar codigo UK
         varchar estado
         date fecha_alta
         date fecha_baja
@@ -596,6 +613,14 @@ erDiagram
         smallint intentos_fallidos
         timestamptz bloqueado_hasta
         boolean debe_cambiar_contrasena
+    }
+    restablecimiento_contrasena {
+        bigint id PK
+        bigint usuario_id FK
+        varchar token_hash UK
+        timestamptz creado_en
+        timestamptz vence_en
+        timestamptz usado_en
     }
     usuario_escuela {
         bigint usuario_id PK,FK
@@ -669,6 +694,7 @@ erDiagram
         bigint resuelta_por FK
         timestamptz resuelta_en
         bigint alumno_id FK,UK
+        varchar origen_fila
     }
     grupo_familiar {
         bigint id PK,UK
@@ -963,5 +989,7 @@ El modelo se crea con migraciones de Flyway, en [`backend/src/main/resources/db`
 | V2 | Las [restricciones](restricciones.md). |
 | V3 | Los [índices](indices-vistas-transacciones.md#2-indices). |
 | V4 | Las [vistas](indices-vistas-transacciones.md#3-vistas). |
+| V5 a V8 | Lo que depende de la operación del sistema, en el [modelo físico](modelo-fisico.md). |
+| V9 | El código de la escuela, los enlaces para restablecer la contraseña y el origen de cada preinscripción, que pidió el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)). |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

@@ -6,8 +6,8 @@ insert into forma_pago (nombre) values ('efectivo'), ('transferencia');
 insert into usuario (mail, mail_verificado, estado, es_superadmin, contrasena_hash, intentos_fallidos, debe_cambiar_contrasena)
   values ('admin@ejemplo.com', true, 'activo', false, 'x', 0, false);
 
-insert into escuela (nombre, estado, fecha_alta)
-  select 'Escuela ' || e, 'activa', date '2022-01-01' from generate_series(1, 5) e;
+insert into escuela (nombre, codigo, estado, fecha_alta)
+  select 'Escuela ' || e, 'escuela-' || e, 'activa', date '2022-01-01' from generate_series(1, 5) e;
 insert into escuela_forma_pago select e.id, f.id from escuela e cross join forma_pago f;
 insert into numerador_recibo select id, 0 from escuela;
 

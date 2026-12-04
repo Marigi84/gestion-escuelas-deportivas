@@ -14,8 +14,8 @@
 
 **RN-41 – Alta de escuelas.** Una escuela nueva se registra sola en la plataforma y crea su primer administrador, que debe verificar su mail antes de operar. El superadministrador también puede crear una escuela.
 
-**RN-42 – Baja de una escuela.** Cuando una escuela deja de usar el sistema, se desactiva y sus datos se conservan durante **6 meses como máximo**. En ese plazo puede exportarlos o reactivarse. Vencido el plazo, los datos personales se **anonimizan** (nombres, DNI, teléfonos, mails y datos de salud), en línea con la Ley 25.326 de protección de datos personales. Se conservan los importes, cuotas y recibos sin datos personales, para que la información contable siga cerrando.
+**RN-42 – Baja de una escuela.** Cuando una escuela deja de usar el sistema, se desactiva y sus datos se conservan durante **6 meses como máximo**. En ese plazo puede reactivarse o pedir sus datos: el superadministrador genera un archivo con una planilla por tema (alumnos, tutores, cuotas y pagos). Vencido el plazo, los datos personales se **anonimizan** (nombres, DNI, teléfonos, mails y datos de salud), en línea con la Ley 25.326 de protección de datos personales. Se conservan los importes, cuotas y recibos sin datos personales, para que la información contable siga cerrando.
 
 ## Superadministrador
 
-**RN-43 – Soporte.** El superadministrador gestiona escuelas y administradores. Para consultar los datos de una escuela (alumnos, pagos) entra en **modo soporte**, y cada acceso queda registrado con fecha, usuario y escuela.
+**RN-43 – Soporte.** El superadministrador gestiona escuelas y administradores. Para consultar los datos de una escuela (alumnos, pagos) entra en **modo soporte**, que es de **solo lectura**, y cada acceso queda registrado con fecha, usuario y escuela.

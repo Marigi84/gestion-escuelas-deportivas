@@ -29,7 +29,7 @@ end $$;
 -- Preparación (como dueño): Laura también tiene un hijo en una segunda escuela activa,
 -- el administrador 2 administra las dos, y hay preinscripciones rechazadas viejas y recientes.
 set role gestion_owner;
-insert into escuela (nombre, estado, fecha_alta) values ('Otra Escuela Demo', 'activa', date '2025-01-05');
+insert into escuela (nombre, codigo, estado, fecha_alta) values ('Otra Escuela Demo', 'otra-escuela-demo', 'activa', date '2025-01-05');
 insert into alumno (escuela_id, dni, nombre, apellido, fecha_nacimiento, domicilio) values (2, '50999999', 'Pablo', 'Ejemplo', date '2015-01-01', 'Calle Demo 1');
 insert into alumno_tutor (alumno_id, tutor_id, escuela_id, parentesco) values (7, 1, 2, 'Madre');
 insert into usuario_escuela values (2, 2, 'activo', date '2025-01-05');
