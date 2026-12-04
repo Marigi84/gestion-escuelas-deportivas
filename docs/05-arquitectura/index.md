@@ -9,9 +9,12 @@
 |---|---|
 | Frontend | React, TypeScript, Vite, PWA (IndexedDB para offline) |
 | Backend | Java, Spring Boot, JPA/Hibernate |
-| API | REST |
 | Base de datos | PostgreSQL |
 | Integraciones | Google Forms / Google Sheets (preinscripción) |
+| Sesión y seguridad | Spring Security y Spring Session sobre PostgreSQL; contraseñas con BCrypt ([ADR-011](../adr/0011-inicio-de-sesion.md)) |
+| Sin conexión | Service worker (Workbox) e IndexedDB, con copia de la escuela y bandeja de salida ([ADR-012](../adr/0012-sincronizacion-sin-conexion.md)) |
+| Archivos y despliegue | Almacenamiento compatible con S3, frontend estático, backend en Docker, PostgreSQL administrado y correo transaccional ([ADR-013](../adr/0013-archivos-y-despliegue.md)) |
+| API | REST con JSON bajo `/api/v1`, con la escuela tomada de la sesión ([ADR-014](../adr/0014-convenciones-de-la-api.md), [endpoints por módulo](api.md)) |
 
 ## Diagrama de contexto (C4 – nivel 1)
 
@@ -35,7 +38,4 @@ flowchart LR
 
 ## Temas pendientes
 
-- Autenticación (incluida la autenticación offline).
-- Sincronización y resolución de conflictos.
-- Almacenamiento de archivos (logos, recibos).
-- Despliegue y respaldos.
+- Proveedores de hosting, base, correo y archivos: se eligen antes del primer despliegue (ADR-013).

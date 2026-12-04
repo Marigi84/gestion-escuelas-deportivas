@@ -26,6 +26,7 @@ Casos de uso de la v1.0 por actor. Los marcados con ⭐ son los principales: se 
 
 | ID | Caso de uso | Requisitos | Reglas |
 |---|---|---|---|
+| CU-29 | Iniciar sesión y elegir la escuela | RF-02 | RN-40, RN-41, RN-46, RN-47 |
 | CU-05 ⭐ | Revisar y aprobar o rechazar una preinscripción | RF-05 a RF-08 | RN-25 a RN-29 |
 | CU-06 | Dar de alta un alumno directamente | RF-09 | RN-28 |
 | CU-07 | Vincular tutores y hermanos (grupo familiar) | RF-09, RF-10 | RN-06, RN-29 |
@@ -98,6 +99,7 @@ flowchart LR
 flowchart LR
     A["🧍 Administrador"]
     subgraph SIS["Sistema de gestión"]
+        CU29(["CU-29 Iniciar sesión y elegir la escuela"])
         subgraph ALU["Alumnos"]
             CU05(["CU-05 Revisar una preinscripción"])
             CU06(["CU-06 Dar de alta un alumno"])
@@ -129,6 +131,7 @@ flowchart LR
             CU21(["CU-21 Administradores y configuración"])
         end
     end
+    A --- CU29
     A --- CU05 & CU06 & CU07 & CU08
     A --- CU09 & CU10 & CU11 & CU12
     A --- CU13 & CU14
@@ -170,7 +173,7 @@ Cada caso detallado sigue esta plantilla:
 
 **Flujo principal**
 
-1. El sistema muestra los alumnos vinculados al tutor, de cualquier escuela. *Lee: usuario, tutor, vínculo tutor–alumno, alumno.*
+1. El sistema muestra los alumnos vinculados al tutor en la escuela del portal por el que entró (RN-45). *Lee: usuario, tutor, vínculo tutor–alumno, alumno.*
 2. Para cada alumno muestra la deuda separada en **cuotas**, **eventos** e **indumentaria**, con el total. *Lee: cuota, recargo, ajuste, inscripción a evento, pedido, imputación.*
 3. El tutor abre un concepto y ve el detalle: cada cuota con su mes, vencimiento, recargo y saldo; cada evento o pedido con lo pagado y el saldo. *Lee: mes, cuota, recargo, inscripción a evento, evento, pedido, imputación.*
 
@@ -183,7 +186,7 @@ Cada caso detallado sigue esta plantilla:
 **Excepciones**
 
 - E1. El tutor no tiene alumnos vinculados: el sistema muestra un mensaje y le sugiere comunicarse con la escuela.
-- E2. No hay conexión: la aplicación muestra los datos de la última sincronización, con su fecha y hora.
+- E2. No hay conexión: el portal avisa que necesita conexión para mostrar los datos; no funciona sin conexión (ADR-011).
 
 **Postcondiciones**
 
@@ -212,7 +215,7 @@ Cada caso detallado sigue esta plantilla:
 **Flujos alternativos**
 
 - 2a. El tutor ya existe: se vincula en lugar de crearlo.
-- 2b. El alumno ya existe en la escuela: el sistema ofrece reactivarlo (CU-08) en lugar de crearlo.
+- 2b. El alumno ya existe en la escuela: el sistema ofrece reactivarlo (CU-08) en lugar de crearlo. Al aprobar, se reactiva ese alumno y la preinscripción queda aprobada.
 - 2c. Hay otra preinscripción pendiente con el mismo DNI: el sistema avisa y el administrador puede rechazar la repetida.
 - 4a. El administrador la rechaza: queda rechazada, con quién y cuándo, y sus datos se borran a los 30 días (CU-25). *Escribe: preinscripción, auditoría.*
 - 5a. El alumno tiene un hermano en la escuela: el administrador lo vincula al grupo familiar (CU-07).
@@ -320,8 +323,8 @@ Cada caso detallado sigue esta plantilla:
 | Descripción | El administrador registra un pago sin internet y el servidor lo confirma cuando vuelve la conexión. |
 | Actor principal | Administrador. |
 | Disparador | El administrador necesita registrar un pago y no tiene conexión. |
-| Precondiciones | La aplicación está instalada en el dispositivo y el administrador ya ingresó y sincronizó los datos de su escuela con conexión. |
-| Requisitos y reglas | RF-12, RF-17; RN-12, RN-17; ADR-003. |
+| Precondiciones | La aplicación está instalada en el dispositivo y el administrador ya ingresó y sincronizó los datos de su escuela con conexión. La sesión se inició con conexión en ese dispositivo hace menos de 8 horas (ADR-011). |
+| Requisitos y reglas | RF-12, RF-17; RN-12, RN-17; ADR-003, ADR-011, ADR-012. |
 
 **Flujo principal**
 
@@ -337,16 +340,52 @@ Cada caso detallado sigue esta plantilla:
 - 4a. El identificador ya se había recibido (doble envío): el servidor responde con la operación existente y no la duplica.
 - 5a. El servidor detecta un posible duplicado (RN-12): la operación queda **en espera** hasta que el administrador la confirme o la descarte.
 - 5b. La deuda cambió mientras tanto (por ejemplo, otro administrador cobró lo mismo): el sistema imputa a lo que quede pendiente. En cuotas, lo que sobra queda como saldo a favor; en un evento o un pedido, la operación queda **en espera**, porque no se puede pagar más que el saldo (RN-14). El administrador ve el resultado y puede anular (CU-17).
+- 5c. El servidor rechaza el pago (por ejemplo, el alumno se dio de baja o la forma de pago se deshabilitó): queda en la bandeja como rechazado, con el motivo. El administrador lo corrige y lo reenvía, o lo descarta con confirmación.
 
 **Excepciones**
 
-- E1. Al sincronizar, la sesión del administrador venció: la aplicación le pide ingresar de nuevo y las operaciones siguen guardadas en el dispositivo.
-- E2. Mientras haya operaciones pendientes, la aplicación lo avisa para que el administrador no cierre la sesión ni borre los datos del navegador, porque se perderían.
+- E1. Al sincronizar, la sesión del administrador venció: la aplicación le pide ingresar de nuevo y los pagos siguen guardados en el dispositivo. Si ingresa otra persona, los pagos no se envían a su nombre.
+- E2. Con pagos pendientes o rechazados no se puede cerrar sesión: la aplicación ofrece enviarlos o descartarlos uno por uno. Los pagos pendientes nunca se borran solos (ADR-012).
 
 **Postcondiciones**
 
 - Antes de sincronizar: el servidor no cambia, la deuda no se actualiza y no hay recibo numerado.
 - Después de sincronizar: lo mismo que en CU-15, con la operación marcada como cargada sin conexión y la fecha de pago original.
+
+### CU-29 – Iniciar sesión y elegir la escuela
+
+Se detalla aunque no es un caso principal, porque fija la escuela activa que usa la seguridad por filas en todo lo demás.
+
+| Campo | Contenido |
+|---|---|
+| Descripción | El administrador entra al sistema y elige con qué escuela trabaja. |
+| Actor principal | Administrador. El superadministrador entra igual, sin elegir escuela. |
+| Disparador | El administrador abre la aplicación sin una sesión vigente. |
+| Precondiciones | El administrador tiene una cuenta activa con el mail verificado (RN-41) y administra al menos una escuela activa. |
+| Requisitos y reglas | RF-02; RN-40, RN-41, RN-46, RN-47; ADR-006, ADR-011. |
+
+**Flujo principal**
+
+1. El administrador ingresa su mail y su contraseña. *Lee: usuario.*
+2. El sistema verifica la contraseña y que la cuenta no esté bloqueada, y pone en cero los intentos fallidos. *Escribe: usuario.*
+3. El sistema busca las escuelas activas que administra. *Lee: usuario_escuela, escuela.*
+4. Si administra una sola, la fija como escuela activa. Crea la sesión con el usuario, el rol y la escuela, y muestra el dashboard (CU-19). *Escribe: sesión, auditoría.*
+
+**Flujos alternativos**
+
+- 1a. Olvidó la contraseña: pide un enlace, que le llega por mail, vence en 1 hora y sirve una sola vez. Con el enlace fija una contraseña nueva, y se cierran sus sesiones abiertas (RN-47). *Escribe: restablecimiento de contraseña, usuario.*
+- 4a. Administra varias escuelas: el sistema las muestra y el administrador elige una. La sesión se crea con esa escuela.
+- 4b. Con la sesión abierta, el administrador cambia de escuela: elige otra de su lista y el sistema crea una sesión nueva, validada contra `usuario_escuela` (ADR-011).
+
+**Excepciones**
+
+- E1. La contraseña es incorrecta: el sistema suma un intento fallido. Al quinto, bloquea el ingreso por 15 minutos y lo avisa (RN-46). El mensaje no dice si el mail existe.
+- E2. La cuenta está dada de baja o no administra ninguna escuela activa: el sistema no inicia la sesión y sugiere comunicarse con la escuela o con soporte.
+- E3. No hay conexión: no se puede iniciar sesión. Solo se puede seguir cobrando en un dispositivo donde ya había una sesión abierta (ADR-011).
+
+**Postcondiciones**
+
+- Hay una sesión en el servidor con el usuario y la escuela activa, que vence a los 30 minutos sin actividad o a las 8 horas. El ingreso queda en la auditoría.
 
 ## Validación del modelo
 

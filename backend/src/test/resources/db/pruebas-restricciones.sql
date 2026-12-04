@@ -24,7 +24,7 @@ begin
 end $$;
 
 -- Datos válidos de base
-insert into escuela (nombre, estado, fecha_alta) values ('Escuela A', 'activa', '2027-01-01'), ('Escuela B', 'activa', '2027-01-01');
+insert into escuela (nombre, codigo, estado, fecha_alta) values ('Escuela A', 'escuela-a', 'activa', '2027-01-01'), ('Escuela B', 'escuela-b', 'activa', '2027-01-01');
 insert into forma_pago (nombre) values ('efectivo'), ('transferencia');
 insert into escuela_forma_pago values (1, 1), (1, 2), (2, 1);
 insert into usuario (mail, mail_verificado, estado, es_superadmin, contrasena_hash, intentos_fallidos, debe_cambiar_contrasena)

@@ -5,6 +5,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Pantallas: inventario de 35 pantallas con sus casos de uso y endpoints, mapa de navegación por tipo de usuario y wireframes de baja fidelidad de las seis pantallas críticas.
+- CU-29: iniciar sesión y elegir la escuela.
+- Guía de estilo y accesibilidad: celular primero, colores de cada escuela sobre una base neutra, componentes comunes y WCAG 2.1 AA básico.
+- Invitación por mail para los administradores nuevos (RN-38).
+- ADR-014: convenciones de la API REST, y lista de endpoints por módulo con la cobertura de los casos de uso.
+- Migración V9: código de la escuela para la dirección de su portal, enlaces para restablecer la contraseña del administrador y origen de cada preinscripción importada.
+- ADR-013: almacenamiento de archivos (logos públicos, aptos médicos privados con enlaces que vencen, recibos generados al pedirlos) y estructura de despliegue.
+- ADR-010: modelo de desarrollo incremental con Scrum adaptado y prácticas de XP.
+- ADR-011: inicio de sesión con sesiones en el servidor, vencimiento de 30 minutos sin actividad y 8 horas como máximo, y uso sin conexión acotado.
+- ADR-012: sincronización de pagos cargados sin conexión, con bandeja de salida que nunca se borra sola.
 - Modelo físico: seguridad por filas entre escuelas, usuarios de la base con mínimo privilegio, auditoría de solo inserción, anonimización de escuelas dadas de baja, borrado de preinscripciones rechazadas y procedimiento de respaldos (migraciones V5 a V8, con 53 pruebas).
 - Modelo lógico: 34 tablas con columnas, claves primarias, foráneas y únicas, decisiones de diseño y diagrama relacional en cinco vistas.
 - Normalización del modelo lógico: dependencias funcionales y forma normal de cada tabla, con la redundancia intencional de la columna de escuela justificada.
@@ -35,6 +45,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Plantillas de issues y pull requests.
 
 ### Cambiado
+- RN-29, RN-42, RN-43, RN-45, RN-47, RN-25 y CU-05: tutor de otra escuela, exportación al dar de baja, modo soporte de solo lectura, código de la escuela en el portal, contraseña olvidada del administrador, importación de preinscripciones y reactivación al aprobar.
+- Requisitos, reglas, casos de uso, riesgos, roadmap y arquitectura alineados con ADR-010 a ADR-012: BCrypt, sesión en el servidor, 5 intentos y 15 minutos de bloqueo, sin conexión solo para registrar pagos y UAT al cerrar cada hito.
 - En el portal de cada escuela, el tutor ve solo a sus hijos de esa escuela, con la misma cuenta en todas (RN-45, HU-12).
 - Una escuela puede deshabilitar una forma de pago sin perder la de los pagos anteriores (RN-11, S-18).
 - El saldo a favor existe solo en las cuotas: un pago de un evento o un pedido no supera su saldo (RN-14, RN-57, RN-59).

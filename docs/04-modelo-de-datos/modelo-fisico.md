@@ -192,6 +192,6 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 ## 7. Para el despliegue
 
 - Elegir el proveedor de PostgreSQL administrado y verificar que ofrezca respaldos diarios, recuperación a un minuto y la extensión `btree_gist`.
-- Definir dónde se guardan las copias lógicas y los archivos (logos y aptos médicos), y cómo se borran estos al anonimizar.
+- Definir dónde se guardan las copias lógicas. Los archivos (logos y aptos médicos) y su borrado al anonimizar quedan definidos en [ADR-013](../adr/0013-archivos-y-despliegue.md).
 - Programar las tareas: anonimización (mensual), preinscripciones rechazadas (diaria), copia lógica (semanal) y restauración de prueba (mensual).
 - Definir la conservación y el archivado de la auditoría ([ADR-008](../adr/0008-historial-y-auditoria.md)).

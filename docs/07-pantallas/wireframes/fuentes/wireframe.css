@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; font-size: 14px; color: #333; background: #fff; line-height: 1.35; }
+.n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #333; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; flex: none; margin: 0 4px; vertical-align: middle; }
+.box { border: 2px solid #999; background: #fff; padding: 10px; }
+.gray { background: #f2f2f2; }
+.mid { background: #d9d9d9; }
+.muted { color: #999; }
+.small { font-size: 12px; }
+.b { font-weight: 700; }
+.row { display: flex; align-items: center; gap: 8px; }
+.between { justify-content: space-between; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.btn { display: inline-block; border: 2px solid #333; background: #fff; color: #333; padding: 9px 14px; text-align: center; font-weight: 600; }
+.btn.p { background: #333; color: #fff; }
+.btn.off { border-color: #999; color: #999; background: #d9d9d9; }
+.btn.block { display: block; width: 100%; }
+.input { border: 2px solid #999; background: #fff; padding: 9px 10px; min-height: 40px; display: flex; align-items: center; justify-content: space-between; }
+.label { font-size: 12px; color: #999; margin-bottom: 3px; }
+.img { overflow: hidden; border: 2px solid #999; background: #d9d9d9; display: flex; align-items: center; justify-content: center; color: #333; font-weight: 700; position: relative; }
+.img::before, .img::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid #999; }
+.img::before { transform: rotate(33deg); } .img::after { transform: rotate(-33deg); }
+.img span { position: relative; z-index: 1; background: #d9d9d9; padding: 0 4px; }
+.tag { display: inline-block; border: 2px solid #333; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+.tag.f { background: #333; color: #fff; }
+.tag.g { border-color: #999; color: #999; }
+.hr { border-top: 2px solid #d9d9d9; margin: 4px 0; }
+/* celular */
+.phone { width: 390px; margin: 0; background: #fff; }
+.topbar { background: #f2f2f2; border-bottom: 2px solid #999; padding: 10px 14px; }
+.pad { padding: 14px; }
+.bottomnav { display: flex; border-top: 2px solid #999; background: #f2f2f2; }
+.bottomnav div { flex: 1; text-align: center; padding: 12px 4px; font-weight: 600; }
+.bottomnav .on { background: #333; color: #fff; }
+/* escritorio */
+.desk { width: 1280px; min-height: 800px; display: flex; background: #fff; }
+.side { width: 220px; background: #f2f2f2; border-right: 2px solid #999; padding: 16px 0; flex: none; }
+.side .logo { margin: 0 16px 16px; height: 44px; }
+.side div.it { padding: 11px 20px; font-weight: 600; }
+.side div.on { background: #333; color: #fff; }
+.main { flex: 1; padding: 24px 32px; min-width: 0; }
+h1 { font-size: 24px; margin: 0 0 16px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.sk { background: #d9d9d9; height: 16px; }

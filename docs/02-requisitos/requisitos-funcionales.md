@@ -23,7 +23,7 @@
 | RF-14 | El tutor debe poder consultar en el portal los alumnos vinculados, cuotas, deuda, pagos y descargar recibos. | Portal de familias |
 | RF-15 | El sistema debe ofrecer reportes y listados exportables a Excel, PDF y vista de impresión (prioridad: alumnos activos por categoría). | Reportes |
 | RF-16 | El sistema debe registrar auditoría de las operaciones relevantes. | Auditoría |
-| RF-17 | La aplicación debe permitir consulta offline de datos sincronizados y registrar sin conexión cambios no críticos y pagos, que quedan pendientes hasta que el servidor los confirma. | Offline |
+| RF-17 | El administrador, en un dispositivo donde ya inició sesión con conexión, debe poder consultar los datos sincronizados de su escuela y registrar pagos sin conexión, que quedan pendientes hasta que el servidor los confirma. El portal de familias no funciona sin conexión. | Offline |
 | RF-18 | El sistema debe enviar correos transaccionales: verificación de mail del administrador y acceso al portal para tutores sin WhatsApp. | Notificaciones |
 | RF-19 | El administrador debe poder crear eventos con precio único, anotar alumnos y registrar sus pagos parciales. | Eventos |
 | RF-20 | El administrador debe poder registrar pedidos de indumentaria por alumno, con importe y descripción, y sus pagos parciales. | Indumentaria |

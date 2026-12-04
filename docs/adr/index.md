@@ -13,10 +13,12 @@ Cada decisión técnica relevante se documenta con su contexto, la decisión, su
 | [ADR-007](0007-stack-tecnologico.md) | Stack tecnológico | Aceptada |
 | [ADR-008](0008-historial-y-auditoria.md) | Historial, bajas lógicas y auditoría | Aceptada |
 | [ADR-009](0009-numeracion-de-recibos.md) | Numeración correlativa de recibos por escuela | Aceptada |
+| [ADR-010](0010-modelo-de-desarrollo.md) | Modelo de desarrollo incremental con Scrum adaptado y prácticas de XP | Aceptada |
+| [ADR-011](0011-inicio-de-sesion.md) | Inicio de sesión con sesiones en el servidor y uso sin conexión acotado | Aceptada |
+| [ADR-012](0012-sincronizacion-sin-conexion.md) | Sincronización de pagos cargados sin conexión | Aceptada |
+| [ADR-013](0013-archivos-y-despliegue.md) | Almacenamiento de archivos y estructura de despliegue | Aceptada |
+| [ADR-014](0014-convenciones-de-la-api.md) | Convenciones de la API REST | Aceptada |
 
 ## ADR a formalizar
 
-- Modo offline controlado (PWA + IndexedDB).
 - Estrategia de rendimiento.
-- Autenticación (sesiones, bloqueo por intentos, autenticación offline).
-- Almacenamiento de archivos (logos, aptos médicos, recibos).

@@ -9,7 +9,7 @@ insert into disciplina (nombre) values ('Fútbol'), ('Hockey'), ('Natación');
 insert into forma_pago (nombre) values ('Efectivo'), ('Transferencia');
 
 -- Escuela de demostración
-insert into escuela (nombre, estado, fecha_alta) values ('Escuela Deportiva Demo', 'activa', date '2027-01-05');
+insert into escuela (nombre, codigo, estado, fecha_alta) values ('Escuela Deportiva Demo', 'escuela-demo', 'activa', date '2027-01-05');
 insert into configuracion (escuela_id, color_primario, color_secundario, telefono, mail, direccion, dia_vencimiento, descuento_hermanos)
   values (1, '#1B5E20', '#FFFFFF', '011 5555-0000', 'contacto@escuela-demo.test', 'Av. Siempreviva 742', 10, 10);
 insert into configuracion_recargo (escuela_id, escalon, porcentaje, dia) values (1, 1, 10, null);

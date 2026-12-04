@@ -4,7 +4,7 @@
 
 **RN-20 – Contenido.** El recibo se emite **a nombre del alumno** e incluye: datos de la escuela, número de recibo, fecha de pago, alumno, concepto (cuota, evento o indumentaria), período, evento o pedido cancelado, importe, forma de pago y, si corresponde, el **saldo pendiente**.
 
-**RN-21 – Numeración.** Los recibos se numeran de forma correlativa por escuela. La estrategia técnica se formalizará en un ADR.
+**RN-21 – Numeración.** Los recibos se numeran de forma correlativa por escuela. La estrategia técnica está en [ADR-009](../adr/0009-numeracion-de-recibos.md).
 
 **RN-22 – Carácter interno.** El recibo es un comprobante interno, no una factura, y así lo indica. Si la familia necesita factura, el sistema ofrece un enlace a la web de ARCA (ex AFIP) para que el administrador la emita. No hay integración fiscal automática en la v1.0.
 

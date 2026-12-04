@@ -22,7 +22,7 @@ Va primero porque todos los demás datos pertenecen a una escuela ([ADR-006](../
 Se agrupan el administrador y el tutor porque usan el mismo mecanismo de acceso con distintos permisos. Qué ve cada uno una vez adentro lo resuelve su propio módulo.
 
 - **Requisitos:** RF-02, RF-03, RF-18.
-- **Casos de uso:** CU-01 (ingreso), CU-21 (administradores), CU-23.
+- **Casos de uso:** CU-01 (ingreso del tutor), CU-29 (ingreso del administrador), CU-21 (administradores), CU-23.
 - **Reglas:** RN-37 a RN-39, RN-43 a RN-47.
 - **Prioridad:** Alta. Sin acceso no se usa ningún otro módulo.
 
@@ -62,7 +62,7 @@ Se separa de Alumnos porque tiene su propio circuito y sus propios estados, y po
 Se agrupan porque cada pago confirmado emite su recibo en la misma transacción: son dos partes de la misma operación ([ADR-009](../adr/0009-numeracion-de-recibos.md)).
 
 - **Requisitos:** RF-12, RF-13.
-- **Casos de uso:** CU-15, CU-17, CU-18.
+- **Casos de uso:** CU-15, CU-17, CU-18, CU-28.
 - **Reglas:** RN-11 a RN-16, RN-18 a RN-24, RN-60, RN-63.
 - **Prioridad:** Alta.
 
@@ -88,7 +88,7 @@ En el Trabajo Final el dashboard y los reportes eran dos módulos. Acá se unen 
 
 ## 9. Portal de familias
 
-**Responsabilidad:** que el tutor consulte, solo para leer, los alumnos vinculados de cualquier escuela, su deuda separada por concepto, el historial de pagos y los recibos.
+**Responsabilidad:** que el tutor consulte, solo para leer, sus alumnos vinculados en la escuela de ese portal (RN-45), su deuda separada por concepto, el historial de pagos y los recibos.
 
 El ingreso y el cambio de contraseña del tutor pertenecen al módulo 2. Este módulo resuelve qué ve el tutor una vez adentro.
 

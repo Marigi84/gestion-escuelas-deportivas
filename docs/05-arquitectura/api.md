@@ -1,0 +1,257 @@
+# API REST
+
+Este documento lista los endpoints REST de la v1.0, agrupados por módulo. Las convenciones (direcciones, zonas, paginación, errores, importes y fechas) están en [ADR-014](../adr/0014-convenciones-de-la-api.md), y la especificación completa se genera con OpenAPI desde el código.
+
+Todas las rutas son relativas a `/api/v1`. Las rutas sin prefijo son de la zona del administrador de escuela, y la escuela sale siempre de la sesión. Las del tutor empiezan con `/portal`, las del superadministrador con `/plataforma` y las del sitio público con `/publico`. En la columna "Quién", "Admin" es el administrador de la escuela activa, "Tutor" es el tutor en el portal, "Superadmin" es el superadministrador y "Público" es quien entra sin sesión.
+
+Reglas que valen para todos los endpoints:
+
+- Los listados se paginan con `?pagina=0&tamano=50` (máximo 100, RNF-02) y se filtran por la consulta.
+- Los errores usan Problem Details (RFC 9457) con el código de la regla violada, por ejemplo `RN-18`.
+- Los importes van como texto (`"12500.00"`) y las fechas como `AAAA-MM-DD`. Los períodos se escriben `AAAA-MM`.
+- Los pedidos que modifican datos llevan el token CSRF (ADR-011). Pedir un dato de otra escuela responde 404 (RNF-05).
+
+## 1. Escuelas y configuración
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/escuela` | Devuelve los datos y la configuración de la escuela activa: nombre, colores, contacto, día de vencimiento sugerido y descuento por hermanos. | Admin | CU-21, RN-05, RN-06 |
+| PUT | `/escuela` | Modifica los datos y la configuración de la escuela activa. | Admin | CU-21, RN-05, RN-06, RN-40 |
+| PUT | `/escuela/logo` | Sube o reemplaza el logo (multipart, hasta 5 MB). | Admin | CU-21, ADR-013 |
+| PUT | `/escuela/recargos` | Define los escalones de recargo sugeridos (uno o dos, con porcentaje y fecha de aplicación). | Admin | CU-21, RN-08, RN-09 |
+| GET | `/disciplinas` | Lista el catálogo de disciplinas de la plataforma. | Admin | CU-21, ADR-004 |
+| PUT | `/escuela/disciplinas` | Define las disciplinas que ofrece la escuela. | Admin | CU-21, ADR-004 |
+| GET | `/formas-pago` | Lista las formas de pago de la escuela, con su estado habilitada o no. | Admin | CU-21, RN-11 |
+| PUT | `/formas-pago/{id}` | Habilita o deshabilita una forma de pago. Los pagos anteriores la conservan. | Admin | CU-21, RN-11 |
+| GET | `/plataforma/escuelas` | Lista las escuelas de la plataforma, con filtro por estado. | Superadmin | CU-22 |
+| POST | `/plataforma/escuelas` | Crea una escuela y su primer administrador. | Superadmin | CU-22, RN-41 |
+| GET | `/plataforma/escuelas/{id}` | Devuelve los datos de una escuela. | Superadmin | CU-22 |
+| PUT | `/plataforma/escuelas/{id}` | Modifica los datos de una escuela. | Superadmin | CU-22, RN-40 |
+| POST | `/plataforma/escuelas/{id}/baja` | Desactiva una escuela e inicia el plazo de 6 meses antes de anonimizar sus datos. | Superadmin | CU-22, RN-42 |
+| POST | `/plataforma/escuelas/{id}/exportacion` | Genera un archivo con una planilla por tema (alumnos, tutores, cuotas y pagos) de una escuela dada de baja, dentro del plazo. Hito M3. | Superadmin | RN-42 |
+| POST | `/plataforma/escuelas/{id}/reactivacion` | Reactiva una escuela dada de baja, dentro del plazo. | Superadmin | CU-22, RN-42 |
+| POST | `/publico/escuelas` | Registra una escuela nueva y su primer administrador, que debe verificar su mail. | Público | CU-22, RN-41 |
+
+## 2. Usuarios y acceso
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| POST | `/sesion` | Inicia sesión: mail y contraseña para administradores y superadministrador, DNI, contraseña y escuela del portal para tutores. También se usa para cambiar de escuela, pidiendo una sesión nueva. | Admin, Tutor, Superadmin | CU-01, CU-29, RN-45, RN-46, ADR-011 |
+| GET | `/sesion` | Devuelve los datos de la sesión actual: usuario, rol, escuela activa y si debe cambiar la contraseña. | Admin, Tutor, Superadmin | CU-01, ADR-011 |
+| DELETE | `/sesion` | Cierra la sesión. Con pagos pendientes de sincronizar, la aplicación no deja cerrarla hasta enviarlos (ADR-012). | Admin, Tutor, Superadmin | ADR-011, ADR-012 |
+| GET | `/sesion/escuelas` | Lista las escuelas donde el administrador tiene permisos, para elegir una al iniciar sesión. | Admin | CU-29, RN-40, ADR-011 |
+| PUT | `/sesion/contrasena` | Cambia la contraseña del usuario de la sesión. Es obligatorio en el primer ingreso del tutor. | Admin, Tutor, Superadmin | CU-01, RN-45, RN-47, ADR-011 |
+| POST | `/tutores/{id}/restablecimiento-contrasena` | Restablece la contraseña del tutor a su DNI, con cambio obligatorio, y cierra sus sesiones. | Admin | RN-47, ADR-011 |
+| POST | `/tutores/{id}/envio-acceso` | Envía por mail los datos de acceso al portal, para el tutor sin WhatsApp. | Admin | CU-05, RN-44 |
+| POST | `/publico/verificaciones-mail` | Confirma el mail del administrador con el código recibido. | Público | RN-41 |
+| POST | `/publico/restablecimientos-contrasena` | Envía al mail del administrador un enlace para restablecer la contraseña, que vence en 1 hora. Responde lo mismo aunque el mail no exista. | Público | RN-47 |
+| PUT | `/publico/restablecimientos-contrasena/{token}` | Fija la contraseña nueva con el enlace, que sirve una sola vez, y cierra las sesiones del administrador. Lo usan también las invitaciones de administradores nuevos. | Público | RN-47, ADR-011 |
+| GET | `/administradores` | Lista los administradores de la escuela. | Admin | CU-21, RN-37, RN-38 |
+| POST | `/administradores` | Da de alta a otro administrador de la escuela y le envía una invitación por mail, que vence en 48 horas. | Admin | CU-21, RN-38 |
+| POST | `/administradores/{id}/invitacion` | Reenvía la invitación a un administrador que todavía no fijó su contraseña. | Admin | CU-21, RN-38 |
+| POST | `/administradores/{id}/baja` | Da de baja a un administrador y cierra sus sesiones. Se rechaza si es el último activo. | Admin | CU-21, RN-38, ADR-011 |
+| GET | `/plataforma/escuelas/{id}/administradores` | Lista los administradores de una escuela. | Superadmin | RN-43 |
+| POST | `/plataforma/escuelas/{id}/administradores` | Da de alta un administrador en una escuela y le envía una invitación por mail. | Superadmin | RN-43 |
+| POST | `/plataforma/escuelas/{id}/soporte` | Entra en modo soporte a una escuela y registra el acceso. La sesión de soporte usa las rutas de la escuela, solo para consultar. | Superadmin | CU-23, RN-43 |
+| DELETE | `/plataforma/escuelas/{id}/soporte` | Sale del modo soporte y cierra el registro del acceso. | Superadmin | CU-23, RN-43 |
+| GET | `/plataforma/accesos-soporte` | Lista los accesos en modo soporte, con fecha, usuario y escuela. | Superadmin | CU-23, RN-43 |
+
+## 3. Alumnos, tutores y categorías
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/alumnos` | Lista alumnos, con filtros por estado, categoría, texto (nombre, apellido o DNI) y tutor. Nunca incluye datos de salud. | Admin | RN-36, RN-52, RNF-10 |
+| POST | `/alumnos` | Da de alta un alumno directamente, con su primera permanencia. | Admin | CU-06, RN-28, RN-29 |
+| GET | `/alumnos/{id}` | Devuelve los datos del alumno, su categoría y su estado, sin datos de salud. | Admin | RN-36, RNF-10 |
+| PUT | `/alumnos/{id}` | Modifica los datos del alumno. | Admin | CU-06, RN-29 |
+| GET | `/alumnos/{id}/permanencias` | Lista los períodos en que el alumno estuvo activo. | Admin | CU-08, RN-35 |
+| POST | `/alumnos/{id}/baja` | Da de baja al alumno, con motivo. La deuda queda registrada. | Admin | CU-08, RN-31, RN-32, RN-63 |
+| POST | `/alumnos/{id}/reactivacion` | Reactiva al alumno con sus datos y muestra la deuda anterior. | Admin | CU-08, RN-34, RN-35 |
+| GET | `/alumnos/{id}/salud` | Devuelve alergias, condiciones médicas y si tiene apto médico cargado. | Admin | RN-26, RNF-10 |
+| PUT | `/alumnos/{id}/salud` | Guarda alergias y condiciones médicas. | Admin | CU-06, RN-26, RNF-10 |
+| PUT | `/alumnos/{id}/salud/apto-medico` | Sube o reemplaza el apto médico (multipart, hasta 5 MB, PDF, JPG o PNG). | Admin | RN-26, RNF-10, ADR-013 |
+| GET | `/alumnos/{id}/salud/apto-medico` | Devuelve un enlace firmado al apto médico, que vence en 5 minutos. | Admin | RN-26, RNF-10, ADR-013 |
+| DELETE | `/alumnos/{id}/salud/apto-medico` | Borra el apto médico. | Admin | RN-26, ADR-013 |
+| GET | `/alumnos/{id}/tutores` | Lista los tutores vinculados al alumno. | Admin | CU-07 |
+| PUT | `/alumnos/{id}/tutores/{tutorId}` | Vincula un tutor al alumno, con su parentesco. | Admin | CU-07, RN-29 |
+| DELETE | `/alumnos/{id}/tutores/{tutorId}` | Desvincula un tutor del alumno. | Admin | CU-07 |
+| GET | `/tutores` | Busca tutores por DNI, nombre, apellido o alumno. | Admin | RN-52 |
+| POST | `/tutores` | Crea un tutor. Si ya existe uno con ese DNI en la plataforma, responde con un conflicto que muestra solo su nombre y apellido, para confirmar el vínculo. | Admin | CU-06, RN-29, RN-45 |
+| GET | `/tutores/{id}` | Devuelve los datos del tutor y sus alumnos en la escuela. | Admin | RN-52 |
+| PUT | `/tutores/{id}` | Modifica los datos de contacto del tutor. | Admin | RN-26 |
+| POST | `/grupos-familiares` | Crea un grupo familiar con los alumnos que son hermanos. | Admin | CU-07, RN-06 |
+| GET | `/grupos-familiares/{id}` | Devuelve los alumnos de un grupo familiar. | Admin | CU-07, RN-06 |
+| PUT | `/grupos-familiares/{id}/alumnos/{alumnoId}` | Agrega un alumno al grupo familiar. | Admin | CU-07, RN-06 |
+| DELETE | `/grupos-familiares/{id}/alumnos/{alumnoId}` | Quita un alumno del grupo familiar. | Admin | CU-07, RN-06 |
+| GET | `/categorias` | Lista las categorías (años de nacimiento) con la cantidad de alumnos activos de cada una. | Admin | RN-36, RN-49 |
+
+## 4. Preinscripciones
+
+Los datos personales de una preinscripción se borran al aprobarla y, si se rechaza, a los 30 días. Ese borrado lo hace una tarea programada (CU-25) y no tiene endpoint.
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| POST | `/preinscripciones/importacion` | Importa las respuestas nuevas de la planilla del formulario. Cada una queda como preinscripción pendiente, y una fila ya importada no se vuelve a importar. | Admin | CU-05, RN-25, ADR-002 |
+| GET | `/preinscripciones` | Lista preinscripciones, con filtro por estado. | Admin | CU-05, RN-27 |
+| GET | `/preinscripciones/{id}` | Devuelve los datos de una preinscripción. | Admin | CU-05, RN-27 |
+| GET | `/preinscripciones/{id}/duplicados` | Busca tutores, alumnos y otras preinscripciones pendientes con el mismo DNI. | Admin | CU-05, RN-29 |
+| PUT | `/preinscripciones/{id}` | Corrige los datos de una preinscripción pendiente. | Admin | CU-05, RN-26 |
+| POST | `/preinscripciones/{id}/aprobacion` | Aprueba la preinscripción: crea el alumno, o reactiva el existente si se indica, y crea o vincula sus tutores, todo en una transacción. | Admin | CU-05, RN-27, RN-29, ADR-002 |
+| POST | `/preinscripciones/{id}/rechazo` | Rechaza la preinscripción. | Admin | CU-05, RN-27 |
+
+## 5. Cuotas
+
+La aplicación de recargos al vencer (CU-24) es una tarea programada y no tiene endpoint. Los recargos que se anulan o se recalculan por un pago con fecha anterior al vencimiento (RN-62) los resuelve el servidor al registrar el pago.
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/montos-cuota` | Lista el historial de montos de la cuota. | Admin | CU-09, RN-01, RN-02 |
+| POST | `/montos-cuota` | Registra un nuevo monto con la fecha desde la que rige. | Admin | CU-09, RN-02 |
+| GET | `/meses` | Lista los meses con su estado (abierto, anulado o sin cobro), con filtro por año. | Admin | CU-10, CU-11, RN-03, RN-04 |
+| GET | `/meses/{periodo}` | Devuelve un mes con su monto, vencimiento y recargos. Si todavía no se abrió, devuelve los valores sugeridos. | Admin | CU-10, RN-03, RN-05 |
+| POST | `/meses/{periodo}/apertura` | Abre el mes: genera una cuota por alumno activo, con el descuento por hermanos, e imputa los saldos a favor. | Admin | CU-10, RN-03, RN-05, RN-06, RN-08, RN-09, RN-15 |
+| POST | `/meses/{periodo}/apertura/anulacion` | Anula la apertura del mes, con motivo. Se rechaza si alguna cuota tiene pagos. | Admin | CU-10, RN-61 |
+| POST | `/meses/{periodo}/sin-cobro` | Marca el mes como sin cobro. | Admin | CU-11, RN-04 |
+| GET | `/cuotas` | Lista cuotas, con filtros por alumno, período y estado. | Admin | CU-12, RN-33 |
+| GET | `/cuotas/{id}` | Devuelve una cuota con sus recargos, ajustes y pagos imputados. | Admin | CU-12, RN-33 |
+| POST | `/cuotas/{id}/ajustes` | Modifica el importe de una cuota, con motivo. Queda el importe anterior y el nuevo. | Admin | CU-12, RN-30, RN-33 |
+| POST | `/cuotas/{id}/anulacion` | Anula una cuota, con motivo. | Admin | CU-12, RN-33 |
+| POST | `/recargos/{id}/condonacion` | Condona un recargo, con motivo. | Admin | CU-12, RN-10 |
+| POST | `/recargos/{id}/anulacion` | Anula un recargo, con motivo. | Admin | CU-12, RN-33 |
+
+## 6. Pagos y recibos
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/alumnos/{id}/deuda` | Devuelve la deuda del alumno separada por concepto (cuotas, eventos e indumentaria) y su saldo a favor. | Admin | CU-15, RN-14, RN-60 |
+| POST | `/pagos` | Registra una operación con su uuid generado en el dispositivo, la reparte en un pago por alumno y concepto, imputa y emite un recibo por pago. Reenviar el mismo uuid devuelve la operación existente. Si parece repetida (RN-12), responde 409 y el administrador la reenvía con `confirmarPosibleDuplicado: true`. | Admin | CU-15, CU-16, RN-11 a RN-16, RN-19, RN-62, RNF-13, RNF-15, ADR-009, ADR-012 |
+| GET | `/pagos` | Lista pagos, con filtros por alumno, concepto, forma de pago, fechas, estado y `conSaldoAFavor`. | Admin | CU-17, RN-60 |
+| GET | `/pagos/{id}` | Devuelve un pago con sus imputaciones y su recibo. | Admin | CU-17, RN-18 |
+| POST | `/pagos/{id}/anulacion` | Anula un pago, con motivo. Revierte su imputación y anula su recibo. | Admin | CU-17, RN-18, RN-23 |
+| GET | `/operaciones` | Lista operaciones, con filtros por estado (por ejemplo, en espera) y fechas. | Admin | CU-16, RN-12 |
+| GET | `/operaciones/{id}` | Devuelve una operación con sus pagos. | Admin | CU-16, RN-16 |
+| POST | `/operaciones/{id}/confirmacion` | Confirma una operación que quedó en espera por un posible duplicado o por un saldo menor al pago. | Admin | CU-16, RN-12, RN-14 |
+| POST | `/operaciones/{id}/anulacion` | Anula una operación completa, con motivo. Descartar una operación en espera también es anularla. | Admin | CU-16, CU-17, RN-18 |
+| POST | `/pagos/{id}/devoluciones` | Registra la devolución del saldo a favor de un pago de cuotas, con fecha, importe, forma de pago y motivo. No supera el saldo de ese pago. La pantalla muestra los pagos del alumno que tienen saldo. | Admin | CU-28, RN-50, RN-63 |
+| GET | `/devoluciones` | Lista devoluciones, con filtros por alumno y fechas. | Admin | CU-28, RN-63 |
+| GET | `/recibos` | Lista recibos, con filtros por número, alumno, fechas y estado. | Admin | CU-17, CU-18, RN-19 |
+| GET | `/recibos/{id}` | Devuelve los datos de un recibo. | Admin | CU-18, RN-20 |
+| GET | `/recibos/{id}/pdf` | Genera y devuelve el recibo en PDF al pedirlo, con el logo actual de la escuela. | Admin | CU-18, RN-20, RN-24, RNF-11, ADR-013 |
+| POST | `/recibos/{id}/anulacion` | Anula un recibo, con motivo, y emite en la misma transacción uno nuevo para el mismo pago, con el número siguiente. Devuelve el recibo nuevo. Para anular el pago se usa `/pagos/{id}/anulacion`. | Admin | CU-17, RN-23 |
+
+El botón "Compartir por WhatsApp" (CU-18) lo resuelve la aplicación: descarga el PDF con `GET /recibos/{id}/pdf` y abre el chat. No hay envío automático (RN-24).
+
+## 7. Eventos e indumentaria
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/eventos` | Lista eventos, con filtro por fechas. | Admin | CU-13, RN-55 |
+| POST | `/eventos` | Crea un evento con nombre, fecha, descripción y precio único. | Admin | CU-13, RN-55 |
+| GET | `/eventos/{id}` | Devuelve un evento. | Admin | CU-13, RN-55 |
+| PUT | `/eventos/{id}` | Modifica un evento. Los alumnos ya anotados conservan su precio. | Admin | CU-13, RN-56 |
+| GET | `/eventos/{id}/inscripciones` | Lista los participantes del evento, con lo pagado y el saldo, y filtro por categoría. | Admin | CU-26, RN-64 |
+| POST | `/eventos/{id}/inscripciones` | Anota un alumno en el evento y genera su deuda con el precio vigente. | Admin | CU-13, RN-56 |
+| POST | `/eventos/{id}/inscripciones/{inscripcionId}/anulacion` | Anula la inscripción de un alumno, con motivo. | Admin | CU-13, RN-33, RN-60 |
+| GET | `/pedidos-indumentaria` | Lista pedidos, con filtros por alumno, fechas y categoría, con lo pagado y el saldo. | Admin | CU-27, RN-64 |
+| POST | `/pedidos-indumentaria` | Registra un pedido con alumno, fecha, importe y descripción opcional. | Admin | CU-14, RN-58 |
+| GET | `/pedidos-indumentaria/{id}` | Devuelve un pedido con sus pagos. | Admin | CU-14, RN-59 |
+| POST | `/pedidos-indumentaria/{id}/anulacion` | Anula un pedido, con motivo. | Admin | CU-14, RN-33, RN-60 |
+
+Los pagos de eventos y pedidos se registran con `POST /pagos`.
+
+## 8. Dashboard y reportes
+
+Los reportes aceptan `?formato=xlsx` o `?formato=pdf` para exportar. Sin ese parámetro devuelven JSON paginado. Las exportaciones son archivos completos y no tienen el máximo de 100 filas de RNF-02, que vale para los listados en pantalla. La vista de impresión la arma la aplicación. Ningún reporte incluye datos de salud (RN-54).
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/dashboard` | Devuelve los indicadores: alumnos activos y por categoría, deuda total y cuotas adeudadas por concepto, recaudación del mes y aviso de mes sin abrir. | Admin | CU-19, RN-49, RN-50 |
+| GET | `/reportes/alumnos-por-categoria` | Lista los alumnos activos por categoría. | Admin | CU-20, RN-51, RN-54 |
+| GET | `/reportes/deudores` | Lista los deudores con su deuda por concepto, y de cada uno se pasa al detalle del alumno. | Admin | CU-19, CU-20, RN-49, RN-54 |
+| GET | `/reportes/recaudacion` | Devuelve la recaudación de uno o varios períodos (`?desde=AAAA-MM&hasta=AAAA-MM`), por forma de pago y concepto, con lo cobrado, lo devuelto y el neto. | Admin | CU-19, CU-20, RN-50, RN-54 |
+| GET | `/reportes/altas-y-bajas` | Lista las altas y bajas de alumnos en un período. | Admin | CU-20, RN-53, RN-54 |
+
+Los participantes de un evento y los pedidos de indumentaria (CU-26, CU-27) se consultan en el módulo 7 y aceptan el mismo parámetro `formato`.
+
+## 9. Portal de familias
+
+El ingreso y el cambio de contraseña del tutor usan los endpoints de sesión del módulo 2. Todo el portal es de solo lectura (RN-48) y siempre usa la escuela del portal por el que entró el tutor. Un alumno que no está vinculado al tutor responde 404.
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/portal/alumnos` | Lista los alumnos vinculados al tutor en la escuela del portal. | Tutor | CU-02, RN-45, RN-48 |
+| GET | `/portal/alumnos/{id}` | Devuelve los datos de un alumno vinculado, sin datos de salud. | Tutor | CU-02, RN-48, RNF-10 |
+| GET | `/portal/alumnos/{id}/deuda` | Devuelve la deuda del alumno separada en cuotas, eventos e indumentaria, con el detalle de cada concepto y el saldo a favor. | Tutor | CU-02, RN-48, RN-60 |
+| GET | `/portal/pagos` | Lista el historial de pagos de los alumnos vinculados, con filtro por alumno. | Tutor | CU-03, RN-48 |
+| GET | `/portal/recibos` | Lista los recibos de los alumnos vinculados. | Tutor | CU-04, RN-48 |
+| GET | `/portal/recibos/{id}/pdf` | Genera y devuelve el recibo en PDF, si es de un alumno vinculado. | Tutor | CU-04, RN-24, RNF-11 |
+
+## 10. Funcionamiento sin conexión
+
+Este módulo tiene un solo endpoint propio. El envío de los pagos pendientes usa `POST /pagos` (módulo 6), de a uno y en el orden en que se cargaron, y la resolución de los que quedan en espera usa `/operaciones` (módulo 6). Un pago rechazado responde un error 422 con el código de la regla, y la aplicación lo deja en la bandeja con ese motivo.
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/copia-escuela` | Descarga completa la copia de la escuela para uso sin conexión: alumnos activos, tutores, deuda por concepto, formas de pago habilitadas, eventos y pedidos vigentes, y la fecha de generación. Nunca incluye datos de salud. | Admin | CU-16, RN-17, RNF-10, RNF-26, ADR-012 |
+
+## 11. Auditoría
+
+No tiene endpoints en la v1.0. Los demás módulos escriben en la auditoría como parte de cada operación, y el módulo no tiene pantallas propias (ADR-008). La consulta del historial queda en los pendientes.
+
+## 12. Sitio público
+
+El contenido del sitio (categorías y horarios, galería, novedades, actividades especiales) se edita aparte de la gestión y no usa estos endpoints. La zona pública ofrece solo los datos básicos de la escuela. El logo se sirve por su propia dirección, sin sesión (ADR-013).
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| GET | `/publico/{escuela}` | Devuelve los datos públicos de la escuela: nombre, logo, colores, contacto y disciplinas. | Público | RFP-01, RFP-04 |
+
+## Decisiones de diseño
+
+Decididas el 2026-12-04, al revisar esta lista:
+
+- **Código de la escuela.** Cada escuela tiene un código corto y único, por ejemplo `rojas-fc`, que va en la dirección de su portal y de su sitio público (`escuela.codigo`, V9). `POST /sesion` del tutor lo recibe en el cuerpo.
+- **Excepciones de la zona pública.** El autorregistro, la verificación de mail y el restablecimiento de contraseña no llevan `{escuela}`, porque no dependen de una escuela.
+- **Contraseña olvidada del administrador.** Un enlace por mail que vence en 1 hora y sirve una sola vez (`restablecimiento_contrasena`, V9, RN-47).
+- **Contraseña de un administrador nuevo.** Recibe una invitación por mail con el mismo mecanismo, que vence en 48 horas (RN-38). Hasta usarla, su contraseña guardada es un valor al azar que no sirve para ingresar.
+- **Modo soporte.** Es de solo lectura (RN-43): con la sesión de soporte, el backend rechaza los pedidos que modifican datos.
+- **Exportación al dar de baja una escuela.** El superadministrador genera un archivo con una planilla por tema, en el hito M3 (RN-42).
+- **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda la fila de la planilla de la que salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9).
+- **Preinscripción de un alumno que ya existe.** La aprobación reactiva ese alumno y la preinscripción queda aprobada (RN-29, CU-05).
+- **Tutor que ya existe en otra escuela.** El administrador ve solo su nombre y apellido para confirmar el vínculo (RN-29).
+- **Consulta de la auditoría.** En la v1.0 no hay pantalla de auditoría, salvo los accesos en modo soporte. Quedó en el [backlog futuro](../01-vision-y-alcance/backlog-futuro.md).
+- **Datos públicos de la escuela.** `GET /publico/{escuela}` se mantiene, porque la pantalla de ingreso al portal muestra el nombre, el logo y los colores de la escuela.
+
+## Cobertura de casos de uso
+
+| CU | Caso de uso | Endpoints |
+|---|---|---|
+| CU-01 | Ingresar al portal y cambiar la contraseña inicial | `POST /sesion`, `GET /sesion`, `PUT /sesion/contrasena`, `DELETE /sesion` |
+| CU-02 | Consultar la deuda de sus hijos | `GET /portal/alumnos`, `GET /portal/alumnos/{id}/deuda` |
+| CU-03 | Ver el historial de pagos | `GET /portal/pagos` |
+| CU-04 | Descargar un recibo | `GET /portal/recibos`, `GET /portal/recibos/{id}/pdf` |
+| CU-05 | Revisar y aprobar o rechazar una preinscripción | `POST /preinscripciones/importacion`, `GET /preinscripciones`, `GET /preinscripciones/{id}`, `GET /preinscripciones/{id}/duplicados`, `PUT /preinscripciones/{id}`, `POST /preinscripciones/{id}/aprobacion`, `POST /preinscripciones/{id}/rechazo`, `POST /tutores/{id}/envio-acceso` |
+| CU-06 | Dar de alta un alumno directamente | `POST /alumnos`, `PUT /alumnos/{id}/salud`, `PUT /alumnos/{id}/salud/apto-medico`, `POST /tutores`, `PUT /alumnos/{id}/tutores/{tutorId}` |
+| CU-07 | Vincular tutores y hermanos | `GET /alumnos/{id}/tutores`, `PUT /alumnos/{id}/tutores/{tutorId}`, `DELETE /alumnos/{id}/tutores/{tutorId}`, `POST /grupos-familiares`, `GET /grupos-familiares/{id}`, `PUT /grupos-familiares/{id}/alumnos/{alumnoId}`, `DELETE /grupos-familiares/{id}/alumnos/{alumnoId}` |
+| CU-08 | Dar de baja o reactivar a un alumno | `POST /alumnos/{id}/baja`, `POST /alumnos/{id}/reactivacion`, `GET /alumnos/{id}/permanencias` |
+| CU-09 | Actualizar el monto de la cuota | `GET /montos-cuota`, `POST /montos-cuota` |
+| CU-10 | Abrir el mes y anular la apertura | `GET /meses`, `GET /meses/{periodo}`, `POST /meses/{periodo}/apertura`, `POST /meses/{periodo}/apertura/anulacion` |
+| CU-11 | Marcar un mes como sin cobro | `POST /meses/{periodo}/sin-cobro` |
+| CU-12 | Ajustar, condonar o anular una deuda | `GET /cuotas`, `GET /cuotas/{id}`, `POST /cuotas/{id}/ajustes`, `POST /cuotas/{id}/anulacion`, `POST /recargos/{id}/condonacion`, `POST /recargos/{id}/anulacion` |
+| CU-13 | Crear un evento y anotar alumnos | `POST /eventos`, `GET /eventos`, `GET /eventos/{id}`, `PUT /eventos/{id}`, `POST /eventos/{id}/inscripciones`, `POST /eventos/{id}/inscripciones/{inscripcionId}/anulacion` |
+| CU-14 | Registrar un pedido de indumentaria | `POST /pedidos-indumentaria`, `GET /pedidos-indumentaria/{id}`, `POST /pedidos-indumentaria/{id}/anulacion` |
+| CU-15 | Registrar un pago | `GET /alumnos/{id}/deuda`, `POST /pagos` |
+| CU-16 | Registrar un pago sin conexión y sincronizarlo | `GET /copia-escuela`, `POST /pagos`, `GET /operaciones`, `GET /operaciones/{id}`, `POST /operaciones/{id}/confirmacion`, `POST /operaciones/{id}/anulacion` |
+| CU-17 | Anular un pago o un recibo | `POST /pagos/{id}/anulacion`, `POST /operaciones/{id}/anulacion`, `POST /recibos/{id}/anulacion` |
+| CU-18 | Compartir un recibo por WhatsApp | `GET /recibos/{id}/pdf` (el chat lo abre la aplicación) |
+| CU-19 | Ver el dashboard | `GET /dashboard`, `GET /reportes/deudores`, `GET /reportes/recaudacion` |
+| CU-20 | Sacar listados y reportes | `GET /reportes/alumnos-por-categoria`, `GET /reportes/deudores`, `GET /reportes/recaudacion`, `GET /reportes/altas-y-bajas`, `GET /categorias` |
+| CU-21 | Gestionar otros administradores y la configuración de la escuela | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/invitacion`, `POST /administradores/{id}/baja`, `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/recargos`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` |
+| CU-22 | Registrar o crear una escuela | `POST /publico/escuelas`, `POST /publico/verificaciones-mail`, `POST /plataforma/escuelas/{id}/exportacion`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
+| CU-23 | Entrar a una escuela en modo soporte | `POST /plataforma/escuelas/{id}/soporte`, `DELETE /plataforma/escuelas/{id}/soporte`, `GET /plataforma/accesos-soporte` |
+| CU-24 | Aplicar recargos al vencer una cuota | Sin endpoint: tarea programada |
+| CU-25 | Borrar preinscripciones rechazadas y anonimizar escuelas | Sin endpoint: tarea programada |
+| CU-26 | Ver los participantes de un evento | `GET /eventos/{id}/inscripciones` |
+| CU-27 | Ver los pedidos de indumentaria | `GET /pedidos-indumentaria` |
+| CU-28 | Registrar la devolución de un saldo a favor | `POST /pagos/{id}/devoluciones`, `GET /devoluciones` |
+| CU-29 | Iniciar sesión y elegir la escuela | `POST /sesion`, `GET /sesion/escuelas`, `GET /sesion`, `POST /publico/restablecimientos-contrasena`, `PUT /publico/restablecimientos-contrasena/{token}` |
