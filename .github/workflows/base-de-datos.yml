@@ -1,0 +1,47 @@
+name: Base de datos
+
+# Crea la base desde cero como en producción (usuarios, migraciones V1 en adelante y datos ficticios)
+# y corre las pruebas SQL de restricciones, seguridad por filas y anonimización.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/src/main/resources/db/**"
+      - "backend/src/test/resources/db/**"
+      - "backend/scripts/**"
+      - ".github/workflows/base-de-datos.yml"
+  pull_request:
+    paths:
+      - "backend/src/main/resources/db/**"
+      - "backend/src/test/resources/db/**"
+      - "backend/scripts/**"
+      - ".github/workflows/base-de-datos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas de la base
+        run: backend/scripts/probar-base.sh

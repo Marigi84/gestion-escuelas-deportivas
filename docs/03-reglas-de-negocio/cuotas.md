@@ -14,7 +14,7 @@
 
 **RN-04 – Meses sin cuota.** Un mes que no se cobra (en Rojas FC, enero) simplemente no se abre. Para que el aviso del dashboard no aparezca, el administrador marca ese mes como **sin cobro**.
 
-**RN-05 – Vencimiento.** El vencimiento no es un día fijo: se define para cada mes al abrirlo (RN-03). La escuela configura un día sugerido (Rojas FC: el 10), que el sistema propone siempre; el administrador lo confirma o lo modifica. No hay calendario de feriados: si el día sugerido es feriado, el administrador lo corre.
+**RN-05 – Vencimiento.** El vencimiento no es un día fijo: se define para cada mes al abrirlo (RN-03). La escuela configura un día sugerido (Rojas FC: el 10), que el sistema propone siempre; el administrador lo confirma o lo modifica. No hay calendario de feriados: si el día sugerido es feriado, el administrador lo corre. Si el mes no tiene ese día (por ejemplo, el 31 en abril), se propone el último día del mes.
 
 ## Descuentos
 
@@ -36,4 +36,4 @@
 
 **RN-10 – Condonación.** El administrador puede no aplicar un recargo en casos puntuales. Debe indicar un motivo, y el sistema registra quién lo hizo y cuándo.
 
-**RN-62 – Pago con fecha anterior al vencimiento.** Si el administrador registra un pago con una fecha de pago anterior al vencimiento (RN-12) y el recargo ya se había aplicado: si el pago cubría todo el saldo, el recargo se anula automáticamente con el motivo "pagó antes del vencimiento"; si cubría una parte, el recargo se anula y se vuelve a calcular sobre lo que quedó impago al vencimiento. Todo queda en el historial.
+**RN-62 – Pago con fecha anterior al vencimiento.** Si el administrador registra un pago con una fecha de pago anterior al vencimiento **o igual a él** (RN-12), porque el recargo recién corre desde el día siguiente (RN-09), y el recargo ya se había aplicado: si el pago cubría todo el saldo, el recargo se anula automáticamente con el motivo "pagó antes del vencimiento"; si cubría una parte, el recargo se anula y se vuelve a calcular sobre lo que quedó impago al vencimiento. Si ya se habían aplicado los dos escalones, se anulan y se recalculan los dos. Todo queda en el historial.

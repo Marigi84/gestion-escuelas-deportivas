@@ -145,7 +145,7 @@ Todos los módulos son parte de la v1.0. La prioridad indica el orden y qué se 
 | 7. Eventos e indumentaria | Media | M2 |
 | 8. Dashboard y reportes | Media | M2 |
 | 9. Portal de familias | Media | M3 |
-| 10. Funcionamiento sin conexión | Media | M3 |
+| 10. Funcionamiento sin conexión | Media | M2 |
 | 12. Sitio público | Media | M1 |
 
 ## Cobertura de requisitos

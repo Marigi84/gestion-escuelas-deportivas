@@ -23,7 +23,7 @@
 | **Recibo en PDF** | **No se guarda** | Se genera al pedirlo, con los datos congelados del recibo en la base. |
 
 - **Nombres de los archivos.** Cada archivo se guarda con un identificador al azar, dentro de una carpeta por escuela (por ejemplo, `privado/escuela-3/9f2c….pdf`). El nombre original no se usa, porque puede tener datos personales.
-- **Límites.** Hasta **5 MB** por archivo, y solo PDF, JPG o PNG. El backend verifica el tipo por el contenido del archivo, no solo por la extensión.
+- **Límites.** Hasta **5 MB** (5.242.880 bytes) por archivo, y solo PDF, JPG o PNG. El backend verifica el tipo por el contenido del archivo, no solo por la extensión.
 - **Borrado.** Al reemplazar un logo o un apto médico, se borra el archivo anterior. Al anonimizar una escuela, el backend borra su carpeta privada antes de anonimizar la base. Si el borrado de archivos falla, no se anonimiza y se reintenta en la próxima ejecución.
 - **Recibos reimpresos.** Un recibo reimpreso sale con el **logo actual** de la escuela. El número, la fecha, el alumno y los importes son siempre los originales.
 - **Respaldo de archivos.** El almacenamiento guarda versiones de los archivos durante 30 días, igual que la retención de los respaldos de la base.

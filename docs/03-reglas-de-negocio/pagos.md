@@ -14,7 +14,7 @@ Si se intenta registrar otra operación con el mismo importe, la misma fecha de 
 
 **RN-14 – Imputación.** Al registrar un pago, el administrador elige a qué **concepto** se aplica: cuotas, un evento o un pedido de indumentaria ([RN-55 a RN-60](eventos-e-indumentaria.md)). Dentro de las cuotas, el pago cancela siempre la deuda **más antigua** primero: recargos y cuotas de los meses anteriores antes que los del mes en curso. Lo que sobra en el concepto cuotas queda como saldo a favor (RN-15). En un evento o un pedido de indumentaria no se puede pagar más que su saldo pendiente.
 
-**RN-15 – Pagos adelantados.** Se puede pagar por adelantado cuotas de meses que todavía no se generaron. El importe queda como **saldo a favor** del alumno y se imputa automáticamente cuando se genera la cuota de ese mes. Si para entonces aumentó el monto (RN-02), la diferencia queda pendiente como saldo de ese mes.
+**RN-15 – Pagos adelantados.** Se puede pagar por adelantado cuotas de meses que todavía no se generaron. El importe queda como **saldo a favor** del alumno y se imputa automáticamente cuando se genera la cuota de ese mes. Si para entonces aumentó el monto (RN-02), la diferencia queda pendiente como saldo de ese mes. Si el saldo a favor supera la cuota, lo que sobra sigue como saldo a favor para los meses siguientes.
 
 **RN-16 – Pago familiar.** Una familia con varios hijos puede hacer un único pago o transferencia. El administrador lo registra una vez como **operación** y la reparte entre los hermanos y entre conceptos (por ejemplo, la cuota de un hijo y la seña del viaje de otro); el sistema genera un pago por cada parte, vinculado a esa operación.
 

@@ -1,0 +1,145 @@
+# Estimaciones
+
+Estimación de los paquetes de trabajo de la [EDT](edt.md). Es la estimación inicial: se ajusta con la velocidad real de los primeros sprints ([ADR-010](../adr/0010-modelo-de-desarrollo.md)).
+
+## Supuestos
+
+- **Forma de trabajo.** La arquitectura y las decisiones se tomaron en conjunto, paso a paso. La construcción se delega: el código, las pruebas y la documentación de cada paquete los prepara un equipo asistido, y Marina define, revisa cada PR, prueba y aprueba. Por eso **el límite del ritmo es el tiempo de revisión y decisión de Marina**, no el de escribir código.
+- **Capacidad de Marina:** 3 horas por día de lunes a viernes, es decir **15 horas por semana** y **30 horas por sprint** de 2 semanas.
+- **Escala de puntos:** 1, 2, 3, 5 y 8 ([flujo de trabajo](flujo-de-trabajo.md)). Los puntos miden el tamaño y la complejidad de cada paquete, no las horas, así que sirven para cualquier forma de trabajo. Un paquete de más de 8 puntos se divide.
+- **Horas de Marina por punto:** **0,75 horas** como valor más probable (revisar el PR, probar la funcionalidad y resolver dudas), entre 0,5 y 1,25 horas.
+- **Tareas que solo puede hacer Marina,** con horas fijas: elegir los proveedores y crear las cuentas (6 h), definir el estilo visual antes del frontend (3 h), dar acceso a la planilla de preinscripciones (2 h) y cada prueba de aceptación (UAT) con la escuela piloto (6 h por hito).
+- **Gestión:** la planificación y la revisión de cada sprint y la revisión de riesgos (paquetes 1.6) se cubren con una reserva del **10 %** de las horas.
+
+## Puntos por paquete
+
+
+### 1.1 M0 Documentación base
+
+| Código | Paquete | Puntos |
+|---|---|---|
+| 1.1.1 | EDT y estimaciones | 2 |
+| 1.1.2 | Plan de pruebas | 3 |
+
+### 1.2 Infraestructura
+
+| Código | Paquete | Puntos | Hito |
+|---|---|---|---|
+| 1.2.1.1 | Esqueleto del backend | 3 | M2 |
+| 1.2.1.2 | Migraciones Flyway y usuarios de la base | 2 | M2 |
+| 1.2.2.1 | Esqueleto del frontend | 3 | M1 |
+| 1.2.2.2 | Cliente de la API | 3 | M2 |
+| 1.2.3.1 | Integración continua del código | 3 | M2 |
+| 1.2.3.2 | Integración continua de la base | 2 | M2 |
+| 1.2.4.1 | Entorno local con Docker Compose | 2 | M2 |
+| 1.2.5.1 | Elección de proveedores | 1 | M1 |
+| 1.2.5.2 | Dominio, HTTPS y despliegue | 5 | M1 |
+| 1.2.6.1 | Respaldos y restauración de prueba | 2 | M2 |
+| 1.2.7.1 | Prueba de concepto de pagos sin conexión | 8 | M2 |
+| 1.2.7.2 | Prueba de concepto de pagos simultáneos | 5 | M2 |
+| 1.2.8.1 | Barra superior y menú | 3 | M2 |
+| 1.2.8.2 | Diálogos, errores y estados | 3 | M2 |
+| 1.2.8.3 | Guía de estilo | 3 | M2 |
+
+### 1.3 M1 Sitio público
+
+| Código | Paquete | Puntos |
+|---|---|---|
+| 1.3.12.1 | Plantilla del sitio | 3 |
+| 1.3.12.2 | Secciones de contenido | 3 |
+| 1.3.12.3 | Contacto, ubicación e inscripción | 2 |
+| 1.3.12.4 | Sitio de Rojas FC y publicación | 3 |
+
+### 1.4 M2 Administración
+
+| Código | Paquete | Puntos |
+|---|---|---|
+| 1.4.11.1 | Registro de auditoría | 3 |
+| 1.4.2.1 | Inicio de sesión y elección de escuela | 5 |
+| 1.4.2.2 | Contraseña olvidada y cambio de contraseña | 5 |
+| 1.4.2.3 | Gestión de administradores | 3 |
+| 1.4.2.4 | Modo soporte | 3 |
+| 1.4.1.1 | Datos, colores y logo de la escuela | 3 |
+| 1.4.1.2 | Reglas de cobro, disciplinas y formas de pago | 3 |
+| 1.4.1.3 | Escuelas desde la plataforma | 3 |
+| 1.4.1.4 | Registro de escuela y verificación de mail | 3 |
+| 1.4.1.5 | Tarea programada de anonimización de escuelas | 3 |
+| 1.4.3.1 | Listado y búsqueda de alumnos | 3 |
+| 1.4.3.2 | Alta directa de alumno | 5 |
+| 1.4.3.3 | Ficha del alumno, baja y reactivación | 5 |
+| 1.4.3.4 | Datos de salud y apto médico | 3 |
+| 1.4.3.5 | Tutores y grupo familiar | 5 |
+| 1.4.4.1 | Importación y revisión de preinscripciones | 8 |
+| 1.4.4.2 | Aprobación y rechazo | 5 |
+| 1.4.4.3 | Tarea programada de borrado de rechazadas | 1 |
+| 1.4.5.1 | Monto de la cuota | 2 |
+| 1.4.5.2 | Apertura del mes | 8 |
+| 1.4.5.3 | Anulación de la apertura y mes sin cobro | 3 |
+| 1.4.5.4 | Cuotas y ajustes | 3 |
+| 1.4.5.5 | Condonación y anulación de recargos | 2 |
+| 1.4.5.6 | Tarea programada de recargos | 5 |
+| 1.4.6.1 | Registrar un pago | 8 |
+| 1.4.6.2 | Deuda y pagos en la ficha del alumno | 3 |
+| 1.4.6.3 | Recibos | 5 |
+| 1.4.6.4 | Anulación de pagos y recibos | 5 |
+| 1.4.6.5 | Devoluciones de saldo a favor | 3 |
+| 1.4.7.1 | Eventos | 2 |
+| 1.4.7.2 | Inscripciones a eventos | 3 |
+| 1.4.7.3 | Pedidos de indumentaria | 3 |
+| 1.4.8.1 | Dashboard | 3 |
+| 1.4.8.2 | Reportes de alumnos y deudores | 5 |
+| 1.4.8.3 | Reportes de recaudación y de altas y bajas | 5 |
+| 1.4.8.4 | Participantes de eventos y pedidos de indumentaria | 3 |
+| 1.4.10.1 | Copia local de la escuela | 5 |
+| 1.4.10.2 | Pago sin conexión y bandeja de pendientes | 8 |
+| 1.4.10.3 | Operaciones en espera | 3 |
+
+### 1.5 M3 Portal de familias
+
+| Código | Paquete | Puntos |
+|---|---|---|
+| 1.5.1.1 | Exportación de datos de una escuela dada de baja | 3 |
+| 1.5.9.1 | Ingreso al portal y cambio de contraseña inicial | 3 |
+| 1.5.9.2 | Mis alumnos y deuda | 3 |
+| 1.5.9.3 | Historial de pagos y recibos | 2 |
+| 1.5.9.4 | PWA instalable | 2 |
+
+La infraestructura se reparte entre los hitos: el esqueleto del frontend, la elección de proveedores y el despliegue se hacen en M1, y el resto al empezar M2.
+
+## Estimación PERT de los paquetes con más incertidumbre
+
+Para estos paquetes se estimó cuánto llevaría construirlos a mano, en horas. Indican dónde está el riesgo técnico: son los que conviene revisar con más cuidado y los primeros candidatos a retrasarse. Horas esperadas E = (O + 4M + P) / 6 y desvío σ = (P - O) / 6.
+
+| Código | Paquete | Optimista | Más probable | Pesimista | Esperado | Desvío | Por qué es incierto |
+|---|---|---|---|---|---|---|---|
+| 1.2.7.1 | Prueba de concepto de pagos sin conexión | 12 h | 20 h | 40 h | 22,0 h | 4,7 h | Primera vez con service worker y almacenamiento local; el comportamiento varía entre navegadores, sobre todo en iPhone. |
+| 1.2.7.2 | Prueba de concepto de pagos simultáneos | 6 h | 10 h | 20 h | 11,0 h | 2,3 h | Las pruebas de concurrencia son difíciles de reproducir. |
+| 1.2.5.2 | Dominio, HTTPS y despliegue | 6 h | 12 h | 30 h | 14,0 h | 4,0 h | Depende del proveedor que se elija, y en el Trabajo Final hubo sorpresas con el correo. |
+| 1.4.2.1 | Inicio de sesión y elección de escuela | 8 h | 12 h | 24 h | 13,3 h | 2,7 h | Fijar la escuela activa de la seguridad por filas en cada transacción desde Spring es nuevo. |
+| 1.4.4.1 | Importación y revisión de preinscripciones | 8 h | 16 h | 36 h | 18,0 h | 4,7 h | Depende del acceso a la planilla de Google y del formato de sus respuestas. |
+| 1.4.6.3 | Recibos | 6 h | 12 h | 24 h | 13,0 h | 3,0 h | Generar el PDF con acentos, logo y formato (riesgo R-12). |
+| 1.4.10.2 | Pago sin conexión y bandeja de pendientes | 12 h | 20 h | 40 h | 22,0 h | 4,7 h | Estados de la bandeja, reenvío ordenado y casos de error al volver la conexión. |
+
+En conjunto suman **113 horas esperadas**, con un desvío de 10 horas: con un 95 % de confianza, entre 93 y 134 horas.
+
+## Totales por hito
+
+Horas de Marina con el valor más probable (0,75 horas por punto):
+
+| Hito | Puntos | Revisión y prueba | Tareas propias | Total con gestión | Semanas |
+|---|---|---|---|---|---|
+| M0 | 5 | 4 | 0 | 4 | 0,3 |
+| M1 | 20 | 15 | 12 | 30 | 2,0 |
+| M2 | 195 | 146 | 11 | 173 | 11,5 |
+| M3 | 13 | 10 | 6 | 17 | 1,2 |
+| **Total** | **233** | **175** | **29** | **224** | **14,9** |
+
+La v1.0 completa lleva unas **15 semanas**, unos 3,5 meses, sin contar vacaciones ni feriados. Con los extremos del rango, entre **11 semanas** (0,5 horas por punto) y **23 semanas** (1,25 horas por punto).
+
+Como referencia, la misma v1.0 desarrollada a mano por una sola persona, a 2,5 horas por punto, llevaría unas 43 semanas. Esa equivalencia sale de comparar los puntos de los paquetes con estimación PERT con sus horas esperadas.
+
+## Cómo se ajusta
+
+- Al cerrar cada sprint se registra la velocidad (puntos terminados) y se recalcula la fecha de cada hito.
+- Después de los primeros tres sprints, las horas de Marina por punto se reemplazan por las reales, medidas en la revisión de cada PR.
+- Si la velocidad queda por debajo de lo estimado, se protegen primero los módulos de prioridad alta ([módulos](../02-requisitos/modulos.md)).

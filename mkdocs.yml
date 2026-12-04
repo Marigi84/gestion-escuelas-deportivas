@@ -83,6 +83,10 @@ nav:
       - Mapa de navegación: 07-pantallas/navegacion.md
       - Wireframes: 07-pantallas/wireframes.md
       - Guía de estilo y accesibilidad: 07-pantallas/guia-de-estilo.md
+  - Pruebas:
+      - Plan de pruebas: 08-pruebas/plan-de-pruebas.md
+      - Casos de prueba: 08-pruebas/casos-de-prueba.md
+      - Trazabilidad: 08-pruebas/trazabilidad.md
   - ADR:
       - Índice: adr/index.md
       - Plantilla: adr/plantilla.md
@@ -102,6 +106,8 @@ nav:
       - ADR-014 Convenciones de la API: adr/0014-convenciones-de-la-api.md
   - Gestión:
       - Roadmap: gestion/roadmap.md
+      - EDT: gestion/edt.md
+      - Estimaciones: gestion/estimaciones.md
       - Flujo de trabajo: gestion/flujo-de-trabajo.md
       - Interesados: gestion/interesados.md
       - Riesgos, supuestos y restricciones: gestion/riesgos.md
