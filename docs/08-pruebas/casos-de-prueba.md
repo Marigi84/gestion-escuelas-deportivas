@@ -48,16 +48,16 @@ Los nombres de personas (Ana, Bruno, Carla, Laura) y los DNI son inventados. Cad
 | Formas de pago: partición de equivalencia | PR-FP | 3 |
 | CU-16 Pago sin conexión | PR-CU16 | 10 |
 | CU-10 Apertura del mes | PR-CU10 | 8 |
-| CU-24 Recargos por mora | PR-CU24 | 14 |
+| CU-24 Recargos por mora | PR-CU24 | 15 |
 | CU-05 Preinscripción | PR-CU05 | 6 |
-| DNI: partición de equivalencia | PR-DNI | 5 |
+| DNI: partición de equivalencia | PR-DNI | 6 |
 | Archivos: valores límite y tipos | PR-ARC | 5 |
 | CU-02 Portal de familias | PR-CU02 | 4 |
 | CU-29 Ingreso y sesión | PR-CU29 | 6 |
 | Aislamiento entre escuelas | PR-AIS | 5 |
 | Datos de salud | PR-SAL | 4 |
 | Modo soporte | PR-SOP | 3 |
-| **Total** | | **91** |
+| **Total** | | **93** |
 
 ## CU-15 Registrar un pago
 
@@ -146,7 +146,7 @@ Condiciones y acciones de la aplicación diaria de recargos (RN-08 a RN-10) y de
 | C1 Cuota vencida con saldo impago | No | Sí | Sí | Sí | Sí | Sí | Sí | Sí | Sí |
 | C2 Escalón alcanzado | Cualquiera | Ninguno | 1 | 1 | 2 | 2 | 1 | 1 | 1 |
 | C3 Recargo del escalón condonado | No | No | No | Sí | No | Sí (el 2) | No | No | No |
-| C4 Pago con fecha de pago anterior al vencimiento, cargado después de aplicado el recargo | No | No | No | No | No | No | Sí, cubre todo | Sí, cubre una parte | No (fecha igual o posterior) |
+| C4 Pago con fecha de pago anterior al vencimiento o igual a él, cargado después de aplicado el recargo | No | No | No | No | No | No | Sí, cubre todo | Sí, cubre una parte | No (fecha posterior) |
 | **Acciones** | | | | | | | | | |
 | A1 No se aplica recargo | X | X | | X | | | | | |
 | A2 Aplicar escalón 1 sobre el saldo impago, una sola vez | | | X | | X | X | | | |
@@ -169,8 +169,9 @@ En D4 el escalón condonado no se aplica ni se vuelve a aplicar (R-32). En D6 el
 | PR-CU24-08 | RF-11, RN-09, RN-10 (D6) | Tabla de decisión | Cuota sin pagos con escalón 2 condonado por el administrador. | Correr el proceso el 20/03. | El escalón 1 sigue vigente y el escalón 2 no se aplica. |
 | PR-CU24-09 | RF-12, RN-62 (D7) | Tabla de decisión | Cuota de $20.000 con recargo de $2.000 aplicado el 11/03. | El 15/03 registrar un pago de $20.000 con fecha de pago 08/03. | El recargo se anula automáticamente con el motivo pagó antes del vencimiento.<br>La cuota queda en $0 y todo queda en el historial. |
 | PR-CU24-10 | RF-12, RN-62 (D8) | Tabla de decisión | Cuota de $20.000 con recargo de $2.000 aplicado el 11/03. | El 15/03 registrar un pago de $12.000 con fecha de pago 08/03. | El recargo se anula y se vuelve a calcular sobre lo impago al vencimiento: $8.000, por lo que el nuevo recargo es $800.<br>La deuda pendiente es $8.800. |
-| PR-CU24-11 | RF-12, RN-62 (D9) | Tabla de decisión | Cuota de $20.000 con recargo de $2.000 aplicado el 11/03. | El 15/03 registrar un pago de $22.000 con fecha de pago 12/03. | El recargo se mantiene, porque la fecha de pago no es anterior al vencimiento.<br>El pago cancela el recargo y la cuota. |
-| PR-CU24-12 | RF-11, RN-62, RN-05 | Valores límite | Cuota de $20.000 con recargo aplicado el 11/03. | El 15/03 registrar un pago de $20.000 con fecha de pago 10/03 (el mismo día del vencimiento). | Resultado a confirmar con el dueño del producto: RN-62 habla de fecha anterior al vencimiento y RN-08 de saldo al vencimiento (ver dudas del documento de trazabilidad). |
+| PR-CU24-11 | RF-12, RN-62 (D9) | Tabla de decisión | Cuota de $20.000 con recargo de $2.000 aplicado el 11/03. | El 15/03 registrar un pago de $22.000 con fecha de pago 12/03. | El recargo se mantiene, porque la fecha de pago es posterior al vencimiento.<br>El pago cancela el recargo y la cuota. |
+| PR-CU24-12 | RF-11, RN-62, RN-05 | Valores límite | Cuota de $20.000 con recargo aplicado el 11/03. | El 15/03 registrar un pago de $20.000 con fecha de pago 10/03 (el mismo día del vencimiento). | El pago cuenta como hecho a tiempo (RN-62): el recargo se anula con el motivo pagó antes del vencimiento y la cuota queda en $0. |
+| PR-CU24-15 | RF-12, RN-62 | Escenario | Cuota de $20.000 sin pagos, escalón 1 de 10 % aplicado el 11/03 ($2.000) y escalón 2 de 15 % aplicado el 20/03 ($3.300). | El 22/03 registrar un pago de $12.000 con fecha de pago 09/03. | Se anulan los dos recargos y se recalculan sobre lo impago al vencimiento ($8.000): escalón 1 de $800 y escalón 2 de $1.320. La deuda pendiente es $10.120. |
 | PR-CU24-13 | RF-11, RN-08, RNF-24 | Valores límite | Vencimiento el 10/03/2027. Cuota sin pagos. | 1. Correr el proceso el 09/03 a las 12:00 (día anterior).<br>2. Correr el proceso el 10/03 a las 00:00:00 y a las 23:59:59, hora de Argentina (el segundo instante es 02:59:59 UTC del 11/03). | En los tres momentos no se aplica recargo: el día del vencimiento todavía no hay mora. |
 | PR-CU24-14 | RF-11, RN-08, RN-09, RNF-24 | Valores límite | Vencimiento el 10/03/2027. Escalón 1 al vencer y escalón 2 desde el día 20. | 1. Correr el proceso el 11/03 a las 00:00:00 hora de Argentina (03:00:00 UTC).<br>2. Correr el proceso el 19/03 a las 23:59:59.<br>3. Correr el proceso el 20/03 a las 00:00:00. | El 11/03 a las 00:00:00 se aplica el escalón 1.<br>El 19/03 a las 23:59:59 solo existe el escalón 1.<br>El 20/03 a las 00:00:00 se aplica el escalón 2. |
 
@@ -197,11 +198,12 @@ El DNI de alumnos y de tutores debe tener 7 u 8 dígitos (R-11, R-18). Cada caso
 | PR-DNI-02 | RF-09, RN-26, R-18, R-11 | Partición de equivalencia | DNI de 8 dígitos: 12345678 (ficticio). | Completar el alta con ese DNI de alumno y de tutor. | Se acepta. |
 | PR-DNI-03 | RF-09, RN-26, R-18, R-11 | Valores límite | DNI de 6 dígitos: 123456. | Intentar el alta con ese DNI. | Se rechaza con error 400 que indica el formato del DNI. No se guarda nada. |
 | PR-DNI-04 | RF-09, RN-26, R-18, R-11 | Valores límite | DNI de 9 dígitos: 123456789. | Intentar el alta con ese DNI. | Se rechaza con error 400. No se guarda nada. |
+| PR-DNI-06 | RF-09, RN-29 | Partición de equivalencia | DNI escrito con puntos y con espacios: 12.345.678 y 12 345 678 (ficticio). | Completar el alta con cada forma. | Se acepta y se guarda 12345678. La segunda vez se detecta como el mismo DNI. |
 | PR-DNI-05 | RF-09, RN-26, R-18, R-11 | Partición de equivalencia | DNI con letras: 12A45678 y 1234567X. | Intentar el alta con cada DNI. | Ambos se rechazan con error 400. No se guarda nada. |
 
 ## Archivos: valores límite y tipos
 
-Aplica al logo de la escuela y al apto médico (RNF-31, ADR-013). Se toma 5 MB como 5.242.880 bytes (ver dudas en la trazabilidad).
+Aplica al logo de la escuela y al apto médico (RNF-31, ADR-013). El límite de 5 MB son 5.242.880 bytes (RNF-31).
 
 | ID | Requisito / regla | Técnica | Precondiciones y datos | Pasos | Resultado esperado |
 |---|---|---|---|---|---|

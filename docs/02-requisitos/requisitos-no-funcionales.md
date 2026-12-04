@@ -71,7 +71,7 @@ El volumen de referencia para las pruebas es de **2.000 alumnos, 4.000 tutores, 
 
 | ID | Requisito | Medida | Verificación | Origen |
 |---|---|---|---|---|
-| RNF-31 | Los archivos (logos y aptos médicos) se guardan fuera de las tablas principales. | Solo PDF, JPG o PNG, de hasta 5 MB. | Pruebas de carga de archivos con valores límite. | A validar |
+| RNF-31 | Los archivos (logos y aptos médicos) se guardan fuera de las tablas principales. | Solo PDF, JPG o PNG, de hasta 5 MB (5.242.880 bytes). | Pruebas de carga de archivos con valores límite. | A validar |
 
 ## Sitio público
 

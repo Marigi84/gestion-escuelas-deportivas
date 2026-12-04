@@ -99,11 +99,7 @@ Los RNF sin casos de caja negra se prueban con pruebas de otro tipo (carga, aná
 
 ## Dudas
 
-- **5 MB.** Los casos de archivos toman 5 MB como 5.242.880 bytes. Falta confirmar si el límite es 5 MiB o 5.000.000 bytes, y se debería escribir la cifra exacta en ADR-013 y RNF-31.
-- **Pago con fecha igual al vencimiento.** RN-62 anula el recargo si la fecha de pago es anterior al vencimiento, y RN-08 aplica el recargo si hay saldo impago al vencimiento. No dicen qué pasa con un pago con fecha igual al vencimiento cargado después de aplicado el recargo. El caso PR-CU24-12 queda con resultado a confirmar.
-- **RN-62 con dos escalones.** No se aclara si un pago anterior al vencimiento anula los dos escalones ya aplicados o solo el primero.
-- **Saldo a favor mayor que la cuota.** RN-15 dice que el saldo a favor se imputa a la cuota al generarla. Se supuso que lo que excede la cuota sigue como saldo a favor (PR-CU10-03). Conviene escribirlo en la regla.
-- **Vencimiento en un día que el mes no tiene.** R-02 permite un día de vencimiento hasta 31, y RN-05 no define qué pasa en febrero, abril, junio, septiembre y noviembre.
-- **Formato del DNI.** R-11 y R-18 exigen 7 u 8 dígitos. No se define si el formulario acepta puntos o espacios y los normaliza.
+Los detalles de reglas que aparecieron al escribir los casos se decidieron el 2026-12-04 y están en RN-05, RN-15, RN-29, RN-62 y RNF-31. Quedan:
+
 - **Pruebas de carga y accesibilidad en la EDT.** La EDT no tiene un paquete propio para la prueba de carga (RNF-01 a RNF-03) ni para las revisiones de accesibilidad (RNF-19). Se asignaron a 1.1.2 y a los paquetes de interfaz y de integración continua.
 - **Borradores de RF.** El documento de requisitos funcionales indica que debe conciliarse con los borradores RF-01 a RF-17 de la minuta del 26/11/2026. Si cambia la numeración, se actualizan las dos tablas.
