@@ -62,7 +62,7 @@ Se separa de Alumnos porque tiene su propio circuito y sus propios estados, y po
 Se agrupan porque cada pago confirmado emite su recibo en la misma transacción: son dos partes de la misma operación ([ADR-009](../adr/0009-numeracion-de-recibos.md)).
 
 - **Requisitos:** RF-12, RF-13.
-- **Casos de uso:** CU-15, CU-17, CU-18.
+- **Casos de uso:** CU-15, CU-17, CU-18, CU-28.
 - **Reglas:** RN-11 a RN-16, RN-18 a RN-24, RN-60, RN-63.
 - **Prioridad:** Alta.
 
