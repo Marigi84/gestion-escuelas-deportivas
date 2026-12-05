@@ -58,7 +58,7 @@ La columna "Cómo se verifica" copia la verificación del documento de requisito
 | RNF-05 | Pruebas de integración que piden datos de otra escuela y esperan un rechazo. | Integración | 1.2.1.2, 1.4.2.1 | PR-AIS-01 a PR-AIS-03; PR-AIS-05; PR-CU02-03 |
 | RNF-06 | Prueba con seguridad por filas activa. | Base | 1.2.1.2, 1.2.3.2 | PR-AIS-04 |
 | RNF-07 | Revisión de código y de la base. | Unitaria, base | 1.4.2.1, 1.4.2.2 | Se definen al planificar el sprint |
-| RNF-08 | Revisión de cabeceras en el navegador. | Integración, E2E | 1.4.2.1, 1.2.2.2, 1.2.5.2 | PR-CU29-06 |
+| RNF-08 | Revisión de cabeceras en el navegador. | Integración, E2E | 1.4.2.1, 1.2.2.2, 1.2.5.3 | PR-CU29-06 |
 | RNF-09 | Prueba de valores límite: 4, 5 y 6 intentos. | Integración | 1.4.2.1 | PR-CU29-02 |
 | RNF-10 | Pruebas por rol. | Integración | 1.4.3.4, 1.4.10.1 | PR-CU02-04; PR-SAL-01 a PR-SAL-04; PR-SOP-03 |
 | RNF-11 | Pruebas por rol. | Integración | 1.4.6.3, 1.5.9.3 | PR-AIS-05; PR-CU02-03 |
@@ -75,7 +75,7 @@ La columna "Cómo se verifica" copia la verificación del documento de requisito
 | RNF-22 | Prueba con un administrador de la escuela piloto. | UAT | 1.6.2.2 | Se definen al planificar el sprint |
 | RNF-23 | Registro de las restauraciones. | Operación (restauración de prueba mensual) | 1.2.6.1 | Se definen al planificar el sprint |
 | RNF-24 | Pruebas cerca de la medianoche y con textos con acentos. | Unitaria, integración | 1.2.1.1, 1.4.5.6 | PR-CU15-13, PR-CU15-14; PR-CU24-13, PR-CU24-14 |
-| RNF-25 | Prueba de envío en el entorno de producción. | Integración (en producción) | 1.2.5.2, 1.4.2.2 | Se definen al planificar el sprint |
+| RNF-25 | Prueba de envío en el entorno de producción. | Integración (en producción) | 1.2.5.3, 1.4.2.2 | Se definen al planificar el sprint |
 | RNF-26 | Prueba en modo avión. | E2E | 1.4.10.1 | PR-CU16-01 |
 | RNF-27 | Revisión de código en cada PR. | Unitaria (revisión de código) | 1.2.3.1 | Se definen al planificar el sprint |
 | RNF-28 | Revisión del repositorio. | Base (revisión de migraciones) | 1.2.1.2 | Se definen al planificar el sprint |

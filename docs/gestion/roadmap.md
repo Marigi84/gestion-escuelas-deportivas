@@ -15,8 +15,8 @@ Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de 
 
 | Sprint | Fechas | Hito | Objetivo |
 |---|---|---|---|
-| 1 | 14/12/2026 al 24/12/2026 | M1 | Esqueleto del frontend, proveedores, despliegue y sitio público de Rojas FC |
-| 2 | 28/12/2026 al 8/1/2027 | M2 | Esqueleto del backend, integración continua y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
+| 1 | 14/12/2026 al 24/12/2026 | M1 | Esqueleto del frontend, proveedores, dominio y sitio público de Rojas FC publicado |
+| 2 | 28/12/2026 al 8/1/2027 | M2 | Esqueleto del backend, integración continua, despliegue del backend y la base, y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
 | 3 | 11/1/2027 al 22/1/2027 | M2 | Usuarios y acceso, escuelas y configuración, auditoría |
 | 4 | 25/1/2027 al 5/2/2027 | M2 | Alumnos, tutores, categorías y preinscripciones |
 | 5 | 8/2/2027 al 19/2/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria |

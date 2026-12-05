@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## [Sin publicar]
 
+### Cambiado
+- El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
+
 ### Agregado
 - ADR-015: estrategia de rendimiento, que reúne índices medidos, paginación, recibos generados al pedirlos, lectura de listados sin consultas ocultas, sin caché en la v1.0 y prueba de carga con k6.
 - Plan de pruebas por niveles, 93 casos de prueba de caja negra de las funcionalidades críticas y matriz de trazabilidad.
