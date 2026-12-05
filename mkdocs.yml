@@ -104,6 +104,7 @@ nav:
       - ADR-012 Sincronización sin conexión: adr/0012-sincronizacion-sin-conexion.md
       - ADR-013 Archivos y despliegue: adr/0013-archivos-y-despliegue.md
       - ADR-014 Convenciones de la API: adr/0014-convenciones-de-la-api.md
+      - ADR-015 Estrategia de rendimiento: adr/0015-estrategia-de-rendimiento.md
   - Gestión:
       - Roadmap: gestion/roadmap.md
       - EDT: gestion/edt.md

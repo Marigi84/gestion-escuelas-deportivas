@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- ADR-015: estrategia de rendimiento, que reúne índices medidos, paginación, recibos generados al pedirlos, lectura de listados sin consultas ocultas, sin caché en la v1.0 y prueba de carga con k6.
 - Plan de pruebas por niveles, 93 casos de prueba de caja negra de las funcionalidades críticas y matriz de trazabilidad.
 - Integración continua de la base de datos: crea la base desde cero y corre las 87 pruebas SQL en cada PR que la toca.
 - EDT con 70 paquetes de trabajo y estimaciones en puntos y PERT, con la construcción delegada y la revisión como límite del ritmo.
