@@ -33,7 +33,8 @@ Estimación de los paquetes de trabajo de la [EDT](edt.md). Es la estimación in
 | 1.2.3.2 | Integración continua de la base | 2 | M2 |
 | 1.2.4.1 | Entorno local con Docker Compose | 2 | M2 |
 | 1.2.5.1 | Elección de proveedores | 1 | M1 |
-| 1.2.5.2 | Dominio, HTTPS y despliegue | 5 | M1 |
+| 1.2.5.2 | Dominio, HTTPS y publicación del sitio | 2 | M1 |
+| 1.2.5.3 | Despliegue del backend y la base | 3 | M2 |
 | 1.2.6.1 | Respaldos y restauración de prueba | 2 | M2 |
 | 1.2.7.1 | Prueba de concepto de pagos sin conexión | 8 | M2 |
 | 1.2.7.2 | Prueba de concepto de pagos simultáneos | 5 | M2 |
@@ -104,7 +105,7 @@ Estimación de los paquetes de trabajo de la [EDT](edt.md). Es la estimación in
 | 1.5.9.3 | Historial de pagos y recibos | 2 |
 | 1.5.9.4 | PWA instalable | 2 |
 
-La infraestructura se reparte entre los hitos: el esqueleto del frontend, la elección de proveedores y el despliegue se hacen en M1, y el resto al empezar M2.
+La infraestructura se reparte entre los hitos: el esqueleto del frontend, la elección de proveedores y la publicación del sitio se hacen en M1, y el resto, incluido el despliegue del backend y la base, al empezar M2.
 
 ## Estimación PERT de los paquetes con más incertidumbre
 
@@ -114,7 +115,7 @@ Para estos paquetes se estimó cuánto llevaría construirlos a mano, en horas. 
 |---|---|---|---|---|---|---|---|
 | 1.2.7.1 | Prueba de concepto de pagos sin conexión | 12 h | 20 h | 40 h | 22,0 h | 4,7 h | Primera vez con service worker y almacenamiento local; el comportamiento varía entre navegadores, sobre todo en iPhone. |
 | 1.2.7.2 | Prueba de concepto de pagos simultáneos | 6 h | 10 h | 20 h | 11,0 h | 2,3 h | Las pruebas de concurrencia son difíciles de reproducir. |
-| 1.2.5.2 | Dominio, HTTPS y despliegue | 6 h | 12 h | 30 h | 14,0 h | 4,0 h | Depende del proveedor que se elija, y en el Trabajo Final hubo sorpresas con el correo. |
+| 1.2.5.3 | Despliegue del backend y la base | 6 h | 12 h | 30 h | 14,0 h | 4,0 h | Depende del proveedor que se elija, y en el Trabajo Final hubo sorpresas con el correo. |
 | 1.4.2.1 | Inicio de sesión y elección de escuela | 8 h | 12 h | 24 h | 13,3 h | 2,7 h | Fijar la escuela activa de la seguridad por filas en cada transacción desde Spring es nuevo. |
 | 1.4.4.1 | Importación y revisión de preinscripciones | 8 h | 16 h | 36 h | 18,0 h | 4,7 h | Depende del acceso a la planilla de Google y del formato de sus respuestas. |
 | 1.4.6.3 | Recibos | 6 h | 12 h | 24 h | 13,0 h | 3,0 h | Generar el PDF con acentos, logo y formato (riesgo R-12). |
@@ -129,8 +130,8 @@ Horas de Marina con el valor más probable (0,75 horas por punto):
 | Hito | Puntos | Revisión y prueba | Tareas propias | Total con gestión | Semanas |
 |---|---|---|---|---|---|
 | M0 | 5 | 4 | 0 | 4 | 0,3 |
-| M1 | 20 | 15 | 12 | 30 | 2,0 |
-| M2 | 195 | 146 | 11 | 173 | 11,5 |
+| M1 | 17 | 13 | 12 | 27 | 1,8 |
+| M2 | 198 | 148 | 11 | 176 | 11,7 |
 | M3 | 13 | 10 | 6 | 17 | 1,2 |
 | **Total** | **233** | **175** | **29** | **224** | **14,9** |
 

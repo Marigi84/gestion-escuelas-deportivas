@@ -77,8 +77,9 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.2.3.2 | Integración continua de la base | Pruebas de restricciones, de seguridad por filas y de permisos sobre PostgreSQL 16, con la base creada como en producción | Sin CU ni pantallas | 1.2.1.2, 1.2.3.1 |
 | 1.2.4.1 | Entorno local con Docker Compose | PostgreSQL 16 con `btree_gist`, backend y almacenamiento compatible con S3, con archivo de ejemplo de variables | Sin CU ni pantallas | 1.2.1.1, 1.2.1.2 |
 | 1.2.5.1 | Elección de proveedores | Comparación de planes y precios vigentes de hosting, base, correo transaccional y almacenamiento, según los requisitos de ADR-013, en el hito M1 | Sin CU ni pantallas | Ninguno |
-| 1.2.5.2 | Dominio, HTTPS y despliegue | Dominio propio con `app.` y `api.`, HTTPS, despliegue del frontend estático, del backend en contenedor y de la base, secretos y variables de entorno | Sin CU ni pantallas | 1.2.5.1, 1.2.3.1, 1.2.4.1 |
-| 1.2.6.1 | Respaldos y restauración de prueba | Respaldo diario de la base y versiones de archivos por 30 días (ADR-013), restauración de prueba mensual (RNF-23) | Sin CU ni pantallas | 1.2.5.2 |
+| 1.2.5.2 | Dominio, HTTPS y publicación del sitio | Dominio propio, HTTPS y publicación del frontend estático, con el sitio público, en el servicio de sitios estáticos | Sin CU ni pantallas | 1.2.5.1 |
+| 1.2.5.3 | Despliegue del backend y la base | Subdominios `app.` y `api.`, backend en contenedor, base administrada, almacenamiento de archivos, correo transaccional, secretos y variables de entorno | Sin CU ni pantallas | 1.2.5.2, 1.2.1.1, 1.2.3.1, 1.2.4.1 |
+| 1.2.6.1 | Respaldos y restauración de prueba | Respaldo diario de la base y versiones de archivos por 30 días (ADR-013), restauración de prueba mensual (RNF-23) | Sin CU ni pantallas | 1.2.5.3 |
 | 1.2.7.1 | Prueba de concepto de pagos sin conexión | Service worker, copia local, bandeja y reenvío idempotente de un pago de punta a punta (ADR-012), temprano en M2 | CU-16 | 1.2.1.1, 1.2.2.1 |
 | 1.2.7.2 | Prueba de concepto de pagos simultáneos | Pruebas de concurrencia sobre pagos y numeración de recibos con bloqueo y restricciones de unicidad (ADR-009, RNF-13, RNF-14), temprano en M2 | CU-15 | 1.2.1.2 |
 | 1.2.8.1 | Barra superior y menú | Escuela activa, usuario, cierre de sesión, indicador de conexión y menú por zona | Elementos comunes | 1.2.2.2 |
@@ -107,7 +108,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | Código | Paquete de trabajo | Incluye | Casos de uso / pantallas | Depende de |
 |---|---|---|---|---|
 | 1.4.2.1 | Inicio de sesión y elección de escuela | Ingreso con mail y contraseña, bloqueo tras 5 intentos por 15 minutos, elección y cambio de escuela, cierre de sesión (ADR-011), también para el superadministrador | CU-29, P-30, P-01 | 1.2.2.2, 1.2.8.1, 1.4.11.1 |
-| 1.4.2.2 | Contraseña olvidada y cambio de contraseña | Enlace por mail de 1 hora y un solo uso, invitación de 48 horas, cambio obligatorio y voluntario (RN-38, RN-47), correos transaccionales | CU-29, P-31, P-32, P-22 | 1.4.2.1, 1.2.5.2 |
+| 1.4.2.2 | Contraseña olvidada y cambio de contraseña | Enlace por mail de 1 hora y un solo uso, invitación de 48 horas, cambio obligatorio y voluntario (RN-38, RN-47), correos transaccionales | CU-29, P-31, P-32, P-22 | 1.4.2.1, 1.2.5.3 |
 | 1.4.2.3 | Gestión de administradores | Listado, alta con invitación, reenvío y baja, sin permitir la baja del último activo (RN-38) | CU-21, P-21 | 1.4.2.2, 1.4.1.1 |
 | 1.4.2.4 | Modo soporte | Entrada de solo lectura a una escuela, aviso fijo, rechazo de los pedidos que modifican y registro de accesos (RN-43) | CU-23, P-29 | 1.4.1.3, 1.4.11.1 |
 
@@ -115,7 +116,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 
 | Código | Paquete de trabajo | Incluye | Casos de uso / pantallas | Depende de |
 |---|---|---|---|---|
-| 1.4.1.1 | Datos, colores y logo de la escuela | Datos de contacto, colores y logo en almacenamiento de objetos, reemplazo con borrado del archivo anterior (ADR-013) | CU-21, P-20 | 1.4.2.1, 1.2.5.2 |
+| 1.4.1.1 | Datos, colores y logo de la escuela | Datos de contacto, colores y logo en almacenamiento de objetos, reemplazo con borrado del archivo anterior (ADR-013) | CU-21, P-20 | 1.4.2.1, 1.2.5.3 |
 | 1.4.1.2 | Reglas de cobro, disciplinas y formas de pago | Día de vencimiento sugerido, descuento por hermanos, escalones de recargo, disciplinas y habilitación de formas de pago (RN-11) | CU-21, P-20 | 1.4.1.1 |
 | 1.4.1.3 | Escuelas desde la plataforma | Listado con filtro, alta con su primer administrador, detalle, modificación, baja con plazo de 6 meses y reactivación (RN-41, RN-42) | CU-22, P-27, P-28 | 1.4.2.1 |
 | 1.4.1.4 | Registro de escuela y verificación de mail | Autorregistro público, verificación del mail con enlace antes de operar | CU-22, P-33, P-34 | 1.4.1.3, 1.4.2.2 |
@@ -228,7 +229,8 @@ Todos los paquetes de trabajo se dan por terminados con la [definición de termi
 | 1.2.3.2 | La integración continua corre las pruebas de restricciones y de seguridad por filas, y falla si alguna no pasa. |
 | 1.2.4.1 | Con un solo comando se levantan la base, el backend y el almacenamiento, y se aplican las migraciones. |
 | 1.2.5.1 | Un registro de la comparación con los proveedores elegidos y la verificación contra ADR-013. |
-| 1.2.5.2 | La aplicación y la API responden por HTTPS en el dominio propio y la cookie de sesión funciona entre ambos. |
+| 1.2.5.2 | El sitio responde por HTTPS en el dominio propio y cada cambio fusionado en main se publica. |
+| 1.2.5.3 | La aplicación y la API responden por HTTPS en el dominio propio y la cookie de sesión funciona entre ambos. |
 | 1.2.6.1 | Existe un respaldo diario y un acta de la restauración de prueba mensual en una base aparte. |
 | 1.2.7.1 | Un informe de la prueba de concepto muestra un pago cargado sin conexión que se envía una sola vez al volver la red. |
 | 1.2.7.2 | Una prueba lanza pagos simultáneos y verifica que no hay recibos duplicados ni saltos en la numeración. |
