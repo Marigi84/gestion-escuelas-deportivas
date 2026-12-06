@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Elección de proveedores y direcciones de la plataforma (SportGestor): Cloudflare para el DNS y el sitio, Render para el backend, Neon para la base, Resend para el correo y Backblaze B2 para los archivos.
 - ADR-015: estrategia de rendimiento, que reúne índices medidos, paginación, recibos generados al pedirlos, lectura de listados sin consultas ocultas, sin caché en la v1.0 y prueba de carga con k6.
 - Plan de pruebas por niveles, 93 casos de prueba de caja negra de las funcionalidades críticas y matriz de trazabilidad.
 - Integración continua de la base de datos: crea la base desde cero y corre las 87 pruebas SQL en cada PR que la toca.

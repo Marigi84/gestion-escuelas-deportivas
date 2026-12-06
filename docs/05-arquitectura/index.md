@@ -36,6 +36,6 @@ flowchart LR
     super -->|Administra escuelas| sistema
 ```
 
-## Temas pendientes
+## Proveedores
 
-- Proveedores de hosting, base, correo y archivos: se eligen antes del primer despliegue (ADR-013).
+Los proveedores de dominio, sitio, backend, base, correo y archivos, y las direcciones de la plataforma, están en [Elección de proveedores](proveedores.md).
