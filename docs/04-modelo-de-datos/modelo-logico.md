@@ -510,6 +510,41 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 | accion | varchar(40) | No | | |
 | detalle | jsonb | Sí | | Valores anteriores y nuevos, sin datos de salud |
 
+### 2.7 Mensajes
+
+Se agregaron el 08/12/2026, después del DER, para los mensajes a los tutores (RN-65 a RN-67). Se crean con una migración nueva al construir el módulo, en el Sprint 8, con la seguridad por filas y los permisos de las demás tablas de una escuela.
+
+#### mensaje
+
+| Columna | Tipo | Nulo | Clave | Observación |
+|---|---|---|---|---|
+| id | bigint | No | PK | |
+| escuela_id | bigint | No | FK → escuela, UK (escuela_id, id) | |
+| enviado_por | bigint | No | FK → usuario | |
+| enviado_en | timestamptz | No | | |
+| asunto | varchar(120) | No | | Se vacía al anonimizar la escuela (RN-42) |
+| texto | text | No | | No se edita (RN-67). Se vacía al anonimizar la escuela. |
+
+#### mensaje_alumno
+
+| Columna | Tipo | Nulo | Clave | Observación |
+|---|---|---|---|---|
+| mensaje_id | bigint | No | PK, FK (escuela_id, mensaje_id) → mensaje | |
+| alumno_id | bigint | No | PK, FK (escuela_id, alumno_id) → alumno | Alumnos elegidos (RN-65) |
+| escuela_id | bigint | No | | Para la seguridad por filas |
+
+#### mensaje_tutor
+
+| Columna | Tipo | Nulo | Clave | Observación |
+|---|---|---|---|---|
+| mensaje_id | bigint | No | PK, FK (escuela_id, mensaje_id) → mensaje | Un tutor una sola vez por mensaje (RN-65) |
+| tutor_id | bigint | No | PK, FK → tutor | |
+| escuela_id | bigint | No | | Para la seguridad por filas |
+| estado_mail | varchar(20) | No | | `sin_mail`, `pendiente`, `enviado`, `fallido` (RN-66) |
+| intentos_mail | smallint | No | | Reintentos de la cola de correo |
+| mail_enviado_en | timestamptz | Sí | | |
+| whatsapp_abierto_en | timestamptz | Sí | | Solo registra que se abrió el chat (RN-66) |
+
 ## 3. Correspondencia con el DER
 
 | Elemento del DER | Tabla o columna |
@@ -527,8 +562,9 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 | Operaciones del administrador 1:N | Columnas `*_por` y `*_en` en la tabla afectada |
 | Atributos derivados | No se guardan; se calculan |
 | Numerador, auditoría y restablecimiento de contraseña (fuera del DER) | `numerador_recibo`, `auditoria`, `restablecimiento_contrasena` |
+| Mensajes a los tutores (fuera del DER, 08/12/2026) | `mensaje`, `mensaje_alumno`, `mensaje_tutor` |
 
-En total son **35 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 3 técnicas. La tercera tabla técnica, `restablecimiento_contrasena`, se agregó en V9.
+En total son **35 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 3 técnicas. La tercera tabla técnica, `restablecimiento_contrasena`, se agregó en V9. Con las 3 tablas de mensajes (sección 2.7) serán **38** cuando se agregue su migración.
 
 
 ## 4. Diagrama relacional
@@ -991,5 +1027,6 @@ El modelo se crea con migraciones de Flyway, en [`backend/src/main/resources/db`
 | V4 | Las [vistas](indices-vistas-transacciones.md#3-vistas). |
 | V5 a V8 | Lo que depende de la operación del sistema, en el [modelo físico](modelo-fisico.md). |
 | V9 | El código de la escuela, los enlaces para restablecer la contraseña y el origen de cada preinscripción, que pidió el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)). |
+| Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

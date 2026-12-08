@@ -206,6 +206,18 @@ El contenido del sitio (categorías y horarios, galería, novedades, actividades
 |---|---|---|---|---|
 | GET | `/publico/{escuela}` | Devuelve los datos públicos de la escuela: nombre, logo, colores, contacto y disciplinas. | Público | RFP-01, RFP-04 |
 
+## 13. Mensajes
+
+El administrador elige alumnos y el servidor resuelve los tutores sin repetir (RN-65). Los mails se mandan en segundo plano desde una cola que respeta el cupo diario del proveedor de correo, así que `POST /mensajes` responde enseguida y el estado de cada mail se consulta en el detalle. El enlace de WhatsApp es `https://wa.me/<teléfono>?text=<texto>`.
+
+| Método | Ruta | Qué hace | Quién | Reglas / CU |
+|---|---|---|---|---|
+| POST | `/mensajes/vista-previa` | Recibe alumnos, categorías o "todos los activos" y devuelve los alumnos resultantes, los tutores sin repetir (con o sin mail) y los alumnos sin tutores. No guarda nada. | Admin | CU-30, RN-65 |
+| POST | `/mensajes` | Guarda el mensaje con su asunto, texto, alumnos y tutores, y pone en cola un mail por cada tutor con mail. | Admin | CU-30, RN-65, RN-66, RN-67 |
+| GET | `/mensajes` | Lista los mensajes enviados, con filtro por fechas y la cantidad de tutores de cada uno. | Admin | CU-30, RN-67 |
+| GET | `/mensajes/{id}` | Devuelve el texto, los alumnos y los tutores con el estado del mail y si se abrió el WhatsApp. | Admin | CU-30, RN-67 |
+| POST | `/mensajes/{id}/tutores/{tutorId}/whatsapp` | Marca el WhatsApp del tutor como abierto y devuelve el enlace con el texto escrito. | Admin | CU-30, RN-66 |
+
 ## Decisiones de diseño
 
 Decididas el 2026-12-04, al revisar esta lista:
@@ -255,3 +267,4 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-27 | Ver los pedidos de indumentaria | `GET /pedidos-indumentaria` |
 | CU-28 | Registrar la devolución de un saldo a favor | `POST /pagos/{id}/devoluciones`, `GET /devoluciones` |
 | CU-29 | Iniciar sesión y elegir la escuela | `POST /sesion`, `GET /sesion/escuelas`, `GET /sesion`, `POST /publico/restablecimientos-contrasena`, `PUT /publico/restablecimientos-contrasena/{token}` |
+| CU-30 | Enviar un mensaje a los tutores de varios alumnos | `POST /mensajes/vista-previa`, `POST /mensajes`, `GET /mensajes`, `GET /mensajes/{id}`, `POST /mensajes/{id}/tutores/{tutorId}/whatsapp` |

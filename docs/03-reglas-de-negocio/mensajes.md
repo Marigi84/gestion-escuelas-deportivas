@@ -1,0 +1,7 @@
+# Mensajes a los tutores
+
+**RN-65 – Destinatarios.** El administrador elige **alumnos**, nunca tutores, porque es más fácil recordar el nombre de un alumno que el de sus tutores. Puede elegirlos uno por uno (buscando por nombre), por categoría o marcar todos los activos. Solo se eligen alumnos activos de la escuela. El sistema busca los tutores vinculados a esos alumnos y arma la lista sin repetir: un tutor con varios hijos elegidos recibe un solo mensaje, que los nombra; un alumno con dos tutores hace que el mensaje les llegue a los dos.
+
+**RN-66 – Canales.** El mensaje sale por mail a cada tutor que tiene mail, uno por persona, así nadie ve las direcciones de los demás. Si el tutor responde, la respuesta llega al mail de la escuela. Para WhatsApp hay un botón por tutor que abre el chat con el texto ya escrito, y el administrador lo envía; no hay envío automático en la v1.0 (WhatsApp Business queda en el [backlog](../01-vision-y-alcance/backlog-futuro.md)). Como el sistema no puede saber si el WhatsApp se envió, solo registra que se abrió el chat. Si se supera el cupo diario del proveedor de correo, los mails que faltan salen solos al día siguiente.
+
+**RN-67 – Historial.** Cada mensaje queda guardado con el asunto, el texto, quién lo envió, cuándo, los alumnos elegidos y el estado por tutor: mail enviado, pendiente o fallido, y WhatsApp abierto o no. Un mensaje enviado no se edita ni se borra. Sus datos personales se anonimizan junto con los de la escuela (RN-42).

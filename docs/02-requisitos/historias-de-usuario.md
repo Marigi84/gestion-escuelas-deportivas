@@ -25,6 +25,7 @@
 | HU-14 | Como superadministrador, quiero crear una escuela en nombre de una institución, para incorporarla sin que tenga que registrarse sola. |
 | HU-15 | Como administrador, quiero abrir el mes revisando el monto, el vencimiento y los recargos, para que se generen las cuotas solo cuando estén bien. |
 | HU-16 | Como administrador, quiero registrar un pago aunque no tenga internet, para no perder el cobro y que se confirme cuando vuelva la conexión. |
+| HU-17 | Como administrador, quiero escribir un mensaje y elegir a qué alumnos va, para que les llegue a sus tutores sin tener que acordarme de quiénes son. |
 
 ## Criterios de aceptación
 
@@ -86,3 +87,17 @@ Caso de uso: [CU-16](casos-de-uso.md#cu-16-registrar-un-pago-sin-conexion-y-sinc
 3. **Doble envío:** dado un pago que ya se sincronizó, cuando la aplicación lo vuelve a enviar, entonces el servidor no lo duplica.
 4. **Posible duplicado:** dado un pago sin conexión igual a otro ya registrado, cuando se sincroniza, entonces queda en espera hasta que el administrador lo confirme o lo descarte.
 5. **Aviso:** dado operaciones pendientes en el dispositivo, cuando el administrador intenta cerrar la sesión, entonces la aplicación le avisa que se perderían.
+
+### HU-17 – Enviar un mensaje a los tutores eligiendo alumnos
+
+Caso de uso: [CU-30](casos-de-uso.md#cu-30-enviar-un-mensaje-a-los-tutores-de-varios-alumnos). Reglas: RN-65 a RN-67.
+
+1. **Por alumno:** dado los alumnos Juan y Ana, cada uno con un tutor, cuando el administrador los elige por nombre y envía el mensaje, entonces el mensaje va a los dos tutores.
+2. **Por categoría:** dado la categoría 2015 con 12 alumnos activos y 1 dado de baja, cuando el administrador la elige, entonces se agregan los 12 activos y no el dado de baja.
+3. **Sin repetir:** dado un tutor con dos hijos elegidos, cuando se envía el mensaje, entonces recibe uno solo, que nombra a los dos.
+4. **Dos tutores:** dado un alumno con madre y padre vinculados, cuando se lo elige, entonces el mensaje va a los dos.
+5. **Sin mail:** dado un tutor sin mail, cuando se envía el mensaje, entonces no recibe mail y aparece primero en la lista de WhatsApp, marcado "sin mail".
+6. **Vista previa:** dado una selección de alumnos, cuando el administrador la revisa antes de enviar, entonces ve cuántos tutores reciben el mensaje, cuántos por mail y cuántos solo por WhatsApp.
+7. **WhatsApp:** dado un mensaje enviado, cuando el administrador toca el botón de un tutor, entonces se abre WhatsApp con el texto escrito y el tutor queda marcado "abierto"; puede volver al mensaje más tarde y seguir con los que faltan.
+8. **Otra escuela:** dado un alumno de otra escuela, cuando se intenta incluirlo, entonces el sistema responde que no existe.
+9. **Cupo de mails:** dado que se superó el cupo diario del proveedor de correo, cuando se envía el mensaje, entonces los mails que faltan quedan pendientes y salen solos al día siguiente, y el administrador ve el estado de cada uno.

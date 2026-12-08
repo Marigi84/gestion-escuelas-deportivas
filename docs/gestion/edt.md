@@ -4,7 +4,7 @@ La Estructura de Desglose del Trabajo (EDT) ordena todo lo que hay que entregar 
 
 Cada paquete de trabajo es una funcionalidad completa de punta a punta: incluye la parte del servidor, la pantalla y las pruebas, y no se separa el endpoint de su pantalla. Las únicas excepciones son los paquetes de infraestructura, las tareas programadas y la auditoría, que no tienen pantalla propia. Las estimaciones no están en este documento: se agregan en otro, a partir de estos paquetes.
 
-El módulo 10 (funcionamiento sin conexión) está en M2 y no en M3, como indican el [roadmap](roadmap.md) y [ADR-012](../adr/0012-sincronizacion-sin-conexion.md). M3 tiene el módulo 9 (portal de familias) y la PWA instalable.
+El módulo 10 (funcionamiento sin conexión) está en M2 y no en M3, como indican el [roadmap](roadmap.md) y [ADR-012](../adr/0012-sincronizacion-sin-conexion.md). M3 tiene el módulo 9 (portal de familias), la PWA instalable y el módulo 13 (mensajes a los tutores), que se sumó el 08/12/2026.
 
 ## Árbol
 
@@ -16,7 +16,7 @@ flowchart LR
     R --> INF["1.2 Infraestructura"]
     R --> M1["1.3 M1 Sitio público"]
     R --> M2["1.4 M2 Administración"]
-    R --> M3["1.5 M3 Portal de familias"]
+    R --> M3["1.5 M3 Portal y mensajes a familias"]
     R --> GP["1.6 Gestión del proyecto"]
 
     M0 --> M01["1.1.1 EDT y estimaciones"]
@@ -46,6 +46,7 @@ flowchart LR
 
     M3 --> B1["1.5.1 Escuelas y configuración"]
     M3 --> B9["1.5.9 Portal de familias"]
+    M3 --> B13["1.5.13 Mensajes"]
 
     GP --> G1["1.6.1 Sprints"]
     GP --> G2["1.6.2 UAT de cada hito"]
@@ -186,7 +187,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.4.10.2 | Pago sin conexión y bandeja de pendientes | Registrar el pago sin internet, bandeja con estados, envío en orden de carga, corrección, reenvío y descarte, y bloqueo de cierre de sesión y cambio de escuela con pendientes (RN-17) | CU-16, P-14, P-15 | 1.4.10.1 |
 | 1.4.10.3 | Operaciones en espera | Ver las operaciones en espera por posible duplicado, confirmarlas o anularlas con motivo (RN-12) | CU-16, P-16 | 1.4.10.2, 1.4.6.4 |
 
-### 1.5 M3 Portal de familias
+### 1.5 M3 Portal y mensajes a familias
 
 | Código | Paquete de trabajo | Incluye | Casos de uso / pantallas | Depende de |
 |---|---|---|---|---|
@@ -195,6 +196,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.5.9.2 | Mis alumnos y deuda | Alumnos vinculados, datos y deuda separada en cuotas, eventos e indumentaria, solo lectura (RN-48, RN-60) | CU-02, P-23 | 1.5.9.1, 1.4.6.2 |
 | 1.5.9.3 | Historial de pagos y recibos | Pagos con filtro por alumno y descarga del PDF de cada recibo | CU-03, CU-04, P-24, P-25 | 1.5.9.1, 1.4.6.3 |
 | 1.5.9.4 | PWA instalable | Manifiesto, íconos, instalación en el dispositivo y aviso de que el portal necesita conexión | Sin CU ni pantallas | 1.5.9.1, 1.4.10.1 |
+| 1.5.13.1 | Mensajes a los tutores | Escribir un mensaje, elegir alumnos por nombre, categoría o todos los activos, vista previa de los tutores sin repetir, cola de mails que respeta el cupo diario, botón de WhatsApp por tutor, historial con el estado de cada envío y la migración de sus tablas (RN-65 a RN-67) | CU-30, P-36, P-37 | 1.4.3.5, 1.4.2.2 |
 
 ### 1.6 Gestión del proyecto
 
@@ -242,10 +244,10 @@ Todos los paquetes de trabajo se dan por terminados con la [definición de termi
 
 | Elemento | Total | Con paquete | Sin paquete |
 |---|---|---|---|
-| Casos de uso (CU-01 a CU-29) | 29 | 29 | 0 |
-| Pantallas (P-01 a P-35) | 35 | 35 | 0 |
+| Casos de uso (CU-01 a CU-30) | 30 | 30 | 0 |
+| Pantallas (P-01 a P-37) | 37 | 37 | 0 |
 
-Los casos de uso sin pantalla son CU-24 (paquete 1.4.5.6) y CU-25 (paquetes 1.4.1.5 y 1.4.4.3). Las pantallas del portal (P-23 a P-26 y P-35) están en M3 y las demás en M2.
+Los casos de uso sin pantalla son CU-24 (paquete 1.4.5.6) y CU-25 (paquetes 1.4.1.5 y 1.4.4.3). Las pantallas del portal (P-23 a P-26 y P-35) y las de mensajes (P-36 y P-37) están en M3, y las demás en M2.
 
 ## Dudas
 

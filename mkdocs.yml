@@ -66,6 +66,7 @@ nav:
       - Portal de familias: 03-reglas-de-negocio/portal.md
       - Dashboard y reportes: 03-reglas-de-negocio/reportes.md
       - Eventos e indumentaria: 03-reglas-de-negocio/eventos-e-indumentaria.md
+      - Mensajes a los tutores: 03-reglas-de-negocio/mensajes.md
   - Modelo de datos:
       - Modelo conceptual: 04-modelo-de-datos/index.md
       - DER (notación de Chen): 04-modelo-de-datos/der.md

@@ -67,7 +67,7 @@ Las dos primeras cumplen el respaldo diario y la recuperación a un minuto del m
 
 | Opción | Plan gratuito | Comentario |
 |---|---|---|
-| **Resend** | 3.000 por mes, 100 por día, 3 dominios | Alcanza de sobra: el sistema solo manda invitaciones y enlaces para restablecer la contraseña. |
+| **Resend** | 3.000 por mes, 100 por día, 3 dominios | Alcanza para invitaciones y enlaces para restablecer la contraseña. Los mensajes a los tutores (RN-66) pueden superar los 100 por día: los que sobran salen al día siguiente. Cuando una escuela lo necesite, el plan Pro cuesta USD 20 por mes (50.000 mails, sin límite diario). |
 | Brevo | 300 por día | Necesita que aprueben la cuenta antes de enviar. |
 | MailerSend | 500 por mes | Límite más bajo. |
 

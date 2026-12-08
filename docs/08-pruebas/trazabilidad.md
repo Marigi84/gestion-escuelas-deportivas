@@ -36,6 +36,7 @@ Los rangos (por ejemplo, RN-11 a RN-18) incluyen todos los identificadores inter
 | RF-18 Correos transaccionales | CU-05, CU-22, CU-29 | RN-38, RN-41, RN-44, RN-47 | 1.4.1.4, 1.4.2.2, 1.4.4.2 | P-03, P-31, P-32, P-34 | PR-CU05-03; PR-CU29-04 |
 | RF-19 Eventos | CU-13, CU-26 | RN-55 a RN-57, RN-60, RN-64 | 1.4.7.1, 1.4.7.2, 1.4.8.4 | P-11, P-12 | PR-CU15-06; PR-IMP-03 |
 | RF-20 Indumentaria | CU-14, CU-27 | RN-58 a RN-60, RN-64 | 1.4.7.3, 1.4.8.4 | P-13 | PR-IMP-03 |
+| RF-21 Mensajes a los tutores | CU-30 | RN-65 a RN-67 | 1.5.13.1 | P-36, P-37 | PR-CU30-01 a PR-CU30-06 |
 
 Los requisitos del sitio público (RFP-01 a RFP-11) se construyen en el paquete 1.3.12 y se aceptan en la UAT de M1 (paquete 1.6.2.1). No tienen caso de uso ni pantalla del sistema de gestión.
 
@@ -92,7 +93,7 @@ Los requisitos de dominio RD-01 a RD-05 se verifican a través de las reglas que
 
 | Elemento | Total | Con casos de prueba definidos | Sin casos todavía |
 |---|---|---|---|
-| Requisitos funcionales (RF-01 a RF-20) | 20 | 18 | 2 (RF-01, RF-04) |
+| Requisitos funcionales (RF-01 a RF-21) | 21 | 19 | 2 (RF-01, RF-04) |
 | Requisitos no funcionales (RNF-01 a RNF-33) | 33 | 13 | 20 |
 
 Los RNF sin casos de caja negra se prueban con pruebas de otro tipo (carga, análisis estático, revisión del repositorio, restauración) que se definen en el [plan de pruebas](plan-de-pruebas.md) o al planificar cada sprint.

@@ -9,6 +9,7 @@ Términos del dominio, con el sentido preciso que tienen en las reglas y en el m
 | **Categoría** | Año de nacimiento del alumno, calculado por el sistema. | RN-36 |
 | **Alumno** | Persona inscripta en una escuela. Pertenece a una sola escuela. | RN-27, RN-28 |
 | **Tutor** | Persona adulta vinculada a uno o más alumnos, con una sola cuenta para toda la plataforma. | RN-29, RN-45 |
+| **Mensaje** | Texto que el administrador envía a los tutores de los alumnos que elige, por mail y por WhatsApp. | RN-65 a RN-67 |
 | **Hermanos** | Alumnos de una misma escuela que el administrador vincula como tales; habilitan el descuento. | RN-06 |
 | **Preinscripción** | Solicitud de ingreso recibida desde el formulario. Está pendiente, aprobada o rechazada, y nunca es un alumno por sí misma. | RN-25, RN-27 |
 | **Permanencia** | Período entre un alta y una baja de un alumno. Un alumno puede tener varias. | RN-35 |

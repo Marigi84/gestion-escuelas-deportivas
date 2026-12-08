@@ -57,7 +57,8 @@ Los nombres de personas (Ana, Bruno, Carla, Laura) y los DNI son inventados. Cad
 | Aislamiento entre escuelas | PR-AIS | 5 |
 | Datos de salud | PR-SAL | 4 |
 | Modo soporte | PR-SOP | 3 |
-| **Total** | | **93** |
+| CU-30 Mensajes a los tutores | PR-CU30 | 6 |
+| **Total** | | **99** |
 
 ## CU-15 Registrar un pago
 
@@ -269,3 +270,16 @@ El superadministrador consulta una escuela en modo soporte, de solo lectura (RN-
 | PR-SOP-01 | RF-02, RF-16, RN-43, RNF-17 | Escenario | Un superadministrador y Club Demo A. | 1. Entrar en modo soporte a Club Demo A.<br>2. Consultar alumnos y pagos.<br>3. Salir del modo soporte y abrir los accesos en modo soporte. | Se ve un aviso fijo de modo soporte.<br>La consulta funciona.<br>El acceso queda registrado con fecha, usuario y escuela. |
 | PR-SOP-02 | RF-02, RN-43 | Escenario | Sesión en modo soporte en Club Demo A. | Intentar registrar un pago, editar un alumno y anular una cuota. | El servidor rechaza cada pedido con 403 y no cambia nada. |
 | PR-SOP-03 | RF-16, RN-43, RNF-10 | Escenario | Sesión en modo soporte con un alumno con datos de salud. | Abrir la ficha del alumno y pedir los datos de salud. | Los datos de salud no se muestran. |
+
+## CU-30 Mensajes a los tutores
+
+El administrador elige alumnos y el mensaje llega a sus tutores sin repetir (RN-65 a RN-67). El proveedor de correo se reemplaza por uno de prueba que guarda los mails sin enviarlos.
+
+| ID | Requisito / regla | Técnica | Precondiciones y datos | Pasos | Resultado esperado |
+|---|---|---|---|---|---|
+| PR-CU30-01 | RF-21, RN-65, HU-17 | Escenario | Los hermanos Ana y Bruno con la misma tutora Laura, y Carla con madre y padre vinculados. Todos con mail. | 1. Elegir a Ana, Bruno y Carla.<br>2. Revisar la vista previa.<br>3. Enviar. | La vista previa muestra 3 tutores.<br>Laura recibe un solo mail, que nombra a Ana y a Bruno.<br>La madre y el padre de Carla reciben un mail cada uno. |
+| PR-CU30-02 | RF-21, RN-65, HU-17 | Partición de equivalencia | La categoría 2015 con 12 alumnos activos y 1 dado de baja. | 1. Agregar la categoría 2015.<br>2. Quitar a un alumno de la lista.<br>3. Revisar la vista previa. | Se agregan los 12 activos y no el dado de baja.<br>Después de quitar uno quedan 11, y sus tutores no figuran salvo que tengan otro hijo elegido. |
+| PR-CU30-03 | RF-21, RN-66, HU-17 | Partición de equivalencia | Un tutor con mail y otro sin mail. Un alumno sin tutores. | 1. Elegir a sus alumnos y al alumno sin tutores.<br>2. Enviar.<br>3. Abrir el detalle del mensaje. | La vista previa avisa del alumno sin tutores.<br>Solo el tutor con mail recibe mail.<br>En el detalle, el tutor sin mail aparece primero, marcado "sin mail", con su botón de WhatsApp. |
+| PR-CU30-04 | RF-21, RN-66, RN-67, HU-17 | Escenario | Un mensaje enviado a 3 tutores. | 1. Tocar el botón de WhatsApp del primero.<br>2. Salir y volver a abrir el mensaje desde "Mensajes enviados". | Se abre `wa.me` con el teléfono y el texto del mensaje.<br>El primero queda "abierto" con la fecha y hora; los otros dos no. |
+| PR-CU30-05 | RF-21, RN-66, HU-17 | Valores límite | Proveedor de prueba con un cupo diario de 100 mails, ya usado en 98. | 1. Enviar un mensaje a 5 tutores con mail.<br>2. Simular el paso al día siguiente. | Salen 2 mails y 3 quedan "pendiente".<br>Al día siguiente salen los 3 y quedan "enviado". Ningún tutor recibe el mail dos veces. |
+| PR-CU30-06 | RF-21, RNF-05, RN-67, HU-17 | Escenario | Un administrador de Club Demo A y un alumno de Club Demo B. | 1. Pedir la vista previa con el alumno de B.<br>2. Pedir el detalle de un mensaje de B.<br>3. Intentar modificar o borrar un mensaje enviado. | Los dos primeros pedidos responden 404.<br>No hay forma de modificar ni borrar un mensaje enviado. |

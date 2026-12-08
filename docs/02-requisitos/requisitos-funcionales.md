@@ -27,6 +27,7 @@
 | RF-18 | El sistema debe enviar correos transaccionales: verificación de mail del administrador y acceso al portal para tutores sin WhatsApp. | Notificaciones |
 | RF-19 | El administrador debe poder crear eventos con precio único, anotar alumnos y registrar sus pagos parciales. | Eventos |
 | RF-20 | El administrador debe poder registrar pedidos de indumentaria por alumno, con importe y descripción, y sus pagos parciales. | Indumentaria |
+| RF-21 | El administrador debe poder escribir un mensaje, elegir los alumnos a los que se refiere (por nombre, por categoría o todos los activos) y enviarlo a sus tutores: por mail a todos juntos y por WhatsApp uno por uno, con un botón que abre el chat con el mensaje escrito. | Mensajes |
 
 ## Sitio público
 
