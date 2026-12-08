@@ -12,6 +12,13 @@ Escuelas, usuarios, alumnos, tutores, categorías, preinscripciones, cuotas, rec
 ### Portal de familias
 Acceso privado de consulta a los alumnos vinculados: situación de cuotas, deuda, historial de pagos y descarga de recibos.
 
+### Partes opcionales por escuela
+La administración es la base y siempre está. El sitio público y el portal de familias son opcionales: cada escuela decide si los usa (decidido el 07/12/2026).
+
+- **Sitio público:** si la escuela no lo quiere, no se publica. La preinscripción sigue funcionando con el enlace al formulario.
+- **Portal de familias:** se activa o desactiva en la configuración de la escuela. Desactivado, no se envían invitaciones, se ocultan sus opciones en la administración y los recibos no lo mencionan.
+- **Secciones del sitio:** cada escuela elige qué secciones mostrar (ver [wireframes del sitio](../06-sitio-publico/wireframes.md#secciones-que-se-pueden-ocultar)).
+
 ### Personalización por escuela
 - Nombre, logo, colores y datos de contacto.
 - Disciplina o disciplinas que dicta.
