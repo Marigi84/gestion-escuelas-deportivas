@@ -18,10 +18,27 @@ Wireframes sección por sección de la plantilla del sitio de cada escuela, con 
 
 ## Reglas comunes
 
-- Una sección sin contenido no aparece (por ejemplo, sin novedades no hay sección de novedades).
+- Una sección oculta por la escuela, o sin contenido, no aparece (ver [secciones que se pueden ocultar](#secciones-que-se-pueden-ocultar)).
 - El menú baja a cada sección; al bajar por la página, el encabezado toma el color de la escuela.
 - En el celular, el menú se abre con un botón y el botón de WhatsApp queda flotando siempre visible.
 - Tarjetas con esquinas redondeadas sobre fondo blanco, alternando con secciones de fondo gris claro para separar.
+
+## Secciones que se pueden ocultar
+
+Cada escuela elige qué secciones muestra en su archivo de contenido. El encabezado con la portada y el pie siempre están, porque llevan el menú, el botón "Inscribite" y el contacto. Las demás se pueden ocultar, y el menú y la barra de accesos rápidos se ajustan solos para no enlazar a una sección oculta.
+
+```yaml
+secciones:
+  sobreLaEscuela: true
+  categorias: true
+  actividades: true
+  galeria: false        # esta escuela no muestra fotos
+  novedades: true
+  inscripcion: true
+  ubicacion: true
+```
+
+Una sección activada pero sin contenido tampoco aparece.
 
 ## Computadora
 
