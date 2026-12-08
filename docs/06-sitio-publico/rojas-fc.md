@@ -53,6 +53,6 @@ Prioridad visual: hero, categorías y horarios, actividades especiales, galería
 
 - Recolectar contenido institucional.
 - Obtener logo y fotografías.
-- Definir identidad visual.
+- ~~Definir identidad visual.~~ Hecho: [identidad visual](identidad-visual.md).
 - Wireframes detallados.
 - Estrategia SEO y plan de publicación.
