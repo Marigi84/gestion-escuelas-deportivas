@@ -78,7 +78,9 @@ nav:
       - Visión general: 05-arquitectura/index.md
       - API REST: 05-arquitectura/api.md
       - Proveedores: 05-arquitectura/proveedores.md
-  - Sitio público: 06-sitio-publico/rojas-fc.md
+  - Sitio público:
+      - Rojas FC (relevamiento): 06-sitio-publico/rojas-fc.md
+      - Identidad visual: 06-sitio-publico/identidad-visual.md
   - Pantallas:
       - Inventario: 07-pantallas/inventario.md
       - Mapa de navegación: 07-pantallas/navegacion.md

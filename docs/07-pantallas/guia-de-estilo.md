@@ -11,6 +11,8 @@ Esta guía fija los criterios de la interfaz que no dependen del diseño visual.
 
 ## Colores de cada escuela
 
+Para el sitio público, el estilo, los colores de la base y la tipografía están en [identidad visual del sitio](../06-sitio-publico/identidad-visual.md).
+
 - La interfaz tiene una base neutra (fondos, textos, bordes y estados) que no cambia entre escuelas.
 - Cada escuela aporta su color primario y secundario y su logo (configuración de la escuela). Se usan en la barra superior, el botón principal y los elementos destacados.
 - Si un color de la escuela no tiene contraste suficiente con el texto, la aplicación usa texto blanco o negro, el que cumpla el contraste, en lugar de rechazar el color.
