@@ -13,7 +13,7 @@ Decisión del 07/12/2026 (issue #10). El sitio público es una **plantilla está
 | **SportGestor** (la plataforma) | Base neutra (fondos, textos, bordes), colores de estado (error, aviso, éxito, sin conexión), tipografía y la marca de SportGestor en la app de gestión. | Nadie: es igual en todas las escuelas. |
 | **Tema de la escuela** | Escudo, color principal, foto de portada, textos y fotos. | Cada escuela, en su archivo de contenido. |
 
-En el pie del sitio de cada escuela figura "Hecho con SportGestor" (a validar).
+En el pie del sitio de cada escuela figura "Hecho con SportGestor", con un enlace a `sportgestor.com.ar` (ver [personalización como servicio](#personalizacion-como-servicio)).
 
 ## Estilo elegido: foto de fondo
 
@@ -84,11 +84,20 @@ Un solo color por escuela alcanza para este estilo. Si más adelante una escuela
 - La foto es decorativa (sin texto alternativo); el mensaje está en el texto.
 - Todo lo demás según la [guía de estilo y accesibilidad](../07-pantallas/guia-de-estilo.md).
 
-## Personalización como servicio (a validar)
+## Personalización como servicio
 
-Además de la plantilla estándar, se podría ofrecer a cada escuela una personalización aparte:
+Además de la plantilla estándar, se ofrece a cada escuela una personalización aparte (decidido el 07/12/2026):
 
 - **Liviana:** elegir entre variantes de la plantilla (tipo de portada, orden de las secciones) desde el archivo de contenido.
 - **A medida:** un sitio con diseño propio que usa igual la plataforma para la preinscripción y el portal de familias.
 
-Rojas FC sale con la plantilla estándar y podría ser el primer caso de personalización.
+Rojas FC sale con la plantilla estándar y puede ser el primer caso de personalización.
+
+### Cómo llegan los pedidos
+
+| Puerta de entrada | v1.0 | Después |
+|---|---|---|
+| **App de gestión**, configuración del sitio público de la escuela: recuadro "¿Querés un sitio con diseño propio?" para el administrador. | El botón abre WhatsApp o el mail de contacto de SportGestor con un mensaje ya escrito que incluye el nombre de la escuela. | Formulario corto; el pedido llega por mail y queda registrado en el panel del superadministrador, con estado (nuevo, en charla, presupuestado, hecho). |
+| **Pie del sitio de cada escuela:** "Hecho con SportGestor" enlaza a `sportgestor.com.ar`. | Página corta que presenta la plataforma y el servicio de personalización, con el contacto. | Sin cambios. |
+
+El contacto de SportGestor (WhatsApp y mail) es configuración de la plataforma, no de cada escuela.
