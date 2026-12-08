@@ -95,7 +95,7 @@ Estimación de los paquetes de trabajo de la [EDT](edt.md). Es la estimación in
 | 1.4.10.2 | Pago sin conexión y bandeja de pendientes | 8 |
 | 1.4.10.3 | Operaciones en espera | 3 |
 
-### 1.5 M3 Portal de familias
+### 1.5 M3 Portal y mensajes a familias
 
 | Código | Paquete | Puntos |
 |---|---|---|
@@ -104,6 +104,7 @@ Estimación de los paquetes de trabajo de la [EDT](edt.md). Es la estimación in
 | 1.5.9.2 | Mis alumnos y deuda | 3 |
 | 1.5.9.3 | Historial de pagos y recibos | 2 |
 | 1.5.9.4 | PWA instalable | 2 |
+| 1.5.13.1 | Mensajes a los tutores | 8 |
 
 La infraestructura se reparte entre los hitos: el esqueleto del frontend, la elección de proveedores y la publicación del sitio se hacen en M1, y el resto, incluido el despliegue del backend y la base, al empezar M2.
 
@@ -132,10 +133,12 @@ Horas de Marina con el valor más probable (0,75 horas por punto):
 | M0 | 5 | 4 | 0 | 4 | 0,3 |
 | M1 | 17 | 13 | 12 | 27 | 1,8 |
 | M2 | 198 | 148 | 11 | 176 | 11,7 |
-| M3 | 13 | 10 | 6 | 17 | 1,2 |
-| **Total** | **233** | **175** | **29** | **224** | **14,9** |
+| M3 | 21 | 16 | 6 | 24 | 1,6 |
+| **Total** | **241** | **181** | **29** | **231** | **15,4** |
 
-La v1.0 completa lleva unas **15 semanas**, unos 3,5 meses, sin contar vacaciones ni feriados. Con los extremos del rango, entre **11 semanas** (0,5 horas por punto) y **23 semanas** (1,25 horas por punto).
+La v1.0 completa lleva unas **15 semanas**, unos 3,5 meses, sin contar vacaciones ni feriados. Con los extremos del rango, entre **11 semanas** (0,5 horas por punto) y **24 semanas** (1,25 horas por punto).
+
+El 08/12/2026 se sumó el paquete 1.5.13.1 (mensajes a los tutores, 8 puntos) en M3: el total pasó de 233 a 241 puntos.
 
 Como referencia, la misma v1.0 desarrollada a mano por una sola persona, a 2,5 horas por punto, llevaría unas 43 semanas. Esa equivalencia sale de comparar los puntos de los paquetes con estimación PERT con sus horas esperadas.
 

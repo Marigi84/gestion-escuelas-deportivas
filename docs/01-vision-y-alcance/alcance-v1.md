@@ -31,6 +31,7 @@ Las categorías propias con horarios, el vocabulario propio y los campos adicion
 ### Comunicaciones
 - Botón "Compartir por WhatsApp" para recibos y datos de acceso; el envío lo hace el administrador.
 - Correos transaccionales: verificación de mail y acceso al portal.
+- Mensajes a los tutores: el administrador escribe un mensaje y elige los alumnos (por nombre, por categoría o todos los activos); el sistema lo envía por mail a sus tutores y arma un botón de WhatsApp por tutor ([RN-65 a RN-67](../03-reglas-de-negocio/mensajes.md)).
 
 ### Acceso
 Aplicación web *responsive* y PWA, con funcionamiento offline controlado, incluido el registro de pagos pendientes de confirmar ([RN-17](../03-reglas-de-negocio/pagos.md)).
@@ -39,7 +40,7 @@ Aplicación web *responsive* y PWA, con funcionamiento offline controlado, inclu
 
 - Pagos en línea.
 - Envío automático por WhatsApp Business (los recibos se comparten manualmente).
-- Avisos por correo (deuda, vencimientos) y notificaciones push.
+- Avisos automáticos por correo (deuda, vencimientos) y notificaciones push. Los mensajes que escribe el administrador sí están incluidos.
 - Módulo de control de asistencia (sí planillas imprimibles).
 
 Ver el [backlog de versiones futuras](backlog-futuro.md).

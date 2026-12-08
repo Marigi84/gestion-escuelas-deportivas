@@ -47,6 +47,7 @@ Casos de uso de la v1.0 por actor. Los marcados con ⭐ son los principales: se 
 | CU-21 | Gestionar otros administradores y la configuración de la escuela | RF-01 a RF-03 | RN-38 |
 | CU-26 | Ver los participantes de un evento | RF-15, RF-19 | RN-64 |
 | CU-27 | Ver los pedidos de indumentaria | RF-15, RF-20 | RN-64 |
+| CU-30 | Enviar un mensaje a los tutores de varios alumnos | RF-21 | RN-65 a RN-67 |
 
 ### Superadministrador
 
@@ -130,6 +131,9 @@ flowchart LR
             CU27(["CU-27 Pedidos de indumentaria"])
             CU21(["CU-21 Administradores y configuración"])
         end
+        subgraph MEN["Mensajes"]
+            CU30(["CU-30 Enviar un mensaje a los tutores"])
+        end
     end
     A --- CU29
     A --- CU05 & CU06 & CU07 & CU08
@@ -137,6 +141,7 @@ flowchart LR
     A --- CU13 & CU14
     A --- CU15 & CU16 & CU17 & CU28 & CU18
     A --- CU19 & CU20 & CU26 & CU27 & CU21
+    A --- CU30
     CU16 -. "«include»" .-> CU15
     CU07 -. "«extend»" .-> CU05
     CU08 -. "«extend»" .-> CU05
@@ -386,6 +391,45 @@ Se detalla aunque no es un caso principal, porque fija la escuela activa que usa
 **Postcondiciones**
 
 - Hay una sesión en el servidor con el usuario y la escuela activa, que vence a los 30 minutos sin actividad o a las 8 horas. El ingreso queda en la auditoría.
+
+### CU-30 – Enviar un mensaje a los tutores de varios alumnos
+
+Se detalla porque el administrador elige alumnos y el sistema resuelve a quién le llega, que es la parte que más fácil se rompe.
+
+| Campo | Contenido |
+|---|---|
+| Descripción | El administrador escribe un mensaje, elige los alumnos a los que se refiere y el sistema se lo hace llegar a sus tutores por mail y por WhatsApp. |
+| Actor principal | Administrador. |
+| Disparador | El administrador abre "Nuevo mensaje" (P-36). |
+| Precondiciones | El administrador inició sesión con conexión (CU-29). La escuela tiene alumnos activos con tutores vinculados. |
+| Requisitos y reglas | RF-21; RN-65 a RN-67; ADR-006. |
+
+**Flujo principal**
+
+1. El administrador escribe el asunto y el texto.
+2. Elige alumnos: los busca por nombre, agrega una categoría completa o marca "todos los activos". Puede quitar alumnos de la lista. *Lee: alumno, permanencia.*
+3. El sistema arma la lista de tutores de esos alumnos sin repetir y muestra cuántos lo reciben por mail y cuántos solo por WhatsApp (RN-65). *Lee: vínculo tutor–alumno, tutor.*
+4. El administrador confirma el envío. El sistema guarda el mensaje con sus alumnos y tutores, y pone en cola un mail por cada tutor con mail (RN-66, RN-67). *Escribe: mensaje, mensaje_alumno, mensaje_tutor, auditoría.*
+5. El sistema muestra el detalle del mensaje (P-37) con la lista de tutores: primero los que no tienen mail, cada uno con su botón de WhatsApp.
+6. El administrador toca el botón de un tutor: se abre WhatsApp con el texto escrito y el tutor queda marcado "abierto". Repite con los que quiera. *Escribe: mensaje_tutor.*
+7. En segundo plano, el sistema envía los mails y registra el estado de cada uno. *Escribe: mensaje_tutor.*
+
+**Flujos alternativos**
+
+- 3a. Un alumno elegido no tiene tutores vinculados: el sistema lo avisa en la vista previa y sigue con los demás.
+- 6a. El administrador cierra la pantalla sin terminar: más tarde abre el mensaje desde "Mensajes enviados" y sigue con los que faltan.
+- 7a. Se superó el cupo diario del proveedor de correo: los mails que faltan quedan pendientes y salen solos al día siguiente.
+- 7b. Un mail falla: el sistema lo reintenta. Si sigue fallando, queda "fallido" y el administrador puede mandarle ese mensaje por WhatsApp.
+
+**Excepciones**
+
+- E1. El texto está vacío o no hay ningún alumno elegido: el sistema no deja enviar.
+- E2. Se pide un alumno de otra escuela: el sistema responde que no existe (RNF-05).
+- E3. No hay conexión: los mensajes no se pueden enviar sin conexión.
+
+**Postcondiciones**
+
+- El mensaje queda guardado y no se puede editar ni borrar. Cada tutor recibió como máximo un mail, y el estado de cada envío queda registrado.
 
 ## Validación del modelo
 

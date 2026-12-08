@@ -126,6 +126,15 @@ No usa la base de datos de la gestión en la v1.0: el contenido se edita aparte 
 - **Requisitos:** RFP-01 a RFP-11.
 - **Prioridad:** Media. Es independiente del resto, por eso su hito es propio.
 
+## 13. Mensajes
+
+**Responsabilidad:** que el administrador escriba un mensaje, elija los alumnos a los que se refiere y el sistema se lo haga llegar a sus tutores: por mail a todos juntos y por WhatsApp uno por uno. Guarda el historial de mensajes con el estado de cada envío.
+
+- **Requisitos:** RF-21.
+- **Casos de uso:** CU-30.
+- **Reglas:** RN-65 a RN-67.
+- **Prioridad:** Media. Usa los alumnos, tutores y categorías del módulo 3, y el correo del módulo 2.
+
 ## Prioridad y orden de desarrollo
 
 - **Alta:** sin estos módulos no se puede registrar un alumno, cobrarle la cuota y emitir su recibo.
@@ -147,6 +156,7 @@ Todos los módulos son parte de la v1.0. La prioridad indica el orden y qué se 
 | 9. Portal de familias | Media | M3 |
 | 10. Funcionamiento sin conexión | Media | M2 |
 | 12. Sitio público | Media | M1 |
+| 13. Mensajes | Media | M3 |
 
 ## Cobertura de requisitos
 
@@ -163,7 +173,8 @@ Todos los módulos son parte de la v1.0. La prioridad indica el orden y qué se 
 | 9. Portal de familias | RF-14 | 1 |
 | 10. Funcionamiento sin conexión | RF-17 | 1 |
 | 11. Auditoría | RF-16 | 1 |
-| **Total gestión** | **RF-01 a RF-20** | **20** |
+| 13. Mensajes | RF-21 | 1 |
+| **Total gestión** | **RF-01 a RF-21** | **21** |
 | 12. Sitio público | RFP-01 a RFP-11 | 11 |
 
 Cada requisito tiene un solo módulo responsable: no hay requisitos sin cubrir ni requisitos repartidos entre dos módulos. Esto no impide que los módulos usen datos de otros. Por ejemplo, Pagos lee las deudas de Cuotas y de Eventos, y el Dashboard lee casi todo. La tabla indica quién es **dueño** de cada funcionalidad.
@@ -174,4 +185,4 @@ Los [requisitos no funcionales](requisitos-no-funcionales.md) no forman módulos
 
 ## Fuera de la v1.0
 
-Lo que no entra en la v1.0 está en el [backlog futuro](../01-vision-y-alcance/backlog-futuro.md). Por ejemplo, pagos en línea, envíos automáticos por WhatsApp, avisos por correo, asistencia y categorías propias por escuela.
+Lo que no entra en la v1.0 está en el [backlog futuro](../01-vision-y-alcance/backlog-futuro.md). Por ejemplo, pagos en línea, envíos automáticos por WhatsApp, avisos automáticos por correo, asistencia y categorías propias por escuela.

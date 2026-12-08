@@ -37,6 +37,10 @@ flowchart TD
         P17["P-17 Recibos"]
         P18["P-18 Devoluciones"]
     end
+    subgraph Mensajes
+        P36["P-36 Nuevo mensaje"]
+        P37["P-37 Mensajes enviados"]
+    end
     subgraph Reportes y configuración
         P19["P-19 Reportes"]
         P20["P-20 Configuración"]
@@ -58,6 +62,7 @@ flowchart TD
     P13 -->|Cobrar| P14
     P14 -->|Sin conexión| P15
     P14 -->|Recibo| P17
+    P36 -->|Enviado| P37
     P19 -->|Deudores| P06
 ```
 

@@ -5,13 +5,13 @@ Funcionalidades identificadas que quedan fuera de la v1.0:
 | Funcionalidad | Notas |
 |---|---|
 | Pagos en línea | Integración con pasarela de pago |
-| WhatsApp Business | Envío automático de recibos y avisos |
+| WhatsApp Business | Envío automático de recibos, avisos y mensajes; en la v1.0 el administrador los envía uno por uno con un botón |
 | Asistencia digital | En v1.0 solo planillas imprimibles |
 | Torneos | Módulo deportivo opcional |
 | Indumentaria | Talles, pedidos, entregas |
 | Estadísticas deportivas | Módulo opcional, depende de la disciplina |
 | Autorizaciones digitales | Firmas de tutores para viajes y actividades |
-| Notificaciones | Avisos por correo (deuda, vencimientos) y push; en la v1.0 solo correos transaccionales |
+| Notificaciones | Avisos automáticos por correo (deuda, vencimientos) y push; en la v1.0 hay correos transaccionales y mensajes que escribe el administrador (RN-65 a RN-67) |
 | Aplicación móvil nativa | La v1.0 es PWA |
 | Planes comerciales | Para instituciones externas |
 | Sección de profesores | Acceso de profesores, por ejemplo para ver la lista de su categoría |
@@ -24,3 +24,6 @@ Funcionalidades identificadas que quedan fuera de la v1.0:
 | Categorías propias | Categorías definidas por cada escuela ("Sub-12", "Principiantes") con días, horarios y lugar; en la v1.0 la categoría es el año de nacimiento |
 | Vocabulario por escuela | Términos propios de la interfaz ("profe" o "entrenador", "alumno" o "jugador") |
 | Campos adicionales del alumno | Datos propios de cada disciplina (posición, cinturón, talle) |
+| Mensajes en el portal | Que el tutor vea en el portal los mensajes que recibió |
+| Más formas de elegir destinatarios | Por categoría propia (cuando existan) o por anotados en un evento |
+| Datos variables en los mensajes | Insertar en el texto el nombre de cada alumno o su deuda |
