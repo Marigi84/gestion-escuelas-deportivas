@@ -1,0 +1,125 @@
+# Contenido del sitio público de Rojas FC (issue #9).
+# Formato: ver docs/06-sitio-publico/identidad-visual.md y wireframes.md.
+# Un campo vacío o una lista vacía no se muestra en el sitio.
+
+escuela:
+  nombre: Rojas Fútbol Club
+  nombreCorto: Rojas FC
+  codigo: rojas-fc                 # rojas-fc.sportgestor.com.ar
+
+tema:
+  escudo: escudo.png
+  colorPrincipal: "#3D982C"        # verde de la camiseta
+  fotoPortada: fotos/portada.jpg
+
+secciones:
+  sobreLaEscuela: true
+  categorias: true
+  actividades: true
+  galeria: true
+  novedades: false                 # sin novedades por ahora
+  inscripcion: true
+  ubicacion: true
+
+portada:
+  titulo:
+    linea1: Escuela de Fútbol
+    linea2: Rojas FC
+  bajada: Educamos a través del deporte. Más que una escuela de fútbol, formamos valores, amistad y pasión por el deporte.
+
+sobreLaEscuela:
+  fundacion: 2009
+  historia: >
+    Rojas FC es una escuela de fútbol infantil y juvenil ubicada en Córdoba,
+    orientada a la formación deportiva y humana de niños, niñas y jóvenes de
+    4 a 16 años.
+  mision: >
+    A través de los entrenamientos, la participación en liga y las actividades
+    grupales, buscamos que cada alumno aprenda, disfrute y crezca en un ambiente
+    de respeto, compañerismo, disciplina y amistad.
+  propuesta: >
+    Nuestro equipo está integrado por profesores de Educación Física recibidos y
+    estudiantes avanzados de la carrera, comprometidos con acompañar a cada grupo
+    desde lo deportivo, lo educativo y lo humano.
+  valores: [Formación, Disciplina, Respeto, Amistad]
+  fotos: [fotos/escuela-1.jpg]
+  equipo: []
+
+categorias:
+  intro: >
+    Los grupos se organizan según edad, nivel y etapa de formación. Los
+    entrenamientos se hacen en un espacio pensado para aprender, jugar,
+    compartir y crecer a través del fútbol.
+  lista:
+    - nombre: Infantiles
+      edades: 4 a 10 años
+      dias: Miércoles y viernes
+      horario: 18:00 a 19:00
+      lugar: Av. Ricardo Rojas 8473, Córdoba
+    - nombre: Juveniles
+      edades: 11 a 16 años
+      dias: Miércoles y viernes
+      horario: 19:00 a 20:00
+      lugar: Av. Ricardo Rojas 8473, Córdoba
+    - nombre: Liga LIEF
+      edades: Según categoría
+      dias: Sábados
+      horario: Según fixture
+      lugar: Según fixture
+
+actividades:
+  intro: >
+    En Rojas FC creemos que el fútbol también se aprende compartiendo
+    experiencias. Además de los entrenamientos semanales, participamos en
+    encuentros, torneos, giras y actividades especiales durante el año.
+  lista:                           # sin fecha ni lugar: cambian cada año
+    - titulo: Liga LIEF
+      descripcion: Encuentros y partidos formativos los sábados.
+      fotos: [fotos/liga-lief.jpg]
+    - titulo: Copa Challenger
+      descripcion: Competencia para seguir aprendiendo, compartiendo y creciendo en equipo.
+      fotos: [fotos/copa-challenger.jpg]
+    - titulo: Mundialito
+      descripcion: Una experiencia de juego, integración y compañerismo para los chicos.
+      fotos: [fotos/mundialito.jpg]
+    - titulo: Gira deportiva a Buenos Aires
+      descripcion: >
+        Viaje grupal con encuentro deportivo asegurado frente a San Lorenzo,
+        Argentinos Juniors o Lanús. También se conocen canchas como las de Boca
+        Juniors y River Plate.
+      fotos: [fotos/gira-buenos-aires.jpg]
+    - titulo: Campamento de cierre de año
+      descripcion: >
+        Actividad recreativa para cerrar el año en comunidad, con participación
+        y acompañamiento de las familias.
+      fotos: [fotos/campamento.jpg]
+
+galeria:
+  intro: >
+    Momentos de entrenamientos, partidos, torneos, viajes, campamentos y
+    actividades con las familias.
+  fotos:
+    - fotos/galeria-1.jpg
+    - fotos/galeria-2.jpg
+    - fotos/galeria-3.jpg
+    - fotos/galeria-4.jpg
+    - fotos/galeria-5.jpg
+    - fotos/galeria-6.jpg
+
+novedades: []
+
+inscripcion:
+  texto: Sumate a Rojas FC. Completá la preinscripción y te contactamos.
+  requisitos: []
+  nota: Los requisitos te los cuenta el coordinador por WhatsApp.
+
+ubicacion:
+  direccion: Av. Ricardo Rojas 8473
+  ciudad: Córdoba
+  mapa: https://www.google.com/maps/search/?api=1&query=Av.%20Ricardo%20Rojas%208473%2C%20C%C3%B3rdoba
+
+contacto:
+  whatsapp: "5493517046487"        # número de la escuela, publicable
+  email: null                      # pendiente
+  redes:
+    instagram: https://www.instagram.com/rojas_futbol_club

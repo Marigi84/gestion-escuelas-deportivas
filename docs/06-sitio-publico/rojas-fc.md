@@ -51,8 +51,8 @@ Prioridad visual: hero, categorías y horarios, actividades especiales, galería
 
 ## Pendientes
 
-- Recolectar contenido institucional.
-- Obtener logo y fotografías.
+- ~~Recolectar contenido institucional.~~ Hecho: [`frontend/sitio/escuelas/rojas-fc/contenido.yaml`](https://github.com/Marigi84/gestion-escuelas-deportivas/blob/main/frontend/sitio/escuelas/rojas-fc/contenido.yaml). Falta el mail de la escuela.
+- ~~Obtener logo y fotografías.~~ Hecho: escudo y fotos con las caras de los chicos difuminadas.
 - ~~Definir identidad visual.~~ Hecho: [identidad visual](identidad-visual.md).
 - ~~Wireframes detallados.~~ Hecho: [wireframes del sitio](wireframes.md).
 - Estrategia SEO y plan de publicación.
