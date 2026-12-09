@@ -1,7 +1,7 @@
 name: Sitio público
 
-# Prueba y compila el sitio de cada escuela. La publicación en Cloudflare Pages
-# se agrega con #37.
+# Prueba y compila el sitio de cada escuela. En main lo publica en Cloudflare Pages;
+# en un PR publica una vista previa con su propia dirección (#37).
 on:
   push:
     branches: [main]
@@ -36,6 +36,7 @@ jobs:
         escuela: [rojas-fc]
     env:
       ESCUELA: ${{ matrix.escuela }}
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,3 +68,26 @@ jobs:
 
       - name: Pruebas de punta a punta (Chrome, Firefox y Safari, en tres tamaños)
         run: npm run e2e
+
+      - name: Crear el proyecto en Cloudflare Pages si no existe
+        if: env.HAY_CLOUDFLARE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: npx -y wrangler pages project create "sitio-${ESCUELA}" --production-branch=main || true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Publicar
+        id: publicar
+        if: env.HAY_CLOUDFLARE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend/sitio
+          command: pages deploy dist --project-name=sitio-${{ matrix.escuela }} --branch=${{ github.head_ref || github.ref_name }} --commit-dirty=true
+
+      - name: Dirección publicada
+        if: steps.publicar.outcome == 'success'
+        run: |
+          echo "### Sitio de ${ESCUELA}" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.publicar.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"

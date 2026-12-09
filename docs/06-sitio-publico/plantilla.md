@@ -78,7 +78,7 @@ El de Rojas FC sirve de ejemplo completo: [`contenido.yaml`](https://github.com/
 
 1. Copiar la carpeta `escuelas/rojas-fc` con el código de la escuela nueva y reemplazar el contenido, el escudo y las fotos. Las caras de menores van difuminadas.
 2. Probarla en la computadora: `ESCUELA=<codigo> npm run dev`.
-3. Sumar el código a la lista `escuela` del workflow `sitio-publico.yml`, que la prueba y compila en cada PR.
+3. Sumar el código a la lista `escuela` del workflow `sitio-publico.yml` y seguir los pasos de [publicación](publicacion.md) para su subdominio.
 
 ## Trabajar en la computadora
 
