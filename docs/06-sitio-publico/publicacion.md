@@ -60,3 +60,9 @@ En Cloudflare: dominio **sportgestor.com.ar** → **SSL/TLS** → **Edge Certifi
 - `https://rojas-fc.sportgestor.com.ar` abre con el candado del navegador.
 - `http://rojas-fc.sportgestor.com.ar` redirige a `https://`.
 - En un PR que cambia el sitio, el resumen de la corrida de **Sitio público** muestra la dirección de la vista previa.
+
+## Sitios publicados
+
+| Escuela | Dirección | Proyecto en Pages | Publicado y verificado |
+|---|---|---|---|
+| Rojas FC | [rojas-fc.sportgestor.com.ar](https://rojas-fc.sportgestor.com.ar) | `sitio-rojas-fc` | 09/12/2026: HTTPS con certificado válido, redirección de HTTP a HTTPS y vista previa por PR |
