@@ -1,0 +1,69 @@
+name: Sitio público
+
+# Prueba y compila el sitio de cada escuela. La publicación en Cloudflare Pages
+# se agrega con #37.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/sitio/**"
+      - ".github/workflows/sitio-publico.yml"
+  pull_request:
+    paths:
+      - "frontend/sitio/**"
+      - ".github/workflows/sitio-publico.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sitio-publico-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: frontend/sitio
+
+jobs:
+  sitio:
+    name: Sitio de ${{ matrix.escuela }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Una entrada por escuela con sitio publicado (carpeta en frontend/sitio/escuelas).
+        escuela: [rojas-fc]
+    env:
+      ESCUELA: ${{ matrix.escuela }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/sitio/package-lock.json
+
+      - run: npm ci
+
+      - name: Análisis estático
+        run: npm run lint
+
+      - name: Pruebas
+        run: npm test
+
+      # Las fotos optimizadas se guardan entre corridas: solo se regeneran si cambian.
+      - uses: actions/cache@v4
+        with:
+          path: frontend/sitio/.generado
+          key: fotos-${{ matrix.escuela }}-${{ hashFiles(format('frontend/sitio/escuelas/{0}/**', matrix.escuela), 'frontend/sitio/plugins/**') }}
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Navegadores para las pruebas de punta a punta
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Pruebas de punta a punta (Chrome, Firefox y Safari, en tres tamaños)
+        run: npm run e2e

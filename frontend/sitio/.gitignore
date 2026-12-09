@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-ssr/
+.generado/
+test-results/
+playwright-report/

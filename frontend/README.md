@@ -1,3 +1,4 @@
 # Frontend
 
-Aplicación web (React + TypeScript + Vite, PWA). Pendiente de iniciar; ver [roadmap](../docs/gestion/roadmap.md).
+- [`sitio/`](sitio/): sitio público de cada escuela, una sola página estática hecha con React, TypeScript y Vite. Ver [plantilla del sitio](../docs/06-sitio-publico/plantilla.md).
+- Aplicación web (administración, portal de familias y superadministración, PWA): pendiente de iniciar (#31); ver [roadmap](../docs/gestion/roadmap.md).
