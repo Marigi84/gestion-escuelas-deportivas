@@ -4,7 +4,7 @@ Plataforma web para centralizar la administración de escuelas deportivas: alumn
 
 El sistema es **multiescuela** y **multidisciplina**: cada escuela configura su deporte, sus categorías, su identidad visual y sus reglas administrativas. La primera implementación es **Rojas Fútbol Club**.
 
-> Estado: **etapa de análisis y diseño**. Todavía no hay código; el repositorio contiene la documentación del proyecto.
+> Estado: **construcción de la v1.0**. El sitio público de Rojas FC está publicado en [rojas-fc.sportgestor.com.ar](https://rojas-fc.sportgestor.com.ar) (hito M1); siguen la aplicación de gestión y el portal de familias.
 
 ## Documentación
 
@@ -17,12 +17,12 @@ La documentación se mantiene como código (*docs-as-code*) en [`docs/`](docs/in
 | [Reglas de negocio](docs/03-reglas-de-negocio/index.md) | Próximo capítulo a desarrollar |
 | [Arquitectura](docs/05-arquitectura/index.md) | Stack propuesto y diagramas |
 | [ADR](docs/adr/index.md) | Registro de decisiones de arquitectura |
-| [Sitio público](docs/06-sitio-publico/rojas-fc.md) | Relevamiento y diseño del sitio de Rojas FC |
+| [Sitio público](docs/06-sitio-publico/rojas-fc.md) | Relevamiento, diseño, plantilla y publicación del sitio de cada escuela |
 | [Gestión](docs/gestion/roadmap.md) | Roadmap, minutas, riesgos y flujo de trabajo |
 
 ## Stack propuesto
 
-- **Frontend:** React, TypeScript, Vite (PWA)
+- **Frontend:** React, TypeScript, Vite (PWA); sitio público estático en Cloudflare Pages
 - **Backend:** Java, Spring Boot, JPA/Hibernate, API REST
 - **Base de datos:** PostgreSQL
 

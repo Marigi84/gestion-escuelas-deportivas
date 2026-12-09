@@ -3,7 +3,7 @@
 | Hito | Objetivo | Estado | Fechas estimadas |
 |---|---|---|---|
 | **M0 – Documentación base** | Visión, alcance, requisitos, reglas de negocio, modelo de datos, arquitectura y ADR | Terminado | Hasta el 5/12/2026 |
-| **M1 – Sitio público** | Plantilla del sitio público + implementación de Rojas FC | Pendiente | 14/12/2026 al 24/12/2026 |
+| **M1 – Sitio público** | Plantilla del sitio público + implementación de Rojas FC | En curso | 14/12/2026 al 24/12/2026 |
 | **M2 – Administración** | Escuelas, usuarios, alumnos, tutores, preinscripciones, cuotas, pagos, recibos y reportes; incluye el registro de pagos sin conexión (ADR-012) | Pendiente | 28/12/2026 al 19/3/2027 |
 | **M3 – Portal y mensajes a familias** | Consulta de cuotas, deuda, pagos y recibos; PWA instalable (el portal no funciona sin conexión); mensajes a los tutores eligiendo alumnos | Pendiente | 22/3/2027 al 2/4/2027 |
 

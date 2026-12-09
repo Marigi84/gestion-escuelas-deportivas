@@ -1,5 +1,7 @@
 # Sitio público – Rojas Fútbol Club
 
+Sitio publicado el 09/12/2026 en [rojas-fc.sportgestor.com.ar](https://rojas-fc.sportgestor.com.ar), con la [plantilla](plantilla.md) y el [contenido de la escuela](https://github.com/Marigi84/gestion-escuelas-deportivas/blob/main/frontend/sitio/escuelas/rojas-fc/contenido.yaml).
+
 Relevamiento original del sitio web de Rojas FC. A partir de [ADR-004](../adr/0004-plataforma-multidisciplina.md), este diseño se convierte en la **plantilla del sitio público** que cada escuela completa con su contenido.
 
 ## Objetivo
