@@ -1,0 +1,36 @@
+/* Base neutra y provisoria. Colores, tipografía y componentes se definen en la guía de estilo (#43). */
+:root {
+  --texto: #1f2933;
+  --texto-suave: #52606d;
+  --fondo: #ffffff;
+  --fondo-suave: #f5f7fa;
+  --borde: #cbd2d9;
+  --barra: #1f2933;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+a { color: #1a56db; }
+:focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
+
+.marco__barra {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+  padding: 0.75rem 1rem; background: var(--barra); color: #fff;
+}
+.marco__zona { font-weight: 700; }
+.marco__contenido, .abierto { padding: 1.5rem 1rem; max-width: 60rem; margin: 0 auto; }
+.provisoria { padding: 1.25rem; border: 2px dashed var(--borde); border-radius: 0.75rem; background: var(--fondo-suave); }
+.provisoria__id { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--texto-suave); }
+.provisoria__nota { color: var(--texto-suave); }
+.cargando { padding: 1.5rem 1rem; }
+
+.simulador {
+  position: fixed; right: 0.75rem; bottom: 0.75rem; padding: 0.5rem 0.75rem;
+  background: #fffbea; border: 1px solid #f0b429; border-radius: 0.5rem; font-size: 0.875rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+}
+.simulador select { font: inherit; min-height: 2.75rem; }

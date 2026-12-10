@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Esqueleto de la aplicación web (`frontend/app`): React, TypeScript y Vite, rutas por zona (administración, portal de familias, superadministración y sin sesión), rutas protegidas según la sesión, manifiesto e íconos para instalarla como PWA, y su integración continua con análisis estático, Vitest y Playwright.
 - Mensajes a los tutores: el administrador escribe un mensaje, elige alumnos (por nombre, por categoría o todos los activos) y el sistema lo envía por mail a sus tutores y arma un botón de WhatsApp por tutor (RF-21, HU-17, CU-30, RN-65 a RN-67, P-36 y P-37, paquete 1.5.13.1 en M3).
 - Elección de proveedores y direcciones de la plataforma (SportGestor): Cloudflare para el DNS y el sitio, Render para el backend, Neon para la base, Resend para el correo y Backblaze B2 para los archivos.
 - ADR-015: estrategia de rendimiento, que reúne índices medidos, paginación, recibos generados al pedirlos, lectura de listados sin consultas ocultas, sin caché en la v1.0 y prueba de carga con k6.
