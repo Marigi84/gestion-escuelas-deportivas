@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícono provisorio de SportGestor: el definitivo se decide con la guía de estilo (#43). -->
+  <rect width="512" height="512" rx="112" fill="#1f2933"/>
+  <text x="256" y="330" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="230" fill="#ffffff">SG</text>
+  <rect x="136" y="372" width="240" height="22" rx="11" fill="#3ecf8e"/>
+</svg>
