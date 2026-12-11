@@ -1,0 +1,79 @@
+name: Página de SportGestor
+
+# Prueba y compila la página de la plataforma (sportgestor.com.ar). En main la publica en
+# Cloudflare Pages; en un PR publica una vista previa con su propia dirección (#103).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/plataforma/**"
+      - ".github/workflows/pagina-sportgestor.yml"
+  pull_request:
+    paths:
+      - "frontend/plataforma/**"
+      - ".github/workflows/pagina-sportgestor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pagina-sportgestor-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: frontend/plataforma
+
+jobs:
+  pagina:
+    name: Página de SportGestor
+    runs-on: ubuntu-latest
+    env:
+      PROYECTO: sitio-sportgestor
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/plataforma/package-lock.json
+
+      - run: npm ci
+
+      - name: Análisis estático
+        run: npm run lint
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Navegadores para las pruebas de punta a punta
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Pruebas de punta a punta (Chrome, Firefox y Safari, en tres tamaños)
+        run: npm run e2e
+
+      - name: Crear el proyecto en Cloudflare Pages si no existe
+        if: env.HAY_CLOUDFLARE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: npx -y wrangler pages project create "$PROYECTO" --production-branch=main || true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Publicar
+        id: publicar
+        if: env.HAY_CLOUDFLARE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend/plataforma
+          command: pages deploy dist --project-name=sitio-sportgestor --branch=${{ github.head_ref || github.ref_name }} --commit-dirty=true
+
+      - name: Dirección publicada
+        if: steps.publicar.outcome == 'success'
+        run: |
+          echo "### Página de SportGestor" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.publicar.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
