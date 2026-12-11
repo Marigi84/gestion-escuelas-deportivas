@@ -66,3 +66,5 @@ En Cloudflare: dominio **sportgestor.com.ar** → **SSL/TLS** → **Edge Certifi
 | Escuela | Dirección | Proyecto en Pages | Publicado y verificado |
 |---|---|---|---|
 | Rojas FC | [rojas-fc.sportgestor.com.ar](https://rojas-fc.sportgestor.com.ar) | `sitio-rojas-fc` | 09/12/2026: HTTPS con certificado válido, redirección de HTTP a HTTPS y vista previa por PR |
+
+La página de la plataforma, [sportgestor.com.ar](https://sportgestor.com.ar), se publica aparte, en el proyecto `sitio-sportgestor`: ver [página de SportGestor](pagina-sportgestor.md).

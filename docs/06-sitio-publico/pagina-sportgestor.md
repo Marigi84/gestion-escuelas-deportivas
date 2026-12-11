@@ -49,3 +49,5 @@ Después de la primera publicación desde `main`, con la cuenta de la plataforma
 - `https://www.sportgestor.com.ar` redirige a `https://sportgestor.com.ar`.
 - "Hecho con SportGestor", en el pie de [rojas-fc.sportgestor.com.ar](https://rojas-fc.sportgestor.com.ar), abre la página.
 - Un mail a `hola@sportgestor.com.ar` llega a la casilla de destino.
+
+Verificado el 11/12/2026: la página abre por HTTPS, `www` redirige a la dirección principal, el enlace del pie del sitio de Rojas FC abre la página y el reenvío del mail funciona.
