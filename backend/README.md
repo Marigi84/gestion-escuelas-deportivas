@@ -50,7 +50,46 @@ Para correr la aplicación a mano (con una base ya preparada y el `.env` complet
 SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
 ```
 
-El entorno local con un solo comando (base, usuarios y backend con Docker Compose) llega con la historia #35.
+El entorno completo con un solo comando está en la sección siguiente.
+
+## Entorno local con Docker
+
+Con [Docker Compose](../compose.yaml), en la raíz del repositorio, se levanta todo el entorno de desarrollo sin instalar PostgreSQL ni el JDK: la base, el almacenamiento de archivos y el backend. Solo hace falta Docker (en Windows, **Docker Desktop** con WSL 2 activado).
+
+| Servicio | Qué es | Puerto en tu máquina |
+|---|---|---|
+| `base` | PostgreSQL 16 con la base `gestion`. La primera vez crea `gestion_owner` y `gestion_app` ejecutando [`scripts/crear-usuarios.sql`](scripts/crear-usuarios.sql) (el mismo script de siempre, vía [`scripts/docker/iniciar-base.sh`](scripts/docker/iniciar-base.sh)). | `5432` |
+| `almacenamiento` | Almacenamiento compatible con S3 (SeaweedFS) con el bucket `gestion-archivos` ya creado. El backend todavía no lo usa: llega en el Sprint 3. | `8333` |
+| `backend` | Esta aplicación, construida con el [`Dockerfile`](Dockerfile) y el perfil `local`. Flyway aplica V1 a V9 y los datos ficticios V100. | `8080` |
+
+Los puertos se publican solo en `127.0.0.1`: no quedan visibles para otras máquinas de la red.
+
+**Pasos** (desde la raíz del repositorio):
+
+1. Copiar el archivo de variables:
+   - Linux y macOS: `cp .env.example .env`
+   - Windows (PowerShell o CMD): `copy .env.example .env`
+2. Levantar el entorno: `docker compose up -d --build` (la primera vez tarda unos minutos porque descarga imágenes y dependencias).
+3. Comprobar que funciona: `curl http://localhost:8080/actuator/health` debe responder `{"status":"UP"...}`. En Windows con PowerShell se puede usar `curl.exe` o abrir esa dirección en el navegador.
+
+**Comandos útiles**
+
+| Comando | Para qué |
+|---|---|
+| `docker compose ps` | Ver el estado y la salud de los servicios. |
+| `docker compose logs -f backend` | Seguir los registros del backend. |
+| `docker compose up -d --build backend` | Reconstruir y reiniciar solo el backend después de cambiar código. |
+| `docker compose down` | Apagar el entorno conservando los datos. |
+| `docker compose down -v` | Apagar y **borrar** los datos (base y archivos). La próxima vez se crea una base nueva con los usuarios, las migraciones y los datos ficticios. |
+
+Notas:
+
+- Los usuarios de la base se crean solo cuando el volumen está vacío. Si cambiás las contraseñas en `.env` con datos ya creados, hay que correr `docker compose down -v`.
+- Si un puerto ya está ocupado (por ejemplo otro PostgreSQL en el `5432`), cambialo en `.env` con `BASE_PUERTO`, `S3_PUERTO` o `BACKEND_PUERTO`.
+- Para trabajar desde el IDE con el backend fuera de Docker, alcanza con levantar solo la base y el almacenamiento (`docker compose up -d base almacenamiento`) y copiar [`.env.example`](.env.example) de esta carpeta a `backend/.env` (usa `localhost`).
+- Las variables `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY` y `S3_SECRET_KEY` del `.env` de la raíz las usa `almacenamiento`; el backend aún no las lee.
+- **Por qué SeaweedFS.** MinIO dejó de publicar imágenes Docker de su edición comunitaria en 2025; SeaweedFS está activamente mantenido, tiene licencia Apache 2.0, una imagen oficial en Docker Hub (`chrislusf/seaweedfs`) y con `weed mini` levanta un S3 completo y crea el bucket al arrancar.
+- Las claves de `.env.example` son solo para desarrollo. Nunca se usan en un servidor real ni se suben credenciales al repositorio.
 
 ## Convenciones del esqueleto
 
@@ -73,5 +112,6 @@ src/main/resources/
   application.yml, application-<perfil>.yml
   db/migration/        migraciones V1 a V9
   db/datos-prueba/     datos ficticios (V100), solo local y prueba
-scripts/               usuarios de la base y pruebas SQL
+scripts/               usuarios de la base, pruebas SQL y arranque de la base en Docker
+Dockerfile             imagen del backend (usuario sin privilegios)
 ```

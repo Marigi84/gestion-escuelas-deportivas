@@ -12,6 +12,10 @@
 4. Se abre un **Pull Request** que referencia el issue (`Closes #N`) y completa la plantilla.
 5. Se fusiona a `main` cuando pasa la revisión y los checks.
 
+## Entorno local
+
+Para levantar la base, el almacenamiento y el backend con un comando: `cp .env.example .env` (en Windows, `copy .env.example .env`) y `docker compose up -d --build`. Los pasos completos están en [`backend/README.md`](backend/README.md#entorno-local-con-docker).
+
 ## Decisiones de arquitectura
 
 Toda decisión técnica relevante se registra como ADR en [`docs/adr/`](docs/adr/index.md) usando la [plantilla](docs/adr/plantilla.md).

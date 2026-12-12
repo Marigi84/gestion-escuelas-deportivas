@@ -1,0 +1,14 @@
+# Lo que no hace falta (ni conviene) mandar al contexto de construcción.
+target/
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+scripts/
+README.md
+Dockerfile
+.dockerignore
