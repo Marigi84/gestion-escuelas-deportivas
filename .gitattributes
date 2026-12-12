@@ -1,0 +1,5 @@
+# Los scripts que corren dentro de contenedores Linux necesitan fin de línea LF,
+# aunque el repositorio se clone en Windows con core.autocrlf.
+*.sh text eol=lf
+backend/mvnw text eol=lf
+*.cmd text eol=crlf
