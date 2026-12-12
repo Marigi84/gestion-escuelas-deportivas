@@ -53,7 +53,7 @@ Cómo activarlos (lo hace quien administra el repositorio; no se configura desde
 5. Marcar **Require status checks to pass**, activar **Require branches to be up to date before merging**, y con **Add checks** agregar los cuatro checks de la tabla.
 6. Guardar con **Create**.
 
-Atención: los workflows tienen filtro de rutas (`paths`). Si un PR no toca esas rutas, el workflow no corre y GitHub deja el check obligatorio en *Expected* (no se puede fusionar). Si pasa con los PR de documentación, hay que quitar el filtro `paths` de la sección `pull_request` de los workflows obligatorios.
+Los workflows corren en todos los PR: un primer job, *Detectar cambios*, se fija si el PR toca sus archivos. Si no los toca (por ejemplo, un PR solo de documentación), los demás jobs se saltean y GitHub los cuenta como aprobados, así el check obligatorio no queda esperando.
 
 ## Definición de terminado
 
