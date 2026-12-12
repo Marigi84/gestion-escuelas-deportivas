@@ -28,10 +28,12 @@ Antes de la primera migración se crean, una vez por servidor, los usuarios `ges
 
 `V100__datos_ficticios.sql` carga una escuela de demostración con seis alumnos, cuotas, pagos, recibos, un evento y un pedido. Ninguno de los datos corresponde a personas reales. La contraseña de todos los usuarios es `demo1234`.
 
-Solo se carga en desarrollo, agregando esa carpeta a las ubicaciones de Flyway en el perfil de desarrollo:
+Solo se carga en desarrollo y en las pruebas: los perfiles `local` y `prueba` agregan esa carpeta a las ubicaciones de Flyway (`application-local.yml` y `application-prueba.yml`), y `produccion` usa solo `classpath:db/migration`.
 
-```properties
-spring.flyway.locations=classpath:db/migration,classpath:db/datos-prueba
+```yaml
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/datos-prueba
 ```
 
 Usa la extensión `pgcrypto` para generar las contraseñas.

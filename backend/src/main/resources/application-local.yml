@@ -1,0 +1,8 @@
+# Desarrollo en la máquina de cada persona. Las variables se toman del entorno o de un archivo
+# `.env` (copiado de `.env.example`, ignorado por git) en la carpeta desde donde se arranca.
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  flyway:
+    # En desarrollo también se cargan los datos ficticios (V100).
+    locations: classpath:db/migration,classpath:db/datos-prueba

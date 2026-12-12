@@ -1,0 +1,48 @@
+# Configuración común. Las credenciales y direcciones llegan SIEMPRE por variables de entorno;
+# si falta alguna, la aplicación no arranca. Ver backend/README.md.
+spring:
+  application:
+    name: sportgestor-backend
+  web:
+    locale: es-AR
+  datasource:
+    # La aplicación se conecta como gestion_app (sin privilegios especiales; aplica la seguridad por filas).
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    # Flyway se conecta como el dueño del esquema (gestion_owner).
+    url: ${DB_URL}
+    user: ${DB_OWNER_USER}
+    password: ${DB_OWNER_PASSWORD}
+    locations: classpath:db/migration
+  jpa:
+    # El esquema lo crea solo Flyway, nunca Hibernate (ADR-007).
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        # Los momentos exactos se guardan y se leen en UTC.
+        jdbc:
+          time_zone: UTC
+  jackson:
+    time-zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
