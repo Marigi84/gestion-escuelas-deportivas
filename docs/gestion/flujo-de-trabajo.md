@@ -33,6 +33,28 @@ El modelo de desarrollo está en [ADR-010](../adr/0010-modelo-de-desarrollo.md):
 
 Ver [CONTRIBUTING.md](https://github.com/Marigi84/gestion-escuelas-deportivas/blob/main/CONTRIBUTING.md).
 
+## Checks obligatorios
+
+Para que nada llegue a `main` sin pasar la integración continua, estos checks deben ser obligatorios. Los nombres son los de cada job tal como aparecen en GitHub, en la pestaña *Checks* del PR:
+
+| Check (nombre del job) | Workflow | Qué verifica |
+|---|---|---|
+| `Aplicación web - compilación y pruebas` | `app.yml` | Lint, compilación, Vitest y pruebas de punta a punta del frontend. |
+| `Base de datos - pruebas SQL` | `base-de-datos.yml` | Migraciones desde cero y pruebas SQL de restricciones, seguridad y anonimización. |
+| `Backend - compilación, pruebas y análisis estático` | `backend.yml` | `./mvnw verify`: compilación estricta, pruebas unitarias y de integración, SpotBugs. |
+| `Backend - imagen sin privilegios` | `backend.yml` | Hadolint y que la imagen Docker no corra como root (RNF-30). |
+
+Cómo activarlos (lo hace quien administra el repositorio; no se configura desde el código). Hay que haber corrido cada workflow al menos una vez para que GitHub ofrezca el nombre del check:
+
+1. En GitHub, ir a **Settings > Rules > Rulesets > New ruleset > New branch ruleset**.
+2. Nombre: `Proteger main`. *Enforcement status*: **Active**.
+3. En *Target branches* elegir **Add target > Include default branch**.
+4. Marcar **Require a pull request before merging** (con al menos 1 aprobación si hay más de una persona) y **Block force pushes**.
+5. Marcar **Require status checks to pass**, activar **Require branches to be up to date before merging**, y con **Add checks** agregar los cuatro checks de la tabla.
+6. Guardar con **Create**.
+
+Atención: los workflows tienen filtro de rutas (`paths`). Si un PR no toca esas rutas, el workflow no corre y GitHub deja el check obligatorio en *Expected* (no se puede fusionar). Si pasa con los PR de documentación, hay que quitar el filtro `paths` de la sección `pull_request` de los workflows obligatorios.
+
 ## Definición de terminado
 
 - El issue tiene criterios de aceptación cumplidos.

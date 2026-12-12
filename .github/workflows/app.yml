@@ -27,7 +27,7 @@ defaults:
 
 jobs:
   app:
-    name: Compilación y pruebas
+    name: Aplicación web - compilación y pruebas
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

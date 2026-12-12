@@ -16,6 +16,7 @@ Desde la carpeta `backend/`:
 ./mvnw verify        # Windows: mvnw.cmd verify
 ```
 
+- `verify` también corre el análisis estático: el compilador con `-Xlint:all -Werror` (cualquier advertencia falla) y [SpotBugs](https://spotbugs.github.io/) con umbral medio. En GitHub lo ejecuta el workflow [`backend.yml`](../.github/workflows/backend.yml), que además verifica que la imagen Docker no corra como root.
 - Las pruebas `*Test` son unitarias y no necesitan base de datos.
 - Las pruebas `*IT` son de integración: levantan PostgreSQL 16 con Testcontainers, crean los usuarios con [`scripts/crear-usuarios.sql`](scripts/crear-usuarios.sql), arrancan Spring con el perfil `prueba` y verifican las migraciones, los permisos de `gestion_app`, la salud y el UTF-8.
 

@@ -1,0 +1,72 @@
+name: Backend
+
+# Integración continua del backend (#33, #34): en cada PR que lo toca compila, corre el análisis estático
+# (SpotBugs y compilador con -Xlint:all -Werror), las pruebas unitarias y de integración (Testcontainers),
+# y verifica que la imagen Docker no corra como root (RNF-30). Las pruebas SQL de la base están en base-de-datos.yml.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend - compilación, pruebas y análisis estático
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # Compila con -Xlint:all -Werror, corre las pruebas *Test y *IT (Testcontainers usa el Docker del runner)
+      # y por último SpotBugs; cualquier hallazgo hace fallar el job.
+      - name: Compilación, pruebas y análisis estático
+        run: ./mvnw -B verify
+
+  imagen:
+    name: Backend - imagen sin privilegios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Análisis del Dockerfile (Hadolint)
+        run: docker run --rm -i hadolint/hadolint < backend/Dockerfile
+
+      - name: Construir la imagen
+        run: docker build --tag sportgestor-backend:ci backend
+
+      - name: Verificar que no corre como root
+        run: |
+          usuario="$(docker inspect --format '{{.Config.User}}' sportgestor-backend:ci)"
+          echo "Usuario configurado en la imagen: '${usuario}'"
+          if [ -z "${usuario}" ] || [ "${usuario}" = "0" ] || [ "${usuario}" = "root" ] || [[ "${usuario}" == 0:* ]] || [[ "${usuario}" == root:* ]]; then
+            echo "::error::La imagen corre como root (RNF-30)."
+            exit 1
+          fi
+          uid="$(docker run --rm --entrypoint id sportgestor-backend:ci -u)"
+          echo "UID efectivo dentro del contenedor: ${uid}"
+          if [ "${uid}" = "0" ]; then
+            echo "::error::El contenedor se ejecuta con UID 0 (RNF-30)."
+            exit 1
+          fi

@@ -23,6 +23,7 @@ permissions:
 
 jobs:
   pruebas:
+    name: Base de datos - pruebas SQL
     runs-on: ubuntu-latest
     services:
       postgres:
