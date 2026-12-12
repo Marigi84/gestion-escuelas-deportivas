@@ -61,7 +61,7 @@ Las reglas más complejas, como la imputación, los recargos y la apertura del m
 
 | Entorno | Para qué | Base de datos |
 |---|---|---|
-| Local | Desarrollo y pruebas antes del PR | Docker Compose con PostgreSQL 16 |
+| Local | Desarrollo y pruebas antes del PR | Docker Compose con PostgreSQL 16, el backend y almacenamiento compatible con S3 (ver `backend/README.md`) |
 | Integración continua | Las pruebas automáticas de cada PR | PostgreSQL 16 en un contenedor, creado desde cero |
 | Prueba (UAT) | La validación con la escuela piloto | Copia de producción con datos ficticios |
 | Producción | Solo pruebas de humo después de cada despliegue | Base administrada |

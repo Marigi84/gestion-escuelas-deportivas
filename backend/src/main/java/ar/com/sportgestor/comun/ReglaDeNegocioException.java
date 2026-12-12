@@ -6,6 +6,8 @@ package ar.com.sportgestor.comun;
  */
 public class ReglaDeNegocioException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     private final String codigo;
 
     public ReglaDeNegocioException(String codigo, String mensaje) {

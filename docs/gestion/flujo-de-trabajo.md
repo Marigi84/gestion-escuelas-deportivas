@@ -33,6 +33,28 @@ El modelo de desarrollo está en [ADR-010](../adr/0010-modelo-de-desarrollo.md):
 
 Ver [CONTRIBUTING.md](https://github.com/Marigi84/gestion-escuelas-deportivas/blob/main/CONTRIBUTING.md).
 
+## Checks obligatorios
+
+Para que nada llegue a `main` sin pasar la integración continua, estos checks deben ser obligatorios. Los nombres son los de cada job tal como aparecen en GitHub, en la pestaña *Checks* del PR:
+
+| Check (nombre del job) | Workflow | Qué verifica |
+|---|---|---|
+| `Aplicación web - compilación y pruebas` | `app.yml` | Lint, compilación, Vitest y pruebas de punta a punta del frontend. |
+| `Base de datos - pruebas SQL` | `base-de-datos.yml` | Migraciones desde cero y pruebas SQL de restricciones, seguridad y anonimización. |
+| `Backend - compilación, pruebas y análisis estático` | `backend.yml` | `./mvnw verify`: compilación estricta, pruebas unitarias y de integración, SpotBugs. |
+| `Backend - imagen sin privilegios` | `backend.yml` | Hadolint y que la imagen Docker no corra como root (RNF-30). |
+
+Cómo activarlos (lo hace quien administra el repositorio; no se configura desde el código). Hay que haber corrido cada workflow al menos una vez para que GitHub ofrezca el nombre del check:
+
+1. En GitHub, ir a **Settings > Rules > Rulesets > New ruleset > New branch ruleset**.
+2. Nombre: `Proteger main`. *Enforcement status*: **Active**.
+3. En *Target branches* elegir **Add target > Include default branch**.
+4. Marcar **Require a pull request before merging** (con al menos 1 aprobación si hay más de una persona) y **Block force pushes**.
+5. Marcar **Require status checks to pass**, activar **Require branches to be up to date before merging**, y con **Add checks** agregar los cuatro checks de la tabla.
+6. Guardar con **Create**.
+
+Los workflows corren en todos los PR: un primer job, *Detectar cambios*, se fija si el PR toca sus archivos. Si no los toca (por ejemplo, un PR solo de documentación), los demás jobs se saltean y GitHub los cuenta como aprobados, así el check obligatorio no queda esperando.
+
 ## Definición de terminado
 
 - El issue tiene criterios de aceptación cumplidos.
