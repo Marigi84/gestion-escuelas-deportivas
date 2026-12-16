@@ -1,6 +1,6 @@
 # ADR-016: Backend en NestJS con Prisma, desplegado en Vercel
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-16
 - **Modifica:** [ADR-007](0007-stack-tecnologico.md) (fila del backend y migraciones), [ADR-013](0013-archivos-y-despliegue.md) (despliegue del backend) y [ADR-015](0015-estrategia-de-rendimiento.md) (reglas del backend)
 

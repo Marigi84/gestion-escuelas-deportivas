@@ -1,6 +1,6 @@
 # ADR-007: Stack tecnológico
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. El backend y las migraciones los modifica [ADR-016](0016-backend-nestjs-en-vercel.md).
 - **Fecha:** 2026-11-26 (aceptada el 2026-11-27)
 
 ## Contexto
