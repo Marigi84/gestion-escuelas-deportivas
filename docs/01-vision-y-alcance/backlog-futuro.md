@@ -13,7 +13,7 @@ Funcionalidades identificadas que quedan fuera de la v1.0:
 | Autorizaciones digitales | Firmas de tutores para viajes y actividades |
 | Notificaciones | Avisos automáticos por correo (deuda, vencimientos) y push; en la v1.0 hay correos transaccionales y mensajes que escribe el administrador (RN-65 a RN-67) |
 | Aplicación móvil nativa | La v1.0 es PWA |
-| Planes comerciales | Para instituciones externas |
+| Planes gratis y pago | Gratis: la app en el celular, con copias en el celular o en Google Drive, un administrador y sin portal. Pago: suscripción con servidor, varios administradores y portal de familias. La escuela siempre puede exportar todos sus datos. Se instala como PWA y se cobra por la web ([#119](https://github.com/Marigi84/gestion-escuelas-deportivas/issues/119)) |
 | Sección de profesores | Acceso de profesores, por ejemplo para ver la lista de su categoría |
 | Cambios de grupo | Gestión de los cambios de grupo que decide el profesor |
 | Otros descuentos y becas | En la v1.0 solo existe el descuento por hermanos |
