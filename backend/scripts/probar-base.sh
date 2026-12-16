@@ -4,9 +4,9 @@
 # Falla (código distinto de 0) si una migración falla o si alguna prueba da MAL.
 set -euo pipefail
 R="$(cd "$(dirname "$0")/.." && pwd)"
-MIG="$R/src/main/resources/db/migration"
-DEMO="$R/src/main/resources/db/datos-prueba/V100__datos_ficticios.sql"
-PRU="$R/src/test/resources/db"
+MIG="$R/db/migraciones"
+DEMO="$R/db/datos-prueba/V100__datos_ficticios.sql"
+PRU="$R/db/pruebas"
 CLAVE_OWNER="prueba-owner-$RANDOM"
 CLAVE_APP="prueba-app-$RANDOM"
 fallas=0

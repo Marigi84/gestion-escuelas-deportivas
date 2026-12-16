@@ -41,8 +41,8 @@ Para que nada llegue a `main` sin pasar la integración continua, estos checks d
 |---|---|---|
 | `Aplicación web - compilación y pruebas` | `app.yml` | Lint, compilación, Vitest y pruebas de punta a punta del frontend. |
 | `Base de datos - pruebas SQL` | `base-de-datos.yml` | Migraciones desde cero y pruebas SQL de restricciones, seguridad y anonimización. |
-| `Backend - compilación, pruebas y análisis estático` | `backend.yml` | `./mvnw verify`: compilación estricta, pruebas unitarias y de integración, SpotBugs. |
-| `Backend - imagen sin privilegios` | `backend.yml` | Hadolint y que la imagen Docker no corra como root (RNF-30). |
+| `Backend - compilación, pruebas y análisis estático` | `backend.yml` | Tipos, ESLint, compilación y pruebas unitarias y de integración con cobertura. |
+| `Backend - migraciones, esquema de Prisma y dependencias` | `backend.yml` | Migraciones con Flyway sobre una base vacía, que `prisma/schema.prisma` coincida con ellas y dependencias de producción sin vulnerabilidades altas. Reemplaza al check `Backend - imagen sin privilegios` desde ADR-016. |
 
 Cómo activarlos (lo hace quien administra el repositorio; no se configura desde el código). Hay que haber corrido cada workflow al menos una vez para que GitHub ofrezca el nombre del check:
 

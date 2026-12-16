@@ -33,7 +33,7 @@ La selección definitiva se formaliza en la etapa de arquitectura (ver [ADR](doc
 ```
 docs/        Documentación del proyecto (MkDocs)
 frontend/    Aplicación web (pendiente)
-backend/     API (pendiente)
+backend/     API en NestJS, migraciones SQL y pruebas de la base
 .github/     Plantillas de issues y PR, workflows de CI
 ```
 

@@ -1,5 +1,6 @@
-# Entorno local de desarrollo de SportGestor (#35): base de datos, almacenamiento de archivos y backend.
-# Uso: copiar .env.example a .env y correr `docker compose up -d --build`. Ver backend/README.md.
+# Entorno local de desarrollo de SportGestor (#35): base de datos, migraciones y almacenamiento de archivos.
+# El backend corre con Node en la máquina (ADR-016). Uso: copiar .env.example a .env y correr
+# `docker compose up -d`. Ver backend/README.md.
 # Solo para desarrollo: las credenciales vienen de .env (que git ignora) y los puertos quedan
 # publicados únicamente en 127.0.0.1.
 name: sportgestor
@@ -46,22 +47,22 @@ services:
       retries: 20
       start_period: 10s
 
-  backend:
-    build:
-      context: ./backend
+  # Aplica las migraciones y los datos ficticios (V100) con Flyway, como gestion_owner, y termina.
+  migraciones:
+    image: flyway/flyway:12
     depends_on:
       base:
         condition: service_healthy
+    command: ["migrate"]
     environment:
-      SPRING_PROFILES_ACTIVE: local
-      # Dentro de la red de Compose la base se llama "base" (no localhost).
-      DB_URL: jdbc:postgresql://base:5432/${DB_NOMBRE:-gestion}
-      DB_APP_USER: ${DB_APP_USER:-gestion_app}
-      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Falta DB_APP_PASSWORD en .env}
-      DB_OWNER_USER: ${DB_OWNER_USER:-gestion_owner}
-      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Falta DB_OWNER_PASSWORD en .env}
-    ports:
-      - "127.0.0.1:${BACKEND_PUERTO:-8080}:8080"
+      FLYWAY_URL: jdbc:postgresql://base:5432/${DB_NOMBRE:-gestion}
+      FLYWAY_USER: ${DB_OWNER_USER:-gestion_owner}
+      FLYWAY_PASSWORD: ${DB_OWNER_PASSWORD:?Falta DB_OWNER_PASSWORD en .env}
+      FLYWAY_LOCATIONS: filesystem:/flyway/db/migraciones,filesystem:/flyway/db/datos-prueba
+      FLYWAY_VALIDATE_MIGRATION_NAMING: "true"
+    volumes:
+      - ./backend/db:/flyway/db:ro
+    restart: "no"
 
 volumes:
   datos-base:

@@ -1,14 +1,17 @@
-# Maven
-target/
-!.mvn/wrapper/maven-wrapper.properties
+# Dependencias y compilación
+node_modules/
+dist/
+coverage/
+
+# Cliente de Prisma generado (se genera en cada compilación)
+src/generado/
 
 # Variables de entorno locales (nunca al repositorio)
 .env
 
+# Vercel
+.vercel/
+
 # IDE
 .idea/
 .vscode/
-*.iml
-.classpath
-.project
-.settings/

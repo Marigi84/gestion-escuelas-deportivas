@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Cambiado
+- El esqueleto del backend pasa de Spring Boot a NestJS con Prisma: salud de la API, errores en Problem Details, hora de Argentina y acceso a la base con la escuela fijada en cada transacción. Las migraciones se mudan a `backend/db` y se aplican con Flyway por línea de comandos; el esquema de Prisma se lee de la base y la integración continua verifica que coincida. Docker Compose ya no corre el backend, y el check `Backend - imagen sin privilegios` se reemplaza por `Backend - migraciones, esquema de Prisma y dependencias`.
 - El backend pasa de Spring Boot a NestJS con Prisma, desplegado en Vercel (ADR-016). Se mantienen las sesiones en el servidor, la seguridad por filas y las migraciones SQL con Flyway. Se actualizan la arquitectura, los proveedores, el plan de pruebas, los riesgos (R-13 cerrado, R-18 y R-19 nuevos), la EDT y las estimaciones.
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 

@@ -173,9 +173,9 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 
 | Archivo | Casos | Resultado |
 |---|---|---|
-| [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/test/resources/db/pruebas-seguridad.sql) | 33 | Pasan los 33 |
-| [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/test/resources/db/pruebas-anonimizacion.sql) | 20 | Pasan los 20 |
-| [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/test/resources/db/pruebas-restricciones.sql), con V5 a V8 aplicadas | 34 | Pasan los 34 |
+| [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-seguridad.sql) | 33 | Pasan los 33 |
+| [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-anonimizacion.sql) | 20 | Pasan los 20 |
+| [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-restricciones.sql), con V5 a V8 aplicadas | 34 | Pasan los 34 |
 
 | Grupo | Casos |
 |---|---|
