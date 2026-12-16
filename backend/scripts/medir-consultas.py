@@ -1,7 +1,7 @@
 """Mide las consultas frecuentes del modelo con EXPLAIN (ANALYZE, BUFFERS).
 
 Se usa sobre una base con las migraciones V1 a V4 y los datos de
-src/test/resources/db/volumen-referencia.sql. La conexión se toma de las
+db/pruebas/volumen-referencia.sql. La conexión se toma de las
 variables de entorno de psql (PGHOST, PGPORT, PGDATABASE, PGUSER).
 
 Uso: python3 medir-consultas.py etiqueta salida.json

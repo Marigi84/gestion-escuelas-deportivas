@@ -1017,7 +1017,7 @@ erDiagram
 
 ## 5. Migraciones
 
-El modelo se crea con migraciones de Flyway, en [`backend/src/main/resources/db`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/src/main/resources/db), que se probaron sobre una base vacía de PostgreSQL 16:
+El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migraciones`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/migraciones), que se probaron sobre una base vacía de PostgreSQL 16:
 
 | Versión | Contenido |
 |---|---|

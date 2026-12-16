@@ -1,8 +1,10 @@
 name: Backend
 
-# Integración continua del backend (#33, #34): en cada PR que lo toca compila, corre el análisis estático
-# (SpotBugs y compilador con -Xlint:all -Werror), las pruebas unitarias y de integración (Testcontainers),
-# y verifica que la imagen Docker no corra como root (RNF-30). Las pruebas SQL de la base están en base-de-datos.yml.
+# Integración continua del backend (ADR-016). En cada PR que lo toca:
+# - compila TypeScript, corre ESLint y las pruebas unitarias y de integración (Testcontainers);
+# - aplica las migraciones con Flyway sobre una base vacía, como en producción, verifica que
+#   prisma/schema.prisma coincida con esa base y revisa las dependencias de producción.
+# Las pruebas SQL de la base están en base-de-datos.yml.
 on:
   push:
     branches: [main]
@@ -27,9 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       toca: ${{ steps.filtro.outputs.toca }}
-    defaults:
-      run:
-        working-directory: .
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,43 +53,87 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: 25
-          cache: maven
-          cache-dependency-path: backend/pom.xml
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      # Compila con -Xlint:all -Werror, corre las pruebas *Test y *IT (Testcontainers usa el Docker del runner)
-      # y por último SpotBugs; cualquier hallazgo hace fallar el job.
-      - name: Compilación, pruebas y análisis estático
-        run: ./mvnw -B verify
+      - name: Dependencias
+        run: npm ci
 
-  imagen:
-    name: Backend - imagen sin privilegios
+      - name: Tipos (genera el cliente de Prisma y compila sin emitir)
+        run: npm run typecheck
+
+      - name: Análisis estático (ESLint)
+        run: npm run lint
+
+      - name: Compilación
+        run: npm run build
+
+      # Unitarias e integración, con cobertura. Testcontainers usa el Docker del runner.
+      - name: Pruebas
+        run: npm run test:todo
+
+  migraciones:
+    name: Backend - migraciones, esquema de Prisma y dependencias
     needs: cambios
     if: needs.cambios.outputs.toca == 'true'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gestion
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
 
-      - name: Análisis del Dockerfile (Hadolint)
-        run: docker run --rm -i hadolint/hadolint < backend/Dockerfile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Construir la imagen
-        run: docker build --tag sportgestor-backend:ci backend
+      - name: Usuarios de la base
+        run: psql -d gestion -v ON_ERROR_STOP=1 -v base=gestion -v clave_owner=ci-dueno -v clave_app=ci-app -f scripts/crear-usuarios.sql
 
-      - name: Verificar que no corre como root
+      # Las mismas migraciones y la misma herramienta que en producción, sin los datos ficticios.
+      - name: Migraciones con Flyway
+        env:
+          FLYWAY_URL: jdbc:postgresql://localhost:5432/gestion
+          FLYWAY_USER: gestion_owner
+          FLYWAY_PASSWORD: ci-dueno
+        run: scripts/migrar.sh
+
+      - name: Dependencias
+        run: npm ci
+
+      # Si alguien cambia una migración y no vuelve a leer la base, el esquema de Prisma queda viejo.
+      - name: El esquema de Prisma coincide con la base
+        env:
+          DATABASE_URL_DUENO: postgresql://gestion_owner:ci-dueno@localhost:5432/gestion
         run: |
-          usuario="$(docker inspect --format '{{.Config.User}}' sportgestor-backend:ci)"
-          echo "Usuario configurado en la imagen: '${usuario}'"
-          if [ -z "${usuario}" ] || [ "${usuario}" = "0" ] || [ "${usuario}" = "root" ] || [[ "${usuario}" == 0:* ]] || [[ "${usuario}" == root:* ]]; then
-            echo "::error::La imagen corre como root (RNF-30)."
+          npm run prisma:leer-base
+          if ! git diff --exit-code -- prisma/schema.prisma; then
+            echo "::error::prisma/schema.prisma no coincide con las migraciones. Correr npm run prisma:leer-base y subir el cambio."
             exit 1
           fi
-          uid="$(docker run --rm --entrypoint id sportgestor-backend:ci -u)"
-          echo "UID efectivo dentro del contenedor: ${uid}"
-          if [ "${uid}" = "0" ]; then
-            echo "::error::El contenedor se ejecuta con UID 0 (RNF-30)."
-            exit 1
-          fi
+
+      - name: Dependencias de producción sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high

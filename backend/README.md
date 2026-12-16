@@ -1,118 +1,124 @@
 # Backend
 
-API REST de SportGestor: Java 25, Spring Boot 4.2, Spring Data JPA, PostgreSQL 16 y Flyway ([ADR-007](../docs/adr/0007-stack-tecnologico.md)). Hoy es el esqueleto: arranca, aplica las migraciones, expone la salud y responde errores con Problem Details. La autenticación llega en el Sprint 3 ([roadmap](../docs/gestion/roadmap.md)).
+API REST de SportGestor: Node.js 24, NestJS 12, Prisma 7 y PostgreSQL 16, desplegada en Vercel como una función ([ADR-016](../docs/adr/0016-backend-nestjs-en-vercel.md)). Hoy es el esqueleto: arranca, expone la salud, responde errores con Problem Details y trae el acceso a la base con la escuela fijada en cada transacción. La autenticación llega en el Sprint 3 ([roadmap](../docs/gestion/roadmap.md)).
 
 ## Requisitos
 
-- **JDK 25** (por ejemplo Temurin 25).
-- **Docker**, para las pruebas de integración (Testcontainers levanta un `postgres:16`).
-- Maven no hace falta instalarlo: se usa el Maven Wrapper. En Linux y macOS, `./mvnw`; en Windows, `mvnw.cmd`.
+- **Node.js 24** (LTS) con npm.
+- **Docker**, para la base local, las migraciones con Flyway y las pruebas de integración (Testcontainers levanta un `postgres:16`). En Windows, **Docker Desktop** con WSL 2 activado.
 
-## Pruebas
+## Primeros pasos
 
-Desde la carpeta `backend/`:
+Desde la raíz del repositorio:
 
-```bash
-./mvnw verify        # Windows: mvnw.cmd verify
-```
-
-- `verify` también corre el análisis estático: el compilador con `-Xlint:all -Werror` (cualquier advertencia falla) y [SpotBugs](https://spotbugs.github.io/) con umbral medio. En GitHub lo ejecuta el workflow [`backend.yml`](../.github/workflows/backend.yml), que además verifica que la imagen Docker no corra como root.
-- Las pruebas `*Test` son unitarias y no necesitan base de datos.
-- Las pruebas `*IT` son de integración: levantan PostgreSQL 16 con Testcontainers, crean los usuarios con [`scripts/crear-usuarios.sql`](scripts/crear-usuarios.sql), arrancan Spring con el perfil `prueba` y verifican las migraciones, los permisos de `gestion_app`, la salud y el UTF-8.
-
-## Perfiles
-
-| Perfil | Uso | Flyway carga |
-|---|---|---|
-| `local` | Desarrollo en la máquina de cada persona. Lee las variables también de un archivo `.env`. | `db/migration` y `db/datos-prueba` (V100) |
-| `prueba` | Pruebas automáticas con Testcontainers. | `db/migration` y `db/datos-prueba` (V100) |
-| `produccion` | Servidor real. | Solo `db/migration` |
-
-El perfil se elige con `SPRING_PROFILES_ACTIVE`. No hay perfil por defecto: sin perfil o sin alguna variable, la aplicación no arranca y lo dice en el error.
-
-## Variables de entorno
-
-Ninguna credencial ni dirección está en el repositorio. Para desarrollo local se copia [`.env.example`](.env.example) a `.env` (git lo ignora) y se ajusta.
-
-| Variable | Qué es |
-|---|---|
-| `DB_URL` | Dirección JDBC de la base, por ejemplo `jdbc:postgresql://localhost:5432/gestion`. |
-| `DB_APP_USER` | Usuario con el que la aplicación consulta la base: `gestion_app`. |
-| `DB_APP_PASSWORD` | Contraseña de `gestion_app`. |
-| `DB_OWNER_USER` | Usuario con el que Flyway migra: `gestion_owner`. |
-| `DB_OWNER_PASSWORD` | Contraseña de `gestion_owner`. |
-| `SPRING_PROFILES_ACTIVE` | `local`, `prueba` o `produccion`. |
-
-Antes de la primera migración hay que crear esos dos usuarios una vez por servidor con [`scripts/crear-usuarios.sql`](scripts/crear-usuarios.sql). Los detalles están en [`src/main/resources/db/README.md`](src/main/resources/db/README.md).
-
-Para correr la aplicación a mano (con una base ya preparada y el `.env` completo):
+1. Copiar los archivos de variables:
+   - Linux y macOS: `cp .env.example .env` y `cp backend/.env.example backend/.env`
+   - Windows: `copy .env.example .env` y `copy backend\.env.example backend\.env`
+2. Levantar la base, aplicar las migraciones y el almacenamiento: `docker compose up -d`.
+3. Instalar y arrancar el backend:
 
 ```bash
-SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
+cd backend
+npm install
+npm run dev        # recompila solo al guardar
 ```
 
-El entorno completo con un solo comando está en la sección siguiente.
+4. Comprobar que funciona: `http://localhost:3000/api/v1/salud` responde `{"estado":"UP"}`.
 
-## Entorno local con Docker
-
-Con [Docker Compose](../compose.yaml), en la raíz del repositorio, se levanta todo el entorno de desarrollo sin instalar PostgreSQL ni el JDK: la base, el almacenamiento de archivos y el backend. Solo hace falta Docker (en Windows, **Docker Desktop** con WSL 2 activado).
-
-| Servicio | Qué es | Puerto en tu máquina |
-|---|---|---|
-| `base` | PostgreSQL 16 con la base `gestion`. La primera vez crea `gestion_owner` y `gestion_app` ejecutando [`scripts/crear-usuarios.sql`](scripts/crear-usuarios.sql) (el mismo script de siempre, vía [`scripts/docker/iniciar-base.sh`](scripts/docker/iniciar-base.sh)). | `5432` |
-| `almacenamiento` | Almacenamiento compatible con S3 (SeaweedFS) con el bucket `gestion-archivos` ya creado. El backend todavía no lo usa: llega en el Sprint 3. | `8333` |
-| `backend` | Esta aplicación, construida con el [`Dockerfile`](Dockerfile) y el perfil `local`. Flyway aplica V1 a V9 y los datos ficticios V100. | `8080` |
-
-Los puertos se publican solo en `127.0.0.1`: no quedan visibles para otras máquinas de la red.
-
-**Pasos** (desde la raíz del repositorio):
-
-1. Copiar el archivo de variables:
-   - Linux y macOS: `cp .env.example .env`
-   - Windows (PowerShell o CMD): `copy .env.example .env`
-2. Levantar el entorno: `docker compose up -d --build` (la primera vez tarda unos minutos porque descarga imágenes y dependencias).
-3. Comprobar que funciona: `curl http://localhost:8080/actuator/health` debe responder `{"status":"UP"...}`. En Windows con PowerShell se puede usar `curl.exe` o abrir esa dirección en el navegador.
-
-**Comandos útiles**
+## Comandos
 
 | Comando | Para qué |
 |---|---|
-| `docker compose ps` | Ver el estado y la salud de los servicios. |
-| `docker compose logs -f backend` | Seguir los registros del backend. |
-| `docker compose up -d --build backend` | Reconstruir y reiniciar solo el backend después de cambiar código. |
+| `npm run dev` | Arranca la API en modo desarrollo, leyendo `backend/.env`. |
+| `npm test` | Pruebas unitarias. No necesitan base. |
+| `npm run test:integracion` | Pruebas de integración. Levantan PostgreSQL 16 con Testcontainers, crean los usuarios y aplican las migraciones y los datos ficticios. |
+| `npm run test:todo` | Todas las pruebas, con el informe de cobertura en `coverage/`. |
+| `npm run lint` | Análisis estático con ESLint y reglas que usan los tipos. |
+| `npm run typecheck` | Genera el cliente de Prisma y verifica los tipos. |
+| `npm run build` | Compila a `dist/`. |
+| `npm run prisma:leer-base` | Vuelve a leer el esquema de la base (ver más abajo). |
+
+En GitHub los corre el workflow [`backend.yml`](../.github/workflows/backend.yml).
+
+## Variables de entorno
+
+Ninguna credencial ni dirección está en el repositorio. En desarrollo van en `backend/.env`, copiado de [`.env.example`](.env.example) (git lo ignora). En Vercel se cargan en la configuración del proyecto.
+
+| Variable | Qué es |
+|---|---|
+| `ENTORNO` | `local`, `prueba` o `produccion`. |
+| `DATABASE_URL` | Conexión como `gestion_app`, el usuario al que se le aplica la seguridad por filas. En Neon, la dirección del grupo de conexiones (con `-pooler`) y `?sslmode=require`. |
+| `DATABASE_URL_DUENO` | Conexión como `gestion_owner`. Solo para `npm run prisma:leer-base`; el backend nunca la usa. |
+| `PORT` | Puerto local. Por defecto, 3000. |
+
+Si falta una variable o no es válida, la API no arranca y el error dice cuál es.
+
+## Base de datos
+
+- **El esquema lo crean solo las migraciones SQL** de [`db/migraciones`](db/migraciones), aplicadas con Flyway por línea de comandos como `gestion_owner` ([`scripts/migrar.sh`](scripts/migrar.sh)). Prisma no crea ni cambia tablas: nunca se usa `prisma migrate`. Los detalles están en [`db/README.md`](db/README.md).
+- **Prisma lee la base.** [`prisma/schema.prisma`](prisma/schema.prisma) se genera con `npm run prisma:leer-base` desde una base migrada, y no se edita a mano. Al agregar una migración, se aplica y se vuelve a leer la base. La integración continua falla si el esquema no coincide con las migraciones.
+- **La escuela en cada transacción.** Las tablas con escuela se consultan solo con `baseDeDatos.enEscuela({ escuelaId, usuarioId }, (tx) => ...)`. Abre una transacción y fija la escuela y el usuario con `set_config(..., true)`, que dura solo esa transacción y funciona con el grupo de conexiones de Neon. Fuera de `enEscuela` la base no devuelve filas de esas tablas.
+
+Para aplicar las migraciones en un servidor (por ejemplo, Neon) se usa la conexión directa, sin `-pooler`:
+
+```bash
+FLYWAY_URL="jdbc:postgresql://<servidor>/gestion?sslmode=require" FLYWAY_USER=gestion_owner FLYWAY_PASSWORD=... \
+  backend/scripts/migrar.sh
+```
+
+## Entorno local con Docker
+
+[`compose.yaml`](../compose.yaml), en la raíz del repositorio, levanta lo que el backend necesita. El backend corre con Node en tu máquina.
+
+| Servicio | Qué es | Puerto en tu máquina |
+|---|---|---|
+| `base` | PostgreSQL 16 con la base `gestion`. La primera vez crea `gestion_owner` y `gestion_app` con [`scripts/crear-usuarios.sql`](scripts/crear-usuarios.sql). | `5432` |
+| `migraciones` | Flyway: aplica V1 a V9 y los datos ficticios V100, y termina. | — |
+| `almacenamiento` | Almacenamiento compatible con S3 (SeaweedFS) con el bucket `gestion-archivos`. El backend todavía no lo usa: llega en el Sprint 3. | `8333` |
+
+| Comando | Para qué |
+|---|---|
+| `docker compose ps -a` | Ver el estado de los servicios. `migraciones` termina con código 0 cuando aplicó todo. |
+| `docker compose logs migraciones` | Ver qué migraciones aplicó Flyway. |
+| `docker compose up -d migraciones` | Aplicar una migración nueva. |
 | `docker compose down` | Apagar el entorno conservando los datos. |
-| `docker compose down -v` | Apagar y **borrar** los datos (base y archivos). La próxima vez se crea una base nueva con los usuarios, las migraciones y los datos ficticios. |
+| `docker compose down -v` | Apagar y **borrar** los datos. La próxima vez se crea una base nueva. |
 
 Notas:
 
+- Los puertos se publican solo en `127.0.0.1`: no quedan visibles para otras máquinas de la red.
 - Los usuarios de la base se crean solo cuando el volumen está vacío. Si cambiás las contraseñas en `.env` con datos ya creados, hay que correr `docker compose down -v`.
-- Si un puerto ya está ocupado (por ejemplo otro PostgreSQL en el `5432`), cambialo en `.env` con `BASE_PUERTO`, `S3_PUERTO` o `BACKEND_PUERTO`.
-- Para trabajar desde el IDE con el backend fuera de Docker, alcanza con levantar solo la base y el almacenamiento (`docker compose up -d base almacenamiento`) y copiar [`.env.example`](.env.example) de esta carpeta a `backend/.env` (usa `localhost`).
-- Las variables `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY` y `S3_SECRET_KEY` del `.env` de la raíz las usa `almacenamiento`; el backend aún no las lee.
-- **Por qué SeaweedFS.** MinIO dejó de publicar imágenes Docker de su edición comunitaria en 2025; SeaweedFS está activamente mantenido, tiene licencia Apache 2.0, una imagen oficial en Docker Hub (`chrislusf/seaweedfs`) y con `weed mini` levanta un S3 completo y crea el bucket al arrancar.
-- Las claves de `.env.example` son solo para desarrollo. Nunca se usan en un servidor real ni se suben credenciales al repositorio.
+- Si un puerto ya está ocupado, cambialo en `.env` con `BASE_PUERTO` o `S3_PUERTO`, y también en `backend/.env`.
+- **Por qué SeaweedFS.** MinIO dejó de publicar imágenes Docker de su edición comunitaria en 2025. SeaweedFS tiene licencia Apache 2.0 y una imagen oficial, y con `weed mini` levanta un S3 completo.
+- Las claves de los `.env.example` son solo para desarrollo.
 
 ## Convenciones del esqueleto
 
-- **Hora.** El servidor y la JVM trabajan en UTC. La fecha del negocio sale de `RelojDeNegocio.hoy()`, que usa la zona `America/Argentina/Buenos_Aires`; no se usa `LocalDate.now()` suelto.
-- **Errores.** Problem Details (RFC 9457, `application/problem+json`) con títulos en español. Una regla de negocio no cumplida se lanza con `ReglaDeNegocioException(codigo, mensaje)` y se responde 422 con la propiedad `codigo`.
-- **JPA.** `ddl-auto=validate` y `open-in-view=false`: el esquema lo crea solo Flyway.
-- **Salud.** `GET /actuator/health` es lo único que expone Actuator.
-- **Tareas programadas.** Están activadas (`@EnableScheduling`); todavía no hay ninguna.
+- **Hora.** El servidor trabaja en UTC. La fecha del negocio sale de `RelojDeNegocio.hoy()`, con la zona `America/Argentina/Buenos_Aires` (RNF-24). No se usa `new Date()` suelto para fechas del negocio.
+- **Errores.** Problem Details (RFC 9457, `application/problem+json`) con títulos en español. Una regla de negocio no cumplida se lanza con `new ReglaDeNegocioError(codigo, mensaje)` y se responde 422 con la propiedad `codigo`. Un error inesperado responde 500 sin mostrar detalles internos.
+- **Rutas.** Todas bajo `/api/v1` (ADR-014). `GET /api/v1/salud` consulta la base y responde `{"estado":"UP"}`.
+- **Tareas programadas.** No hay procesos en segundo plano: cada tarea será una ruta protegida con un secreto, que GitHub Actions llama según un horario (ADR-016).
 
 ## Estructura
 
-El código se organiza por módulo de negocio, no por capas técnicas. Cada módulo tendrá dentro sus propios controladores, servicios y repositorios.
+El código se organiza por módulo de negocio, no por capas técnicas.
 
 ```
-src/main/java/ar/com/sportgestor/
-  AplicacionSportGestor.java
-  comun/     configuración, reloj de negocio, manejo de errores
-  sesion/    controlador provisorio de la sesión (hasta el Sprint 3)
-src/main/resources/
-  application.yml, application-<perfil>.yml
-  db/migration/        migraciones V1 a V9
-  db/datos-prueba/     datos ficticios (V100), solo local y prueba
-scripts/               usuarios de la base, pruebas SQL y arranque de la base en Docker
-Dockerfile             imagen del backend (usuario sin privilegios)
+src/
+  main.ts                    punto de entrada (Vercel lo detecta solo)
+  app.module.ts              módulo raíz
+  configurar-aplicacion.ts   prefijo /api/v1 y filtro de errores
+  comun/                     configuración, base de datos, reloj de negocio y errores
+  salud/                     salud de la API
+  sesion/                    sesión provisoria (hasta el Sprint 3)
+  generado/                  cliente de Prisma (se genera; git lo ignora)
+test/
+  unitarias/                 sin base
+  integracion/               con PostgreSQL 16 en Testcontainers
+prisma/schema.prisma         modelo leído de la base
+db/
+  migraciones/               V1 a V9, en SQL
+  datos-prueba/              datos ficticios (V100), solo local y pruebas
+  pruebas/                   pruebas SQL de la base y datos de volumen
+scripts/                     usuarios de la base, migraciones, pruebas SQL y lectura del esquema
 ```

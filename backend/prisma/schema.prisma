@@ -1,0 +1,637 @@
+// Generado con `npm run prisma:leer-base` (prisma db pull más los ajustes de scripts/leer-base.mjs).
+// No se edita a mano: si cambia el esquema, se escribe una migración SQL nueva y se vuelve a leer la base.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generado/prisma"
+  previewFeatures = ["partialIndexes"]
+  moduleFormat    = "cjs"
+  runtime         = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model acceso_soporte {
+  id         BigInt    @id @default(autoincrement())
+  usuario_id BigInt
+  escuela_id BigInt
+  inicio     DateTime  @db.Timestamptz(6)
+  fin        DateTime? @db.Timestamptz(6)
+  escuela    escuela   @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario    usuario   @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ajuste {
+  id               BigInt   @id @default(autoincrement())
+  escuela_id       BigInt
+  cuota_id         BigInt
+  realizado_en     DateTime @db.Timestamptz(6)
+  realizado_por    BigInt
+  importe_anterior Decimal  @db.Decimal(12, 2)
+  importe_nuevo    Decimal  @db.Decimal(12, 2)
+  motivo           String   @db.VarChar(200)
+  cuota            cuota    @relation(fields: [escuela_id, cuota_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  usuario          usuario  @relation(fields: [realizado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([escuela_id, cuota_id, realizado_en], map: "ix_ajuste_cuota")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model alumno {
+  id                  BigInt                @id @default(autoincrement())
+  escuela_id          BigInt
+  dni                 String                @db.VarChar(12)
+  nombre              String                @db.VarChar(60)
+  apellido            String                @db.VarChar(60)
+  fecha_nacimiento    DateTime              @db.Date
+  domicilio           String                @db.VarChar(200)
+  escuela_asiste      String?               @db.VarChar(120)
+  observaciones       String?
+  grupo_familiar_id   BigInt?
+  escuela             escuela               @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grupo_familiar      grupo_familiar?       @relation(fields: [escuela_id, grupo_familiar_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  alumno_tutor        alumno_tutor[]
+  cuota               cuota[]
+  datos_salud         datos_salud?
+  inscripcion_evento  inscripcion_evento[]
+  pago                pago[]
+  pedido_indumentaria pedido_indumentaria[]
+  permanencia         permanencia[]
+  preinscripcion      preinscripcion?
+
+  @@unique([escuela_id, dni])
+  @@unique([escuela_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model alumno_tutor {
+  alumno_id  BigInt
+  tutor_id   BigInt
+  escuela_id BigInt
+  parentesco String @db.VarChar(30)
+  alumno     alumno @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tutor      tutor  @relation(fields: [tutor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([alumno_id, tutor_id])
+  @@index([tutor_id], map: "ix_alumno_tutor_tutor")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model auditoria {
+  id         BigInt   @id @default(autoincrement())
+  fecha      DateTime @db.Timestamptz(6)
+  usuario_id BigInt?
+  escuela_id BigInt?
+  entidad    String   @db.VarChar(40)
+  entidad_id String   @db.VarChar(40)
+  accion     String   @db.VarChar(40)
+  detalle    Json?
+  escuela    escuela? @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario    usuario? @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model configuracion {
+  escuela_id            BigInt                  @id
+  logo_ruta             String?                 @db.VarChar(255)
+  color_primario        String?                 @db.VarChar(7)
+  color_secundario      String?                 @db.VarChar(7)
+  telefono              String?                 @db.VarChar(30)
+  mail                  String?                 @db.VarChar(120)
+  direccion             String?                 @db.VarChar(200)
+  dia_vencimiento       Int                     @db.SmallInt
+  descuento_hermanos    Decimal                 @db.Decimal(5, 2)
+  escuela               escuela                 @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  configuracion_recargo configuracion_recargo[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model configuracion_recargo {
+  escuela_id    BigInt
+  escalon       Int           @db.SmallInt
+  porcentaje    Decimal       @db.Decimal(5, 2)
+  dia           Int?          @db.SmallInt
+  configuracion configuracion @relation(fields: [escuela_id], references: [escuela_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([escuela_id, escalon])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cuota {
+  id               BigInt       @id @default(autoincrement())
+  escuela_id       BigInt
+  mes_id           BigInt
+  alumno_id        BigInt
+  generada_en      DateTime     @db.Timestamptz(6)
+  monto            Decimal      @db.Decimal(12, 2)
+  descuento        Decimal      @db.Decimal(5, 2)
+  estado           String       @db.VarChar(20)
+  anulada_por      BigInt?
+  anulada_en       DateTime?    @db.Timestamptz(6)
+  motivo_anulacion String?      @db.VarChar(200)
+  ajuste           ajuste[]
+  usuario          usuario?     @relation(fields: [anulada_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  alumno           alumno       @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  mes              mes          @relation(fields: [escuela_id, mes_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  imputacion       imputacion[]
+  recargo          recargo[]
+
+  @@unique([alumno_id, mes_id, generada_en])
+  @@unique([escuela_id, id])
+  @@unique([alumno_id, mes_id], map: "ux_cuota_vigente", where: raw("((estado)::text = 'vigente'::text)"))
+  @@index([escuela_id, mes_id], map: "ix_cuota_mes")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model datos_salud {
+  alumno_id           BigInt  @id
+  escuela_id          BigInt
+  alergias            String?
+  condiciones_medicas String?
+  apto_medico_ruta    String? @db.VarChar(255)
+  alumno              alumno  @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, alumno_id], map: "datos_salud_escuela_alumno")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model devolucion {
+  id                                         BigInt             @id @default(autoincrement())
+  escuela_id                                 BigInt
+  pago_id                                    BigInt
+  forma_pago_id                              Int                @db.SmallInt
+  fecha_devolucion                           DateTime           @db.Date
+  importe                                    Decimal            @db.Decimal(12, 2)
+  motivo                                     String             @db.VarChar(200)
+  registrada_por                             BigInt
+  registrada_en                              DateTime           @db.Timestamptz(6)
+  estado                                     String             @db.VarChar(20)
+  anulada_por                                BigInt?
+  anulada_en                                 DateTime?          @db.Timestamptz(6)
+  motivo_anulacion                           String?            @db.VarChar(200)
+  usuario_devolucion_anulada_porTousuario    usuario?           @relation("devolucion_anulada_porTousuario", fields: [anulada_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  escuela_forma_pago                         escuela_forma_pago @relation(fields: [escuela_id, forma_pago_id], references: [escuela_id, forma_pago_id], onDelete: NoAction, onUpdate: NoAction)
+  pago                                       pago               @relation(fields: [escuela_id, pago_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_devolucion_registrada_porTousuario usuario            @relation("devolucion_registrada_porTousuario", fields: [registrada_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([escuela_id, pago_id], map: "ix_devolucion_pago")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model disciplina {
+  id                 Int                  @id @default(autoincrement()) @db.SmallInt
+  nombre             String               @unique @db.VarChar(60)
+  escuela_disciplina escuela_disciplina[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model escuela {
+  id                 BigInt               @id @default(autoincrement())
+  nombre             String               @db.VarChar(120)
+  estado             String               @db.VarChar(20)
+  fecha_alta         DateTime             @db.Date
+  fecha_baja         DateTime?            @db.Date
+  codigo             String               @unique(map: "escuela_codigo_uk") @db.VarChar(40)
+  acceso_soporte     acceso_soporte[]
+  alumno             alumno[]
+  auditoria          auditoria[]
+  configuracion      configuracion?
+  escuela_disciplina escuela_disciplina[]
+  escuela_forma_pago escuela_forma_pago[]
+  evento             evento[]
+  grupo_familiar     grupo_familiar[]
+  mes                mes[]
+  monto_cuota        monto_cuota[]
+  numerador_recibo   numerador_recibo?
+  preinscripcion     preinscripcion[]
+  usuario_escuela    usuario_escuela[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model escuela_disciplina {
+  escuela_id    BigInt
+  disciplina_id Int        @db.SmallInt
+  disciplina    disciplina @relation(fields: [disciplina_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  escuela       escuela    @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([escuela_id, disciplina_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model escuela_forma_pago {
+  escuela_id    BigInt
+  forma_pago_id Int          @db.SmallInt
+  habilitada    Boolean      @default(true)
+  devolucion    devolucion[]
+  escuela       escuela      @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  forma_pago    forma_pago   @relation(fields: [forma_pago_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  operacion     operacion[]
+
+  @@id([escuela_id, forma_pago_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model evento {
+  id                 BigInt               @id @default(autoincrement())
+  escuela_id         BigInt
+  nombre             String               @db.VarChar(120)
+  fecha              DateTime             @db.Date
+  descripcion        String?
+  precio             Decimal              @db.Decimal(12, 2)
+  escuela            escuela              @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  inscripcion_evento inscripcion_evento[]
+
+  @@unique([escuela_id, id])
+}
+
+model flyway_schema_history {
+  installed_rank Int      @id(map: "flyway_schema_history_pk")
+  version        String?  @db.VarChar(50)
+  description    String   @db.VarChar(200)
+  type           String   @db.VarChar(20)
+  script         String   @db.VarChar(1000)
+  checksum       Int?
+  installed_by   String   @db.VarChar(100)
+  installed_on   DateTime @default(now()) @db.Timestamp(6)
+  execution_time Int
+  success        Boolean
+
+  @@index([success], map: "flyway_schema_history_s_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model forma_pago {
+  id                 Int                  @id @default(autoincrement()) @db.SmallInt
+  nombre             String               @unique @db.VarChar(40)
+  escuela_forma_pago escuela_forma_pago[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model grupo_familiar {
+  id         BigInt   @id @default(autoincrement())
+  escuela_id BigInt
+  alumno     alumno[]
+  escuela    escuela  @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model imputacion {
+  id                     BigInt               @id @default(autoincrement())
+  escuela_id             BigInt
+  pago_id                BigInt
+  imputada_en            DateTime             @db.Timestamptz(6)
+  importe                Decimal              @db.Decimal(12, 2)
+  estado                 String               @db.VarChar(20)
+  cuota_id               BigInt?
+  recargo_id             BigInt?
+  inscripcion_evento_id  BigInt?
+  pedido_indumentaria_id BigInt?
+  cuota                  cuota?               @relation(fields: [escuela_id, cuota_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inscripcion_evento     inscripcion_evento?  @relation(fields: [escuela_id, inscripcion_evento_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  pago                   pago                 @relation(fields: [escuela_id, pago_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  pedido_indumentaria    pedido_indumentaria? @relation(fields: [escuela_id, pedido_indumentaria_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  recargo                recargo?             @relation(fields: [escuela_id, recargo_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([escuela_id, cuota_id, importe], map: "ix_imputacion_cuota", where: raw("((cuota_id IS NOT NULL) AND ((estado)::text = 'vigente'::text))"))
+  @@index([escuela_id, inscripcion_evento_id], map: "ix_imputacion_inscripcion", where: raw("(inscripcion_evento_id IS NOT NULL)"))
+  @@index([escuela_id, pago_id], map: "ix_imputacion_pago")
+  @@index([escuela_id, pedido_indumentaria_id], map: "ix_imputacion_pedido", where: raw("(pedido_indumentaria_id IS NOT NULL)"))
+  @@index([escuela_id, recargo_id], map: "ix_imputacion_recargo", where: raw("(recargo_id IS NOT NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inscripcion_evento {
+  id               BigInt       @id @default(autoincrement())
+  escuela_id       BigInt
+  evento_id        BigInt
+  alumno_id        BigInt
+  inscripta_en     DateTime     @db.Timestamptz(6)
+  precio           Decimal      @db.Decimal(12, 2)
+  estado           String       @db.VarChar(20)
+  anulada_por      BigInt?
+  anulada_en       DateTime?    @db.Timestamptz(6)
+  motivo_anulacion String?      @db.VarChar(200)
+  imputacion       imputacion[]
+  usuario          usuario?     @relation(fields: [anulada_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  alumno           alumno       @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  evento           evento       @relation(fields: [escuela_id, evento_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, id])
+  @@unique([evento_id, alumno_id], map: "ux_inscripcion_vigente", where: raw("((estado)::text = 'vigente'::text)"))
+  @@index([escuela_id, alumno_id], map: "ix_inscripcion_alumno")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model mes {
+  id                                 BigInt          @id @default(autoincrement())
+  escuela_id                         BigInt
+  anio                               Int             @db.SmallInt
+  mes                                Int             @db.SmallInt
+  estado                             String          @db.VarChar(20)
+  monto                              Decimal?        @db.Decimal(12, 2)
+  fecha_vencimiento                  DateTime?       @db.Date
+  abierto_por                        BigInt?
+  abierto_en                         DateTime?       @db.Timestamptz(6)
+  sin_cobro_por                      BigInt?
+  sin_cobro_en                       DateTime?       @db.Timestamptz(6)
+  cuota                              cuota[]
+  usuario_mes_abierto_porTousuario   usuario?        @relation("mes_abierto_porTousuario", fields: [abierto_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  escuela                            escuela         @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_mes_sin_cobro_porTousuario usuario?        @relation("mes_sin_cobro_porTousuario", fields: [sin_cobro_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  mes_anulacion                      mes_anulacion[]
+  mes_recargo                        mes_recargo[]
+
+  @@unique([escuela_id, anio, mes])
+  @@unique([escuela_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model mes_anulacion {
+  id          BigInt   @id @default(autoincrement())
+  escuela_id  BigInt
+  mes_id      BigInt
+  anulada_por BigInt
+  anulada_en  DateTime @db.Timestamptz(6)
+  motivo      String   @db.VarChar(200)
+  usuario     usuario  @relation(fields: [anulada_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  mes         mes      @relation(fields: [escuela_id, mes_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model mes_recargo {
+  mes_id           BigInt
+  escalon          Int      @db.SmallInt
+  escuela_id       BigInt
+  porcentaje       Decimal  @db.Decimal(5, 2)
+  fecha_aplicacion DateTime @db.Date
+  mes              mes      @relation(fields: [escuela_id, mes_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([mes_id, escalon])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model monto_cuota {
+  id          BigInt   @id @default(autoincrement())
+  escuela_id  BigInt
+  fecha_desde DateTime @db.Date
+  monto       Decimal  @db.Decimal(12, 2)
+  escuela     escuela  @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, fecha_desde])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model numerador_recibo {
+  escuela_id    BigInt  @id
+  ultimo_numero Int
+  escuela       escuela @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model operacion {
+  id                 String             @id @db.Uuid
+  escuela_id         BigInt
+  forma_pago_id      Int                @db.SmallInt
+  importe            Decimal            @db.Decimal(12, 2)
+  fecha_pago         DateTime           @db.Date
+  registrada_en      DateTime           @db.Timestamptz(6)
+  registrada_por     BigInt
+  descripcion        String?            @db.VarChar(200)
+  sin_conexion       Boolean
+  estado             String             @db.VarChar(20)
+  escuela_forma_pago escuela_forma_pago @relation(fields: [escuela_id, forma_pago_id], references: [escuela_id, forma_pago_id], onDelete: NoAction, onUpdate: NoAction)
+  usuario            usuario            @relation(fields: [registrada_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pago               pago[]
+
+  @@unique([escuela_id, id])
+  @@index([escuela_id, fecha_pago], map: "ix_operacion_fecha")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model pago {
+  id               BigInt       @id @default(autoincrement())
+  escuela_id       BigInt
+  operacion_id     String       @db.Uuid
+  numero_parte     Int          @db.SmallInt
+  alumno_id        BigInt
+  concepto         String       @db.VarChar(20)
+  importe          Decimal      @db.Decimal(12, 2)
+  estado           String       @db.VarChar(20)
+  anulado_por      BigInt?
+  anulado_en       DateTime?    @db.Timestamptz(6)
+  motivo_anulacion String?      @db.VarChar(200)
+  devolucion       devolucion[]
+  imputacion       imputacion[]
+  usuario          usuario?     @relation(fields: [anulado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  alumno           alumno       @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  operacion        operacion    @relation(fields: [escuela_id, operacion_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+  recibo           recibo[]
+
+  @@unique([escuela_id, id])
+  @@unique([operacion_id, numero_parte])
+  @@index([escuela_id, alumno_id], map: "ix_pago_alumno")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model pedido_indumentaria {
+  id               BigInt       @id @default(autoincrement())
+  escuela_id       BigInt
+  alumno_id        BigInt
+  pedido_en        DateTime     @db.Timestamptz(6)
+  importe          Decimal      @db.Decimal(12, 2)
+  descripcion      String?      @db.VarChar(200)
+  estado           String       @db.VarChar(20)
+  anulado_por      BigInt?
+  anulado_en       DateTime?    @db.Timestamptz(6)
+  motivo_anulacion String?      @db.VarChar(200)
+  imputacion       imputacion[]
+  usuario          usuario?     @relation(fields: [anulado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  alumno           alumno       @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, id])
+  @@index([escuela_id, alumno_id], map: "ix_pedido_alumno")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model permanencia {
+  id                                    BigInt    @id @default(autoincrement())
+  escuela_id                            BigInt
+  alumno_id                             BigInt
+  fecha_alta                            DateTime  @db.Date
+  alta_por                              BigInt
+  fecha_baja                            DateTime? @db.Date
+  motivo_baja                           String?   @db.VarChar(200)
+  baja_por                              BigInt?
+  usuario_permanencia_alta_porTousuario usuario   @relation("permanencia_alta_porTousuario", fields: [alta_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario_permanencia_baja_porTousuario usuario?  @relation("permanencia_baja_porTousuario", fields: [baja_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  alumno                                alumno    @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([alumno_id, fecha_alta])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model preinscripcion {
+  id           BigInt    @id @default(autoincrement())
+  escuela_id   BigInt
+  recibida_en  DateTime  @db.Timestamptz(6)
+  estado       String    @db.VarChar(20)
+  dni_alumno   String?   @db.VarChar(12)
+  datos        Json?
+  resuelta_por BigInt?
+  resuelta_en  DateTime? @db.Timestamptz(6)
+  alumno_id    BigInt?   @unique
+  origen_fila  String?   @db.VarChar(100)
+  alumno       alumno?   @relation(fields: [alumno_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  escuela      escuela   @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario      usuario?  @relation(fields: [resuelta_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, origen_fila], map: "preinscripcion_origen_fila_uk", where: raw("(origen_fila IS NOT NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model recargo {
+  id               BigInt       @id @default(autoincrement())
+  escuela_id       BigInt
+  cuota_id         BigInt
+  escalon          Int          @db.SmallInt
+  porcentaje       Decimal      @db.Decimal(5, 2)
+  importe          Decimal      @db.Decimal(12, 2)
+  fecha_aplicacion DateTime     @db.Date
+  estado           String       @db.VarChar(20)
+  cerrado_por      BigInt?
+  cerrado_en       DateTime?    @db.Timestamptz(6)
+  motivo           String?      @db.VarChar(200)
+  imputacion       imputacion[]
+  usuario          usuario?     @relation(fields: [cerrado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cuota            cuota        @relation(fields: [escuela_id, cuota_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, id])
+  @@unique([cuota_id, escalon], map: "ux_recargo_escalon", where: raw("((estado)::text = ANY ((ARRAY['vigente'::character varying, 'condonado'::character varying])::text[]))"))
+  @@index([escuela_id, cuota_id], map: "ix_recargo_cuota")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model recibo {
+  id               BigInt    @id @default(autoincrement())
+  escuela_id       BigInt
+  numero           Int
+  pago_id          BigInt
+  emitido_en       DateTime  @db.Timestamptz(6)
+  estado           String    @db.VarChar(20)
+  anulado_por      BigInt?
+  anulado_en       DateTime? @db.Timestamptz(6)
+  motivo_anulacion String?   @db.VarChar(200)
+  usuario          usuario?  @relation(fields: [anulado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pago             pago      @relation(fields: [escuela_id, pago_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([escuela_id, numero])
+
+  @@index([pago_id], map: "ux_recibo_vigente", where: raw("((estado)::text = 'vigente'::text)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model restablecimiento_contrasena {
+  id         BigInt    @id @default(autoincrement())
+  usuario_id BigInt
+  token_hash String    @unique(map: "restablecimiento_token_uk") @db.VarChar(64)
+  creado_en  DateTime  @default(now()) @db.Timestamptz(6)
+  vence_en   DateTime  @db.Timestamptz(6)
+  usado_en   DateTime? @db.Timestamptz(6)
+  usuario    usuario   @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([usuario_id], map: "restablecimiento_usuario_ix")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor {
+  id                  BigInt         @id @default(autoincrement())
+  dni                 String         @unique @db.VarChar(12)
+  usuario_id          BigInt         @unique
+  nombre              String         @db.VarChar(60)
+  apellido            String         @db.VarChar(60)
+  telefono            String         @db.VarChar(30)
+  mail                String?        @db.VarChar(120)
+  telefono_emergencia String?        @db.VarChar(30)
+  alumno_tutor        alumno_tutor[]
+  usuario             usuario        @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model usuario {
+  id                                            BigInt                        @id @default(autoincrement())
+  mail                                          String?                       @db.VarChar(120)
+  mail_verificado                               Boolean
+  estado                                        String                        @db.VarChar(20)
+  es_superadmin                                 Boolean
+  contrasena_hash                               String                        @db.VarChar(100)
+  intentos_fallidos                             Int                           @db.SmallInt
+  bloqueado_hasta                               DateTime?                     @db.Timestamptz(6)
+  debe_cambiar_contrasena                       Boolean
+  acceso_soporte                                acceso_soporte[]
+  ajuste                                        ajuste[]
+  auditoria                                     auditoria[]
+  cuota                                         cuota[]
+  devolucion_devolucion_anulada_porTousuario    devolucion[]                  @relation("devolucion_anulada_porTousuario")
+  devolucion_devolucion_registrada_porTousuario devolucion[]                  @relation("devolucion_registrada_porTousuario")
+  inscripcion_evento                            inscripcion_evento[]
+  mes_mes_abierto_porTousuario                  mes[]                         @relation("mes_abierto_porTousuario")
+  mes_mes_sin_cobro_porTousuario                mes[]                         @relation("mes_sin_cobro_porTousuario")
+  mes_anulacion                                 mes_anulacion[]
+  operacion                                     operacion[]
+  pago                                          pago[]
+  pedido_indumentaria                           pedido_indumentaria[]
+  permanencia_permanencia_alta_porTousuario     permanencia[]                 @relation("permanencia_alta_porTousuario")
+  permanencia_permanencia_baja_porTousuario     permanencia[]                 @relation("permanencia_baja_porTousuario")
+  preinscripcion                                preinscripcion[]
+  recargo                                       recargo[]
+  recibo                                        recibo[]
+  restablecimiento_contrasena                   restablecimiento_contrasena[]
+  tutor                                         tutor?
+  usuario_escuela                               usuario_escuela[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model usuario_escuela {
+  usuario_id BigInt
+  escuela_id BigInt
+  estado     String   @db.VarChar(20)
+  fecha_alta DateTime @db.Date
+  escuela    escuela  @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario    usuario  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([usuario_id, escuela_id])
+}

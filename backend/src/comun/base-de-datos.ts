@@ -1,0 +1,44 @@
+import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generado/prisma/client';
+import { CONFIGURACION, type Configuracion } from './configuracion';
+
+/** El cliente de Prisma dentro de una transacción. */
+export type Transaccion = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+
+/** Quién hace el pedido y en qué escuela: sale de la sesión, validada en el servidor (ADR-011). */
+export interface ContextoDeEscuela {
+  escuelaId: bigint;
+  usuarioId: bigint;
+}
+
+/**
+ * Acceso a la base con Prisma, conectado como gestion_app.
+ *
+ * Las tablas con escuela solo se leen y se modifican con `enEscuela`, que abre una transacción y
+ * fija la escuela y el usuario para la seguridad por filas (ADR-006). Sin eso, la base no devuelve
+ * ninguna fila de esas tablas.
+ */
+@Injectable()
+export class BaseDeDatos extends PrismaClient implements OnModuleDestroy {
+  constructor(@Inject(CONFIGURACION) configuracion: Configuracion) {
+    super({ adapter: new PrismaPg({ connectionString: configuracion.urlBaseDeDatos }) });
+  }
+
+  /**
+   * Corre `trabajo` en una transacción con la escuela y el usuario fijados. Se usa
+   * `set_config(..., true)`, que equivale a `SET LOCAL`: el dato dura solo esta transacción, así
+   * que la conexión vuelve limpia al grupo de conexiones compartido (pooler de Neon).
+   */
+  enEscuela<T>(contexto: ContextoDeEscuela, trabajo: (tx: Transaccion) => Promise<T>): Promise<T> {
+    return this.$transaction(async (tx) => {
+      await tx.$queryRaw`select set_config('app.escuela_id', ${contexto.escuelaId.toString()}, true),
+                                set_config('app.usuario_id', ${contexto.usuarioId.toString()}, true)`;
+      return trabajo(tx);
+    });
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.$disconnect();
+  }
+}
