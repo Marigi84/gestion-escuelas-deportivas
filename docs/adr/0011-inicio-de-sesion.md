@@ -20,9 +20,9 @@
 
 - Al iniciar sesión, el servidor guarda la sesión en la base: usuario, rol y escuela activa. El navegador recibe una cookie que solo tiene un identificador al azar, sin datos.
 - En cada pedido, el backend busca la sesión, valida que siga vigente y fija la escuela activa y el usuario de la transacción.
-- Se usa Spring Session sobre PostgreSQL. Sus tablas se crean con una migración de Flyway, como el resto del esquema (RNF-28).
+- Las sesiones se guardan en una tabla de PostgreSQL, creada con una migración como el resto del esquema (RNF-28). Al principio se iba a usar Spring Session; con el backend en NestJS la tabla es propia y las reglas no cambian (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)).
 - **Cookie:** HttpOnly, Secure y SameSite=Lax, solo por HTTPS.
-- **Protección CSRF:** además de SameSite, el token CSRF de Spring Security en los pedidos que modifican datos.
+- **Protección CSRF:** además de SameSite, un token CSRF en un encabezado de los pedidos que modifican datos (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)).
 
 ### Vencimiento y cierre
 

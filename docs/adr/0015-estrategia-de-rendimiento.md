@@ -19,9 +19,9 @@ El rendimiento se cuida en el diseño y se verifica con mediciones, en lugar de 
 | **Base** | Los saldos y la recaudación se calculan con vistas comunes, no materializadas. | Ídem, sección 3 |
 | **API** | Todo listado se pagina y se filtra en el servidor, con un máximo de 100 filas por pedido. | [ADR-014](0014-convenciones-de-la-api.md) |
 | **API** | Los recibos en PDF se generan al pedirlos, con los datos congelados en la base. | [ADR-013](0013-archivos-y-despliegue.md) |
-| **Backend** | Los listados se leen con consultas que traen solo las columnas que muestran, no con las entidades completas. Se desactiva la carga de datos durante el armado de la respuesta (`spring.jpa.open-in-view=false`), para que un acceso a datos fuera del servicio dé error en vez de hacer consultas ocultas. | Este ADR |
+| **Backend** | Los listados se leen con consultas que traen solo las columnas que muestran, no con las entidades completas. Con Prisma cada consulta es explícita y elige sus columnas con `select`; las relaciones se traen solo cuando la consulta las pide (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)). | Este ADR |
 | **Backend** | Las pruebas de integración de los listados cuentan las consultas a la base, para detectar el problema de "una consulta por fila" (N+1). | Este ADR |
-| **Backend** | Sin caché de aplicación en la v1.0. Se usa el grupo de conexiones que trae Spring Boot (HikariCP) con su configuración por defecto, y se ajusta solo si la prueba de carga lo pide. | Este ADR |
+| **Backend** | Sin caché de aplicación en la v1.0. Las conexiones pasan por el grupo de conexiones de Neon, con la configuración por defecto, y se ajustan solo si la prueba de carga lo pide (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)). | Este ADR |
 | **Frontend** | Cada sección de la aplicación se descarga cuando se abre, no toda al inicio. Los logos y los archivos estáticos se sirven con caché del navegador. | Este ADR |
 | **Verificación** | Prueba de carga con k6 sobre el volumen de referencia antes de la UAT de M2 y de M3. Lighthouse en modo móvil para el sitio público. | [Plan de pruebas](../08-pruebas/plan-de-pruebas.md) |
 

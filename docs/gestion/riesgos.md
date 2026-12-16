@@ -19,10 +19,12 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 | R-10 | El plan gratuito de hosting bloquea el envío de correos (pasó en el Trabajo Final) | 3 | 2 | 6 | Evitar | Proveedor de correo transaccional desde el inicio (RNF-25); el acceso al portal también se comparte por WhatsApp (RN-44) | Compartir el acceso por WhatsApp mientras se cambia de proveedor | Abierto |
 | R-11 | Fechas y recargos mal calculados por la zona horaria del servidor (pasó en el Trabajo Final) | 2 | 2 | 4 | Evitar | Hora de Argentina fija para las fechas de negocio y pruebas cerca de la medianoche (RNF-24) | Recalcular los recargos afectados con ajustes registrados | Abierto |
 | R-12 | Textos con acentos o eñes que se ven mal en PDF o exportaciones (pasó en el Trabajo Final) | 2 | 1 | 2 | Evitar | UTF-8 en toda la cadena y pruebas con textos con acentos (RNF-24) | Corregir la configuración y volver a generar los archivos | Abierto |
-| R-13 | El contenedor se ejecuta con privilegios de administrador (lo detectó el análisis estático en el Trabajo Final) | 2 | 2 | 4 | Evitar | Usuario sin privilegios en la imagen y análisis estático en la integración continua (RNF-30) | Corregir la imagen y volver a desplegar | Abierto |
-| R-14 | Demora del primer pedido en servicios gratuitos que se suspenden por inactividad (pasó en el Trabajo Final) | 3 | 1 | 3 | Aceptar | Avisar en la interfaz que está cargando; evaluar un plan pago para producción | Plan con instancia siempre activa | Abierto |
+| R-13 | El contenedor se ejecuta con privilegios de administrador (lo detectó el análisis estático en el Trabajo Final) | 2 | 2 | 4 | Evitar | Usuario sin privilegios en la imagen y análisis estático en la integración continua (RNF-30) | Corregir la imagen y volver a desplegar | Cerrado (16/12/2026): el backend ya no usa contenedor (ADR-016) |
+| R-14 | Demora del primer pedido en servicios gratuitos que se suspenden por inactividad (pasó en el Trabajo Final) | 3 | 1 | 3 | Aceptar | Backend en Node, que arranca en uno o dos segundos en lugar de casi un minuto (ADR-016), y aviso en la interfaz de que está cargando | Plan pago de Vercel o de Neon | Abierto |
 | R-15 | Una sola persona desarrolla todo: una ausencia frena el proyecto | 2 | 2 | 4 | Mitigar | Documentación como código, ADR e issues que permitan retomar el trabajo | Repriorizar el backlog y extender los plazos | Abierto |
 | R-16 | Los administradores no adoptan el sistema porque les resulta más lento que la planilla | 2 | 3 | 6 | Mitigar | Validar las pantallas con un administrador real, medir los pasos del pago (RNF-22) y hacer UAT en la escuela piloto | Ajustar los flujos con lo observado antes de sumar otras escuelas | Abierto |
+| R-18 | Vercel considera uso comercial el uso de la plataforma en el plan gratuito (Hobby) antes de que SportGestor cobre | 2 | 2 | 4 | Aceptar | Plan Hobby solo mientras ninguna escuela pague la suscripción; la app web y los sitios quedan en Cloudflare, que permite uso comercial (ADR-016) | Pasar a Vercel Pro (unos USD 20 por mes) o mover la API a otro servidor Node | Abierto |
+| R-19 | Se supera un límite de una función serverless (tiempo por pedido, CPU del mes) | 1 | 2 | 2 | Mitigar | Tareas largas partidas en tandas y disparadas desde GitHub Actions; PDF sin navegador; prueba de carga antes de cada UAT (ADR-016) | Pasar a Vercel Pro o mover la tarea a GitHub Actions | Abierto |
 | R-17 | Un dispositivo sin bloqueo de pantalla queda con la aplicación abierta sin conexión hasta 8 horas | 2 | 2 | 4 | Mitigar | Recomendar a las escuelas el bloqueo de pantalla; el dispositivo no guarda datos de salud y la copia se borra a los 7 días (ADR-011) | Cerrar desde el servidor las sesiones del usuario y cambiar su contraseña | Abierto |
 | R-03 | Configurabilidad excesiva por ser multidisciplina | 2 | 2 | 4 | Mitigar | Alcance acotado en [ADR-004](../adr/0004-plataforma-multidisciplina.md): el vocabulario y los campos propios quedan para después | Mover las configuraciones nuevas al backlog futuro | Abierto |
 | R-06 | Google Forms o Google Sheets cambian o limitan el acceso | 1 | 2 | 2 | Aceptar | Prueba de concepto de la importación y alta directa como alternativa (RN-28) | Cargar los alumnos con el alta directa mientras se adapta la importación | Abierto |
@@ -34,8 +36,8 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 | Probabilidad \ Impacto | Bajo (1) | Medio (2) | Alto (3) |
 |---|---|---|---|
 | **Alta (3)** | R-14 | R-08, R-10 | |
-| **Media (2)** | R-12 | R-03, R-11, R-13, R-15, R-17 | R-02, R-04, R-07, R-16 |
-| **Baja (1)** | | R-06 | R-09 |
+| **Media (2)** | R-12 | R-03, R-11, R-15, R-17, R-18 | R-02, R-04, R-07, R-16 |
+| **Baja (1)** | | R-06, R-19 | R-09 |
 
 Los riesgos se revisan al cerrar cada sprint y antes de cada hito.
 
@@ -57,4 +59,4 @@ Los riesgos se revisan al cerrar cada sprint y antes de cada hito.
 | C-02 | El presupuesto de infraestructura es bajo: planes gratuitos o económicos. |
 | C-03 | El repositorio es público y sirve de portafolio: no puede tener datos reales ni secretos. |
 | C-04 | Hay que cumplir la Ley 25.326 de protección de datos personales (RD-01 a RD-04). |
-| C-05 | El stack está definido en [ADR-007](../adr/0007-stack-tecnologico.md): React, Spring Boot y PostgreSQL. |
+| C-05 | El stack está definido en [ADR-007](../adr/0007-stack-tecnologico.md) y [ADR-016](../adr/0016-backend-nestjs-en-vercel.md): React, NestJS y PostgreSQL. |

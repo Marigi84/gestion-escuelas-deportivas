@@ -33,13 +33,13 @@
 | Pieza | Cómo se despliega |
 |---|---|
 | **Frontend** | La PWA ya compilada, como archivos estáticos, en un servicio de sitios estáticos. |
-| **Backend** | Una imagen Docker que corre con un **usuario sin privilegios**, en un servicio de contenedores administrado. |
-| **Base** | PostgreSQL 16 administrado, con `btree_gist`, respaldo diario y recuperación a un minuto si el plan la ofrece. Las migraciones las aplica Flyway con el usuario `gestion_owner`; el backend se conecta con `gestion_app`. |
+| **Backend** | Una función serverless en Vercel, sin contenedor propio (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)). Al principio era una imagen Docker con un usuario sin privilegios, en un servicio de contenedores administrado. |
+| **Base** | PostgreSQL 16 administrado, con `btree_gist`, respaldo diario y recuperación a un minuto si el plan la ofrece. Las migraciones las aplica Flyway, por línea de comandos desde la integración continua, con el usuario `gestion_owner`; el backend se conecta con `gestion_app` por el grupo de conexiones del proveedor. |
 | **Correo** | Un proveedor de correo transaccional desde el inicio. |
 | **Archivos** | Almacenamiento de objetos compatible con S3. |
 
 - **Dominio propio.** La aplicación y la API comparten el dominio, por ejemplo `app.` y `api.`, para que la cookie de sesión funcione. HTTPS en todo.
-- **Entornos.** Desarrollo local con Docker Compose (PostgreSQL, backend y un almacenamiento compatible con S3) y producción. Más adelante se puede sumar un entorno de prueba para la validación con la escuela (UAT).
+- **Entornos.** Desarrollo local con Docker Compose (PostgreSQL y un almacenamiento compatible con S3, con el backend corriendo en Node) y producción. Más adelante se puede sumar un entorno de prueba para la validación con la escuela (UAT).
 - **Configuración y secretos.** En variables de entorno del servicio, nunca en el repositorio. Un archivo de ejemplo documenta las variables sin valores reales.
 - **Hora.** Los servidores trabajan en UTC. Las fechas del negocio se calculan con la hora de Argentina (RNF-24).
 - **Proveedores.** Se eligen justo antes del primer despliegue, en el hito M1, comparando los planes y precios vigentes. Cada uno tiene que cumplir los requisitos de esta tabla.

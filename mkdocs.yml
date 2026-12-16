@@ -113,6 +113,7 @@ nav:
       - ADR-013 Archivos y despliegue: adr/0013-archivos-y-despliegue.md
       - ADR-014 Convenciones de la API: adr/0014-convenciones-de-la-api.md
       - ADR-015 Estrategia de rendimiento: adr/0015-estrategia-de-rendimiento.md
+      - ADR-016 Backend en NestJS y Vercel: adr/0016-backend-nestjs-en-vercel.md
   - Gestión:
       - Roadmap: gestion/roadmap.md
       - EDT: gestion/edt.md

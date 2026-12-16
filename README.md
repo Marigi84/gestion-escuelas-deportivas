@@ -23,8 +23,8 @@ La documentación se mantiene como código (*docs-as-code*) en [`docs/`](docs/in
 ## Stack propuesto
 
 - **Frontend:** React, TypeScript, Vite (PWA); sitio público estático en Cloudflare Pages
-- **Backend:** Java, Spring Boot, JPA/Hibernate, API REST
-- **Base de datos:** PostgreSQL
+- **Backend:** Node.js, NestJS y Prisma, API REST desplegada en Vercel ([ADR-016](docs/adr/0016-backend-nestjs-en-vercel.md))
+- **Base de datos:** PostgreSQL en Neon, con migraciones SQL aplicadas con Flyway
 
 La selección definitiva se formaliza en la etapa de arquitectura (ver [ADR](docs/adr/index.md)).
 
