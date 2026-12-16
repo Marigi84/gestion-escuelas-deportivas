@@ -23,13 +23,13 @@ Este plan define qué se prueba en la v1.0, en qué nivel, con qué herramientas
 | Nivel | Qué prueba | Herramienta | Cuándo corre |
 |---|---|---|---|
 | **Base de datos** | Restricciones, seguridad por filas, permisos y anonimización, con la base creada como en producción | Scripts SQL sobre PostgreSQL 16 ([pruebas de la base](#pruebas-de-la-base-de-datos)) | En cada PR que toca la base |
-| **Unitarias** | Reglas de los servicios: imputación, recargos, descuentos, estados, cálculo de fechas | JUnit 5 y Mockito (backend), Vitest (frontend) | En cada PR |
-| **Integración** | Cada endpoint contra una base PostgreSQL real, con la seguridad por filas activa y el usuario `gestion_app` | Spring Boot Test con Testcontainers | En cada PR |
-| **Concurrencia** | Pagos simultáneos sin recibos duplicados ni saltos en la numeración (RNF-13, RNF-14) | Pruebas de integración con varios hilos | En cada PR que toca pagos o recibos |
+| **Unitarias** | Reglas de los servicios: imputación, recargos, descuentos, estados, cálculo de fechas | Vitest (backend y frontend) | En cada PR |
+| **Integración** | Cada endpoint contra una base PostgreSQL real, con la seguridad por filas activa y el usuario `gestion_app` | Vitest con Testcontainers para Node y Supertest | En cada PR |
+| **Concurrencia** | Pagos simultáneos sin recibos duplicados ni saltos en la numeración (RNF-13, RNF-14) | Pruebas de integración con pedidos en paralelo, cada uno con su conexión | En cada PR que toca pagos o recibos |
 | **De extremo a extremo** | Los flujos de las pantallas críticas en el navegador, en celular, tablet y computadora (RNF-18), incluido el modo sin conexión | Playwright | En cada PR, los flujos críticos; la suite completa antes de cada UAT |
 | **Accesibilidad** | Contraste, etiquetas y uso con teclado (RNF-19) | axe dentro de Playwright, y revisión manual | Con las pruebas de extremo a extremo |
 | **Carga** | Tiempos de respuesta con el volumen de referencia (RNF-01 a RNF-03) | k6 sobre datos ficticios masivos | Antes de la UAT de M2 y de M3 |
-| **Seguridad** | Análisis estático, dependencias vulnerables y la imagen sin privilegios (RNF-30) | Análisis estático y revisión de dependencias en la integración continua | En cada PR |
+| **Seguridad** | Análisis estático y dependencias vulnerables | Análisis estático y revisión de dependencias en la integración continua | En cada PR |
 | **Aceptación (UAT)** | Que la escuela piloto puede hacer su trabajo con el sistema | Casos de prueba de aceptación, con acta | Al cerrar cada hito |
 
 **Pruebas que no pueden faltar en ningún endpoint:**
@@ -61,7 +61,7 @@ Las reglas más complejas, como la imputación, los recargos y la apertura del m
 
 | Entorno | Para qué | Base de datos |
 |---|---|---|
-| Local | Desarrollo y pruebas antes del PR | Docker Compose con PostgreSQL 16, el backend y almacenamiento compatible con S3 (ver `backend/README.md`) |
+| Local | Desarrollo y pruebas antes del PR | Docker Compose con PostgreSQL 16 y almacenamiento compatible con S3; el backend corre con Node (ver `backend/README.md`) |
 | Integración continua | Las pruebas automáticas de cada PR | PostgreSQL 16 en un contenedor, creado desde cero |
 | Prueba (UAT) | La validación con la escuela piloto | Copia de producción con datos ficticios |
 | Producción | Solo pruebas de humo después de cada despliegue | Base administrada |
@@ -115,7 +115,7 @@ Ya están automatizadas. `backend/scripts/probar-base.sh` crea los usuarios, apl
 |---|---|---|
 | Documentación | Compila el sitio con MkDocs en modo estricto y lo publica | Existe |
 | Base de datos | Pruebas de la base en PostgreSQL 16 | Existe desde este plan |
-| Backend | Compilación, pruebas unitarias y de integración, cobertura y análisis estático | Paquete 1.2.3.1 de la [EDT](../gestion/edt.md) |
+| Backend | Compilación de TypeScript, pruebas unitarias y de integración, cobertura y análisis estático (ESLint) | Paquete 1.2.3.1 de la [EDT](../gestion/edt.md) |
 | Frontend | Compilación, tipos, pruebas y análisis estático | Paquete 1.2.3.1 |
 | Extremo a extremo | Flujos críticos con Playwright | Con el primer paquete que tenga pantalla |
 

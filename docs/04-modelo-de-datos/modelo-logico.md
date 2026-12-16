@@ -10,7 +10,7 @@ Cada tabla tiene una clave primaria propia, `id`, generada por la base. La clave
 
 - Una clave de una sola columna no cambia aunque cambie un dato del negocio, como un DNI mal cargado.
 - Las claves foráneas quedan más simples: una cuota referencia a un alumno con una columna, no con la escuela y el DNI.
-- Spring Data JPA trabaja mejor con claves de una columna.
+- Los ORM, como Prisma, trabajan mejor con claves de una columna.
 
 El riesgo de una clave artificial es que, sola, no impide duplicados: dos alumnos con el mismo DNI en la misma escuela recibirían `id` distintos. Por eso **toda tabla conserva su clave natural como clave única**, y la base rechaza los duplicados igual que si esa clave fuera la primaria. La normalización se analiza sobre esas claves candidatas.
 
@@ -47,7 +47,7 @@ Las relaciones "quién y cuándo" del DER (sección *Operaciones del administrad
 
 ### 1.6 Estados
 
-Los estados se guardan como texto con una restricción `CHECK` que enumera los valores válidos (por ejemplo, `estado IN ('vigente', 'anulada')`). Es más simple de migrar que un tipo `ENUM` de PostgreSQL y JPA lo mapea directo.
+Los estados se guardan como texto con una restricción `CHECK` que enumera los valores válidos (por ejemplo, `estado IN ('vigente', 'anulada')`). Es más simple de migrar que un tipo `ENUM` de PostgreSQL y el ORM lo lee como texto.
 
 ### 1.7 Atributos derivados
 

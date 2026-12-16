@@ -63,9 +63,9 @@ El volumen de referencia para las pruebas es de **2.000 alumnos, 4.000 tutores, 
 | ID | Requisito | Medida | Verificación | Origen |
 |---|---|---|---|---|
 | RNF-27 | El código está organizado en capas. | Las reglas de negocio están en los servicios, nunca en los controladores ni en la interfaz. | Revisión de código en cada PR. | A validar |
-| RNF-28 | Los cambios de la base son migraciones versionadas. | Cada cambio de esquema es una migración de Flyway; no se crean tablas automáticamente. | Revisión del repositorio. | ADR-007 |
+| RNF-28 | Los cambios de la base son migraciones versionadas. | Cada cambio de esquema es una migración SQL aplicada con Flyway; no se crean tablas automáticamente, ni con el ORM. | Revisión del repositorio. | ADR-007, ADR-016 |
 | RNF-29 | Las reglas críticas tienen pruebas automáticas. | Al menos 70 % de cobertura de líneas en los servicios de cuotas, pagos y recibos. | Informe de cobertura en la integración continua. | A validar |
-| RNF-30 | Los contenedores se ejecutan sin privilegios de administrador. | Ningún contenedor corre como root. | Análisis estático de la imagen. | Lección del Trabajo Final |
+| RNF-30 | Los contenedores se ejecutan sin privilegios de administrador. | Ningún contenedor propio corre como root. Desde ADR-016 el backend no usa contenedor; aplica si se vuelve a usar uno. | Análisis estático de la imagen. | Lección del Trabajo Final |
 
 ## Archivos
 

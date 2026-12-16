@@ -70,16 +70,16 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 
 | Código | Paquete de trabajo | Incluye | Casos de uso / pantallas | Depende de |
 |---|---|---|---|---|
-| 1.2.1.1 | Esqueleto del backend | Proyecto Spring Boot con perfiles (local, prueba y producción), configuración por variables de entorno, hora de Argentina para las fechas de negocio, UTF-8 y soporte para tareas programadas | Sin CU ni pantallas | Ninguno |
+| 1.2.1.1 | Esqueleto del backend | Proyecto NestJS que se despliega en Vercel ([ADR-016](../adr/0016-backend-nestjs-en-vercel.md)), con configuración por entorno (local, prueba y producción) en variables de entorno, Prisma con la escuela fijada en cada transacción, hora de Argentina para las fechas de negocio, UTF-8 y rutas protegidas para las tareas programadas | Sin CU ni pantallas | Ninguno |
 | 1.2.1.2 | Migraciones Flyway y usuarios de la base | Migraciones V1 a V9, datos ficticios V100, script de usuarios `gestion_owner` y `gestion_app`, seguridad por filas y permisos (ADR-006) | Sin CU ni pantallas | Ninguno |
 | 1.2.2.1 | Esqueleto del frontend | Proyecto React con TypeScript y Vite, PWA base, ruteo por zona (administrador, portal, superadministrador y sin sesión) y rutas protegidas | Sin CU ni pantallas | Ninguno |
 | 1.2.2.2 | Cliente de la API | Cliente generado desde OpenAPI, cookie de sesión y token CSRF (ADR-011), manejo de Problem Details, paginación y formato de importes y fechas (ADR-014) | Sin CU ni pantallas | 1.2.1.1, 1.2.2.1 |
-| 1.2.3.1 | Integración continua del código | Compilación, pruebas, análisis estático y verificación de la imagen sin privilegios en cada PR (RNF-30) | Sin CU ni pantallas | 1.2.1.1, 1.2.2.1 |
+| 1.2.3.1 | Integración continua del código | Compilación, pruebas y análisis estático en cada PR | Sin CU ni pantallas | 1.2.1.1, 1.2.2.1 |
 | 1.2.3.2 | Integración continua de la base | Pruebas de restricciones, de seguridad por filas y de permisos sobre PostgreSQL 16, con la base creada como en producción | Sin CU ni pantallas | 1.2.1.2, 1.2.3.1 |
-| 1.2.4.1 | Entorno local con Docker Compose | PostgreSQL 16 con `btree_gist`, backend y almacenamiento compatible con S3, con archivo de ejemplo de variables | Sin CU ni pantallas | 1.2.1.1, 1.2.1.2 |
+| 1.2.4.1 | Entorno local con Docker Compose | PostgreSQL 16 con `btree_gist` y almacenamiento compatible con S3, con el backend corriendo en Node y archivo de ejemplo de variables | Sin CU ni pantallas | 1.2.1.1, 1.2.1.2 |
 | 1.2.5.1 | Elección de proveedores | Comparación de planes y precios vigentes de hosting, base, correo transaccional y almacenamiento, según los requisitos de ADR-013, en el hito M1 | Sin CU ni pantallas | Ninguno |
 | 1.2.5.2 | Dominio, HTTPS y publicación del sitio | Dominio propio, HTTPS y publicación del frontend estático, con el sitio público, en el servicio de sitios estáticos | Sin CU ni pantallas | 1.2.5.1 |
-| 1.2.5.3 | Despliegue del backend y la base | Subdominios `app.` y `api.`, backend en contenedor, base administrada, almacenamiento de archivos, correo transaccional, secretos y variables de entorno | Sin CU ni pantallas | 1.2.5.2, 1.2.1.1, 1.2.3.1, 1.2.4.1 |
+| 1.2.5.3 | Despliegue del backend y la base | Subdominios `app.` y `api.`, backend en Vercel, base administrada en Neon, migraciones con Flyway desde la integración continua, tareas programadas con GitHub Actions, almacenamiento de archivos, correo transaccional, secretos y variables de entorno | Sin CU ni pantallas | 1.2.5.2, 1.2.1.1, 1.2.3.1, 1.2.4.1 |
 | 1.2.6.1 | Respaldos y restauración de prueba | Respaldo diario de la base y versiones de archivos por 30 días (ADR-013), restauración de prueba mensual (RNF-23) | Sin CU ni pantallas | 1.2.5.3 |
 | 1.2.7.1 | Prueba de concepto de pagos sin conexión | Service worker, copia local, bandeja y reenvío idempotente de un pago de punta a punta (ADR-012), temprano en M2 | CU-16 | 1.2.1.1, 1.2.2.1 |
 | 1.2.7.2 | Prueba de concepto de pagos simultáneos | Pruebas de concurrencia sobre pagos y numeración de recibos con bloqueo y restricciones de unicidad (ADR-009, RNF-13, RNF-14), temprano en M2 | CU-15 | 1.2.1.2 |
