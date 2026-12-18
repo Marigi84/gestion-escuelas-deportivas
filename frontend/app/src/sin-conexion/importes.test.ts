@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { formatearFecha, formatearFechaHora, hoyEnArgentina } from './fechas.ts';
+import { aCentavos, deCentavos, formatearPesos, sumar } from './importes.ts';
+
+describe('importes', () => {
+  it('convierte a centavos sin errores de punto flotante', () => {
+    expect(aCentavos('0.10')).toBe(10);
+    expect(aCentavos('12500')).toBe(1250000);
+    expect(aCentavos('12500,5')).toBe(1250050);
+    expect(aCentavos('1.234')).toBeNull();
+    expect(aCentavos('abc')).toBeNull();
+    expect(aCentavos('-5')).toBeNull();
+  });
+
+  it('suma 0,10 + 0,20 y da 0,30 exacto', () => {
+    expect(sumar(['0.10', '0.20'])).toBe('0.30');
+    expect(deCentavos(5)).toBe('0.05');
+  });
+
+  it('formatea como $ 12.500,00', () => {
+    expect(formatearPesos('12500')).toBe('$ 12.500,00');
+    expect(formatearPesos('1234567.5')).toBe('$ 1.234.567,50');
+    expect(formatearPesos('0')).toBe('$ 0,00');
+  });
+});
+
+describe('fechas de Argentina', () => {
+  it('muestra la hora de Buenos Aires', () => {
+    expect(formatearFechaHora('2026-12-19T00:30:00Z')).toBe('18/12/2026 21:30');
+    expect(formatearFecha('2026-12-18')).toBe('18/12/2026');
+  });
+
+  it('"hoy" es el de Argentina aunque en UTC ya sea el día siguiente', () => {
+    expect(hoyEnArgentina(new Date('2026-12-19T01:00:00Z'))).toBe('2026-12-18');
+  });
+});
