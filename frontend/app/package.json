@@ -13,7 +13,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "iconos": "node scripts/generar-iconos.mjs",
-    "e2e:sin-conexion": "playwright test --config playwright.sin-conexion.config.ts"
+    "e2e:sin-conexion": "playwright test --config playwright.sin-conexion.config.ts",
+    "e2e:sin-conexion:real": "playwright test --config playwright.sin-conexion-real.config.ts"
   },
   "engines": {
     "node": ">=22"

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { abrirYEsperarServiceWorker, cargarImporte } from './ayudas-sin-conexion.ts';
 
 // Criterios de #39 (pagos sin conexión) con la aplicación compilada, su service worker y la red cortada de verdad.
 // El servidor simulado (e2e/servidor-simulado.mjs) corre en el puerto 4174 y se maneja con rutas /__control.
@@ -18,27 +19,8 @@ async function estadoDelServidor(request: import('@playwright/test').APIRequestC
   return (await request.get(`${CONTROL}/estado`)).json();
 }
 
-/** Abre la aplicación con conexión y espera a que el service worker la controle (necesita una recarga). */
-async function abrirYEsperarServiceWorker(page: Page) {
-  await page.goto('/');
-  await expect(page.getByText('En línea', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^Datos actualizados el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-  await expect(page.getByText(/^Datos actualizados el/)).toBeVisible();
-}
-
-/** Carga un cobro desde "Registrar pago": busca al alumno, pone el importe de la cuota y confirma. */
-async function cargarCuota(page: Page, busqueda: string, importe: string) {
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
-  await page.getByLabel('Buscar alumno').fill(busqueda);
-  await page.getByRole('button', { name: new RegExp(busqueda, 'i') }).first().click();
-  await page.getByLabel('Importe a cobrar de Cuota diciembre 2026').fill(importe);
-  await page.getByLabel('Forma de pago').selectOption({ label: 'Efectivo' });
-  await page.getByRole('button', { name: 'Registrar pago' }).click();
-  await expect(page.getByText(/guardado en la bandeja/)).toBeVisible();
-}
+/** Carga una cuota de diciembre en efectivo. */
+const cargarCuota = (page: Page, busqueda: string, importe: string) => cargarImporte(page, busqueda, 'Cuota diciembre 2026', importe);
 
 test('(a) con la red cortada la aplicación abre desde el service worker y muestra "Sin conexión" y la fecha de la copia', async ({ page, context }) => {
   await abrirYEsperarServiceWorker(page);
