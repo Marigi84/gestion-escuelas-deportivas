@@ -58,7 +58,9 @@ Si falta una variable o no es válida, la API no arranca y el error dice cuál e
 - **El esquema lo crean solo las migraciones SQL** de [`db/migraciones`](db/migraciones), aplicadas con Flyway por línea de comandos como `gestion_owner` ([`scripts/migrar.sh`](scripts/migrar.sh)). Prisma no crea ni cambia tablas: nunca se usa `prisma migrate`. Los detalles están en [`db/README.md`](db/README.md).
 - **Prisma lee la base.** [`prisma/schema.prisma`](prisma/schema.prisma) se genera con `npm run prisma:leer-base` desde una base migrada, y no se edita a mano. Al agregar una migración, se aplica y se vuelve a leer la base. La integración continua falla si el esquema no coincide con las migraciones.
 - **La escuela en cada transacción.** Las tablas con escuela se consultan solo con `baseDeDatos.enEscuela({ escuelaId, usuarioId }, (tx) => ...)`. Abre una transacción y fija la escuela y el usuario con `set_config(..., true)`, que dura solo esa transacción y funciona con el grupo de conexiones de Neon. Fuera de `enEscuela` la base no devuelve filas de esas tablas.
-- **Pagos.** `POST /api/v1/pagos` registra una operación con sus pagos y recibos en una sola transacción, y es idempotente por el `operacionId` que genera el dispositivo. Por ahora usa un contexto provisorio (solo fuera de producción) hasta el inicio de sesión. Los resultados de la prueba de concurrencia están en el [informe de pagos simultáneos](../docs/08-pruebas/informes/pagos-simultaneos.md).
+- **Pagos.** `POST /api/v1/pagos` registra una operación con sus pagos y recibos en una sola transacción, y es idempotente por el `operacionId` que genera el dispositivo. Usa la sesión provisoria (ver más abajo). Los resultados de la prueba de concurrencia están en el [informe de pagos simultáneos](../docs/08-pruebas/informes/pagos-simultaneos.md).
+- **Copia de la escuela.** `GET /api/v1/copia-escuela` ([ADR-012](../docs/adr/0012-sincronizacion-sin-conexion.md)) devuelve lo mínimo para cobrar sin conexión: la escuela, los alumnos activos con su categoría y grupo familiar y su deuda con saldo por concepto (`cuotas`, `evento` o `indumentaria`, de la vista `v_deuda`), y las formas de pago habilitadas. Nunca lleva datos de salud ni otros datos personales. Lee todo en una transacción con `enEscuela` y con cuatro consultas fijas, no una por alumno (ADR-015). Los ids de los alumnos viajan como texto y los de las formas de pago como número, igual que los acepta `POST /pagos`.
+- **Sesión provisoria.** Hasta el inicio de sesión (ADR-011), `pagos` y `copia-escuela` usan `contextoProvisorio` ([`comun/sesion-provisoria.ts`](src/comun/sesion-provisoria.ts)): la escuela 1 y su administrador de los datos ficticios. Solo funciona fuera de producción; en producción responden 401.
 
 Para aplicar las migraciones en un servidor (por ejemplo, Neon) se usa la conexión directa, sin `-pooler`:
 
@@ -109,7 +111,9 @@ src/
   main.ts                    punto de entrada (Vercel lo detecta solo)
   app.module.ts              módulo raíz
   configurar-aplicacion.ts   prefijo /api/v1 y filtro de errores
-  comun/                     configuración, base de datos, reloj de negocio y errores
+  comun/                     configuración, base de datos, reloj de negocio, errores y sesión provisoria
+  pagos/                     registro de pagos (POST /pagos)
+  sincronizacion/            copia de la escuela para uso sin conexión (GET /copia-escuela)
   salud/                     salud de la API
   sesion/                    sesión provisoria (hasta el Sprint 3)
   generado/                  cliente de Prisma (se genera; git lo ignora)
