@@ -16,3 +16,19 @@ export class NoAutenticadoError extends Error {
     this.name = 'NoAutenticadoError';
   }
 }
+
+/** El pedido choca con el estado actual de los datos. Se responde 409. */
+export class ConflictoError extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'ConflictoError';
+  }
+}
+
+/** Lo pedido no existe, o es de otra escuela (ADR-014: no se revela cuál). Se responde 404. */
+export class NoEncontradoError extends Error {
+  constructor(mensaje = 'No existe el recurso pedido.') {
+    super(mensaje);
+    this.name = 'NoEncontradoError';
+  }
+}

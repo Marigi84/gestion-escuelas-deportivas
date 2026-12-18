@@ -58,6 +58,7 @@ Si falta una variable o no es válida, la API no arranca y el error dice cuál e
 - **El esquema lo crean solo las migraciones SQL** de [`db/migraciones`](db/migraciones), aplicadas con Flyway por línea de comandos como `gestion_owner` ([`scripts/migrar.sh`](scripts/migrar.sh)). Prisma no crea ni cambia tablas: nunca se usa `prisma migrate`. Los detalles están en [`db/README.md`](db/README.md).
 - **Prisma lee la base.** [`prisma/schema.prisma`](prisma/schema.prisma) se genera con `npm run prisma:leer-base` desde una base migrada, y no se edita a mano. Al agregar una migración, se aplica y se vuelve a leer la base. La integración continua falla si el esquema no coincide con las migraciones.
 - **La escuela en cada transacción.** Las tablas con escuela se consultan solo con `baseDeDatos.enEscuela({ escuelaId, usuarioId }, (tx) => ...)`. Abre una transacción y fija la escuela y el usuario con `set_config(..., true)`, que dura solo esa transacción y funciona con el grupo de conexiones de Neon. Fuera de `enEscuela` la base no devuelve filas de esas tablas.
+- **Pagos.** `POST /api/v1/pagos` registra una operación con sus pagos y recibos en una sola transacción, y es idempotente por el `operacionId` que genera el dispositivo. Por ahora usa un contexto provisorio (solo fuera de producción) hasta el inicio de sesión. Los resultados de la prueba de concurrencia están en el [informe de pagos simultáneos](../docs/08-pruebas/informes/pagos-simultaneos.md).
 
 Para aplicar las migraciones en un servidor (por ejemplo, Neon) se usa la conexión directa, sin `-pooler`:
 
