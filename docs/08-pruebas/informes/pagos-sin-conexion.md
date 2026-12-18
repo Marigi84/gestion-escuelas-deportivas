@@ -41,9 +41,9 @@ Comprobar, antes de construir las pantallas reales de cobro, que la aplicación 
 
 | Nivel | Qué | Dónde |
 |---|---|---|
-| **Unitarias (Vitest)** | 59 pruebas. Bandeja y envío: orden, una sola ejecución, corte a mitad, espera creciente, error de red, 5xx, tiempo máximo, 401, 409, 422, 400, 404, `repetida`, corregir, descartar, bloqueos y copia vencida. También sesión sin conexión, cierre de sesión e importes. | `frontend/app/src/**/*.test.ts` |
+| **Unitarias (Vitest)** | 64 pruebas. Bandeja y envío: orden, una sola ejecución, corte a mitad, espera creciente, error de red, 5xx, tiempo máximo, 401, 409, 422, 400, 404, `repetida`, corregir, descartar, bloqueos y copia vencida. También sesión sin conexión, cierre de sesión, importes y el indicador "En línea / Sin conexión" con `navigator.onLine` mentiroso. | `frontend/app/src/**/*.test.ts` |
 | **Integración (Testcontainers)** | 8 pruebas de la copia con PostgreSQL 16 real y los datos ficticios de V100: solo alumnos activos de la escuela, ninguno de otra, sin salud, deuda correcta, y las mismas 4 consultas con 3 o con 63 alumnos | `backend/test/integracion/copia-escuela.test.ts` |
-| **De punta a punta con servidor simulado** | Los 5 criterios, cortando la red de verdad (`setOffline`), con el service worker activo sobre la aplicación compilada | `frontend/app/e2e/sin-conexion.spec.ts` (`npm run e2e:sin-conexion`) |
+| **De punta a punta con servidor simulado** | Los 5 criterios, cortando la red de verdad con un proxy (`e2e/proxy-de-red.mjs`: destruye el socket de cada pedido, igual en los tres motores), con el service worker activo sobre la aplicación compilada. En Chromium, además, una variante de (a) y (c) con `context.setOffline`, que ejercita los eventos online/offline. | `frontend/app/e2e/sin-conexion.spec.ts` y `sin-conexion-offline.spec.ts` (`npm run e2e:sin-conexion`) |
 | **De punta a punta con el servidor real** | Los mismos 5 criterios contra NestJS y PostgreSQL. Un proxy corta la respuesta de `POST /pagos` **después** de que el servidor guardó el pago. Se verifica por SQL. | `frontend/app/e2e/sin-conexion-real.spec.ts` (`npm run e2e:sin-conexion:real`) |
 
 ## Resultados por criterio
@@ -60,8 +60,19 @@ Comprobar, antes de construir las pantallas reales de cobro, que la aplicación 
 
 | Navegador | Resultado |
 |---|---|
-| Chrome de computadora (Chromium de Playwright) | Los 5 criterios pasan, con servidor simulado y con el real |
-| Firefox y Safari (WebKit de Playwright) | **Pendiente.** El entorno donde se desarrolló no puede descargar esos navegadores. La integración continua de la aplicación ya los instala, y este cambio suma `npm run e2e:sin-conexion` a ese flujo, así que el PR los prueba. |
+| Chrome de computadora (Chromium de Playwright) | Los 5 criterios pasan, con servidor simulado y con el real. Más las 2 variantes con `setOffline`: 7 de 7 |
+| Firefox (Playwright 1.63, Firefox 155) | Los 5 criterios pasan con el servidor simulado en la integración continua: 5 de 5 |
+| Safari (WebKit de Playwright 1.63, WebKit 26.6) | Los 5 criterios pasan con el servidor simulado en la integración continua: 5 de 5 |
+| Chrome en Android y Safari en iPhone reales | **Pendiente**, prueba manual con la aplicación publicada (ver "Prueba manual en el celular") |
+
+Con la integración continua (job "Aplicación web - compilación y pruebas") salieron 17 pruebas sin sumar fallos: 7 en Chromium, 5 en Firefox y 5 en WebKit. Contra el servidor real solo se corrió Chromium (no hay PostgreSQL en la integración continua de la aplicación).
+
+La primera corrida en la integración continua falló en Firefox (3) y WebKit (4). Las causas no eran de la aplicación sino de cómo se cortaba la red y de una carrera de la prueba:
+
+- **WebKit:** `page.reload()` con `context.setOffline(true)` y un service worker activo falla con "WebKit encountered an internal error". Es una limitación conocida de la emulación de WebKit de Playwright ([microsoft/playwright#42775](https://github.com/microsoft/playwright/issues/42775), reportada con la misma versión, cerrada con la etiqueta v1.64). Un Safari real sí abre desde el service worker sin red. Las pruebas cortan la red con un proxy, que anda igual en los tres motores; `setOffline` quedó solo en una variante de Chromium.
+- **Firefox (c) y (e):** el pago no se enviaba después de `setOffline(false)`. La aplicación dependía de `navigator.onLine` y del evento `online`, y no se podía confiar en ellos (ver el ajuste 7). Con el envío periódico sin esa dependencia, el pago sale solo.
+- **Firefox (d):** carrera de la prueba, no de la aplicación. La prueba esperaba a ver "Datos actualizados" de la copia vieja, y la copia nueva llegaba después de deshabilitar la forma de pago, así que ya no traía Efectivo. Se reprodujo en Chromium frenando esa descarga y daba el mismo error ("did not find some options"). Ahora se espera la respuesta de `GET /api/v1/copia-escuela` y que quede escrita en IndexedDB.
+
 | Chrome en Android y Safari en iPhone reales | **Pendiente**, prueba manual con la aplicación publicada (ver "Prueba manual en el celular") |
 
 El punto que más vale mirar en Safari es que el iPhone no envía datos en segundo plano. Por eso ADR-012 envía la bandeja solo con la aplicación abierta, y así quedó construido. Falta confirmar que el service worker abre la aplicación sin red cuando está instalada en la pantalla de inicio.
@@ -93,6 +104,12 @@ Cuando la aplicación esté publicada (#99):
     - **Se reintentan:** red, tiempo agotado (15 s), 408, 429 y 5xx.
     - **Pausan el envío:** 401 y 403, sin perder nada, hasta volver a ingresar.
     - **Propuesta.** Sumar esta tabla a ADR-012.
+
+7. **`navigator.onLine` no alcanza para saber si hay conexión.** Dice `true` con un Wi-Fi sin internet o con los datos agotados, y el evento `online` no siempre llega (Firefox con la red emulada es un ejemplo). Lo que cambió respecto de lo que dice ADR-012:
+    - **Envío.** El envío periódico, el reintento y el de `visibilitychange` no dependen de `navigator.onLine`: solo no se intenta si el navegador dice `false`. Un pedido que falla no rompe nada y respeta la espera creciente (2 s, 4 s, 8 s… hasta 60 s).
+    - **Frecuencia.** Con pendientes se intenta cada 30 s si el último pedido salió bien, y cada 10 s si todavía no salió ninguno o el último falló.
+    - **Indicador.** "Sin conexión" también cuando el último pedido (copia o pago) falló por la red, y vuelve a "En línea" cuando uno sale bien. Los eventos online/offline son una señal adicional; al volver la red se baja la copia, que sirve de prueba de que el servidor responde.
+    - **Propuesta.** Anotar en ADR-012 que "hay conexión" se decide por el resultado de los pedidos y no por el navegador.
 
 ## Qué queda fuera
 
