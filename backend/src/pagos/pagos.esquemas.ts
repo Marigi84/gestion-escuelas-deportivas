@@ -37,6 +37,8 @@ export const esquemaDePago = z.object({
   importe,
   descripcion: z.string().trim().max(200).optional(),
   sinConexion: z.boolean(),
+  /** Hora del dispositivo al cargar el pago sin conexión (ADR-012). Va a la auditoría. */
+  cargadoEn: z.iso.datetime({ offset: true, error: 'cargadoEn tiene que ser una fecha y hora ISO 8601.' }).optional(),
   partes: z.array(esquemaDeParte).min(1, 'Falta al menos una parte.').max(50, 'Son demasiadas partes.'),
 });
 

@@ -158,6 +158,7 @@ export class PagosService {
             importe: datos.importe,
             formaPagoId: datos.formaPagoId,
             sinConexion: datos.sinConexion,
+            ...(datos.cargadoEn && { cargadoEn: datos.cargadoEn }),
             pagos: cantidad,
             recibos: { desde: primero, hasta: ultimo },
           },

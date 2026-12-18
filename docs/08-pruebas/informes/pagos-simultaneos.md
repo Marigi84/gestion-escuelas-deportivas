@@ -54,7 +54,7 @@ Tres corridas completas de la prueba. Cada tiempo es lo que tardó el pago desde
 | Mismo `uuid` ×2 | 1 / 2 / 3 | 19,0 / 22,5 / 19,6 | — | — |
 | Mismo `uuid` ×10 | 1 / 2 / 3 | 14,3 / 22,1 / 19,0 | — | — |
 
-Dos cosas para leer bien estos números:
+Tres cosas para leer bien estos números:
 
 - **Cerca de 7,5 ms de total por pago** (≈ 380 ms para 50). Una escuela no va a tener 50 pagos en el mismo instante; el caso real es de a uno o de a unos pocos.
 - **El grupo de 5 resultó más rápido que el de 10.** Con el bloqueo del numerador, los pagos de una misma escuela se terminan de a uno; tener más conexiones esperando no acelera nada y sí agrega costo. La diferencia incluye además que el caso con 10 conexiones corre primero y abre las conexiones en frío. No hay que sacar de acá un ajuste fino, solo la conclusión de que **no hacen falta muchas conexiones**.

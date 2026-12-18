@@ -29,8 +29,14 @@ describe('Validación de los datos de un pago', () => {
     ['sin partes', { partes: [] }],
     ['concepto desconocido', { partes: [{ alumnoId: 1, concepto: 'otro', importe: '20000.00' }] }],
     ['sinConexion que no es booleano', { sinConexion: 'no' }],
+    ['cargadoEn sin zona horaria ni formato ISO', { cargadoEn: '18/12/2026 10:30' }],
   ])('rechaza %s', (_nombre, cambio) => {
     expect(esquemaDePago.safeParse({ ...valido(), ...cambio }).success).toBe(false);
+  });
+
+  it('acepta la hora del dispositivo de un pago cargado sin conexión (ADR-012)', () => {
+    const datos = { ...valido(), sinConexion: true, cargadoEn: '2026-12-18T10:30:00-03:00' };
+    expect(esquemaDePago.safeParse(datos).success).toBe(true);
   });
 
   it('pasa los importes a centavos sin errores de decimales', () => {
