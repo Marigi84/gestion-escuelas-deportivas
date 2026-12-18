@@ -70,7 +70,7 @@ Con la integración continua (job "Aplicación web - compilación y pruebas") sa
 La primera corrida en la integración continua falló en Firefox (3) y WebKit (4). Las causas no eran de la aplicación sino de cómo se cortaba la red y de una carrera de la prueba:
 
 - **WebKit:** `page.reload()` con `context.setOffline(true)` y un service worker activo falla con "WebKit encountered an internal error". Es una limitación conocida de la emulación de WebKit de Playwright ([microsoft/playwright#42775](https://github.com/microsoft/playwright/issues/42775), reportada con la misma versión, cerrada con la etiqueta v1.64). Un Safari real sí abre desde el service worker sin red. Las pruebas cortan la red con un proxy, que anda igual en los tres motores; `setOffline` quedó solo en una variante de Chromium.
-- **Firefox (c) y (e):** el pago no se enviaba después de `setOffline(false)`. La aplicación dependía de `navigator.onLine` y del evento `online`, y no se podía confiar en ellos (ver el ajuste 7). Con el envío periódico sin esa dependencia, el pago sale solo.
+- **Firefox (c) y (e):** el pago no se enviaba después de `setOffline(false)`. La aplicación dependía de `navigator.onLine` y del evento `online` para reintentar, y no se pudo confirmar cuál de los dos fallaba en Firefox (no se puede correr acá). Con el envío sin esa dependencia (ver el ajuste 7) y el corte por proxy, que no toca `navigator.onLine`, las dos pruebas pasan.
 - **Firefox (d):** carrera de la prueba, no de la aplicación. La prueba esperaba a ver "Datos actualizados" de la copia vieja, y la copia nueva llegaba después de deshabilitar la forma de pago, así que ya no traía Efectivo. Se reprodujo en Chromium frenando esa descarga y daba el mismo error ("did not find some options"). Ahora se espera la respuesta de `GET /api/v1/copia-escuela` y que quede escrita en IndexedDB.
 
 | Chrome en Android y Safari en iPhone reales | **Pendiente**, prueba manual con la aplicación publicada (ver "Prueba manual en el celular") |
@@ -105,7 +105,7 @@ Cuando la aplicación esté publicada (#99):
     - **Pausan el envío:** 401 y 403, sin perder nada, hasta volver a ingresar.
     - **Propuesta.** Sumar esta tabla a ADR-012.
 
-7. **`navigator.onLine` no alcanza para saber si hay conexión.** Dice `true` con un Wi-Fi sin internet o con los datos agotados, y el evento `online` no siempre llega (Firefox con la red emulada es un ejemplo). Lo que cambió respecto de lo que dice ADR-012:
+7. **`navigator.onLine` no alcanza para saber si hay conexión.** Dice `true` con un Wi-Fi sin internet o con los datos agotados, y el evento `online` no siempre llega. Lo que cambió respecto de lo que dice ADR-012:
     - **Envío.** El envío periódico, el reintento y el de `visibilitychange` no dependen de `navigator.onLine`: solo no se intenta si el navegador dice `false`. Un pedido que falla no rompe nada y respeta la espera creciente (2 s, 4 s, 8 s… hasta 60 s).
     - **Frecuencia.** Con pendientes se intenta cada 30 s si el último pedido salió bien, y cada 10 s si todavía no salió ninguno o el último falló.
     - **Indicador.** "Sin conexión" también cuando el último pedido (copia o pago) falló por la red, y vuelve a "En línea" cuando uno sale bien. Los eventos online/offline son una señal adicional; al volver la red se baja la copia, que sirve de prueba de que el servidor responde.
