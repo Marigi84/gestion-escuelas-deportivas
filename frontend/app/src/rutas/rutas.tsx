@@ -3,6 +3,8 @@ import { MarcoAbierto, MarcoZona } from '../componentes/MarcoZona.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
 import { Ingreso, IngresoPortal } from '../pantallas/Ingreso.tsx';
 import { NoEncontrada } from '../pantallas/NoEncontrada.tsx';
+import { PagosPendientes } from '../pantallas/PagosPendientes.tsx';
+import { RegistrarPago } from '../pantallas/RegistrarPago.tsx';
 import { RutaProtegida } from './RutaProtegida.tsx';
 
 /**
@@ -31,7 +33,8 @@ export const rutas: RouteObject[] = [
         children: [
           { path: '/', element: <PantallaProvisoria id="P-02" titulo="Inicio" issue={80} /> },
           { path: '/alumnos', element: <PantallaProvisoria id="P-04" titulo="Alumnos" issue={58} /> },
-          { path: '/cobros/nuevo', element: <PantallaProvisoria id="P-14" titulo="Registrar pago" issue={72} /> },
+          { path: '/cobros/nuevo', element: <RegistrarPago /> },
+          { path: '/cobros/pendientes', element: <PagosPendientes /> },
         ],
       },
     ],
