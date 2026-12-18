@@ -76,3 +76,6 @@ jobs:
 
       - name: Pruebas de punta a punta (Playwright)
         run: npm run e2e
+
+      - name: Pruebas sin conexión (Playwright, servidor simulado)
+        run: npm run e2e:sin-conexion
