@@ -20,7 +20,7 @@ function normalizar(texto: string): string {
  */
 export function RegistrarPago() {
   const { sesion } = useSesion();
-  const { copia, actualizadaEn, bandeja, enLinea, enviarAhora } = useSinConexion();
+  const { copia, actualizadaEn, bandeja, enLinea, puedeIntentar, enviarAhora } = useSinConexion();
   const [busqueda, setBusqueda] = useState('');
   const [alumnoId, setAlumnoId] = useState<string | null>(null);
   const [importes, setImportes] = useState<Record<string, string>>({});
@@ -83,7 +83,7 @@ export function RegistrarPago() {
     await cargarPago(sesion.escuela.codigo, sesion.usuario, pago, new Date(), !enLinea);
     setImportes({});
     setGuardado(`Pago de ${formatearPesos(pago.importe)} guardado en la bandeja.${enLinea ? '' : ' Se enviará cuando vuelva la conexión.'}`);
-    if (enLinea) void enviarAhora();
+    if (puedeIntentar) void enviarAhora();
   }
 
   return (

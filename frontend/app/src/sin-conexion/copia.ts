@@ -1,4 +1,5 @@
 import { baseLocal } from './base-local.ts';
+import { registrarPedido } from './conectividad.ts';
 import type { CopiaEscuela, RegistroCopia } from './tipos.ts';
 
 /** A los 7 días sin sincronizar se borra la copia de la escuela (ADR-011, ADR-012). */
@@ -10,7 +11,14 @@ const MS_POR_DIA = 24 * 60 * 60 * 1000;
  * Si el pedido falla no toca la copia que ya había.
  */
 export async function descargarCopia(escuela: string, ahora: Date = new Date()): Promise<RegistroCopia> {
-  const respuesta = await fetch('/api/v1/copia-escuela', { credentials: 'include', headers: { Accept: 'application/json' } });
+  let respuesta: Response;
+  try {
+    respuesta = await fetch('/api/v1/copia-escuela', { credentials: 'include', headers: { Accept: 'application/json' } });
+  } catch (error) {
+    registrarPedido(false);
+    throw error;
+  }
+  registrarPedido(true);
   if (!respuesta.ok) throw new Error(`No se pudo descargar la copia de la escuela (${respuesta.status})`);
   const datos = (await respuesta.json()) as CopiaEscuela;
   const registro: RegistroCopia = { escuela, datos, actualizadaEn: ahora.toISOString() };

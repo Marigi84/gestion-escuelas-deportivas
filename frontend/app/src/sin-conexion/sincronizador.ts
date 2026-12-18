@@ -1,4 +1,5 @@
 import { guardarResultado, pendientesDeEnvio } from './bandeja.ts';
+import { registrarPedido } from './conectividad.ts';
 import { descargarCopia } from './copia.ts';
 import type { OperacionBandeja } from './tipos.ts';
 
@@ -164,11 +165,13 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
       signal: control.signal,
     });
   } catch {
+    registrarPedido(false);
     await guardarResultado(operacion.id, { intentos: operacion.intentos + 1, ultimoIntentoEn: intentoEn });
     return 'corte';
   } finally {
     clearTimeout(plazo);
   }
+  registrarPedido(true);
 
   if (respuesta.status === 200 || respuesta.status === 201) {
     let cuerpoRespuesta: unknown;

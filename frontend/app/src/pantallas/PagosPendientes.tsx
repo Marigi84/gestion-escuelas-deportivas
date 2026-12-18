@@ -14,7 +14,7 @@ function alumnosDe(operacion: OperacionBandeja, copia: CopiaEscuela | undefined)
 
 /** P-15 · Pagos pendientes de envío: la bandeja de salida, en orden de carga (ADR-012). Versión provisoria de #39. */
 export function PagosPendientes() {
-  const { bandeja, copia, enviando, enviarAhora, enLinea, ultimoEnvio } = useSinConexion();
+  const { bandeja, copia, enviando, enviarAhora, enLinea, puedeIntentar, ultimoEnvio } = useSinConexion();
   const [paraDescartar, setParaDescartar] = useState<OperacionBandeja | null>(null);
   const [paraCorregir, setParaCorregir] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export function PagosPendientes() {
   const resueltos = bandeja.filter((o) => o.estado === 'confirmado' || o.estado === 'en_espera').reverse();
 
   async function reenviarYa() {
-    if (enLinea) await enviarAhora();
+    if (puedeIntentar) await enviarAhora();
   }
 
   async function ejecutar(accion: () => Promise<unknown>, mensaje: string) {
@@ -41,7 +41,7 @@ export function PagosPendientes() {
       <h1>Pagos pendientes de envío</h1>
       <p className="pantalla__nota">Los pagos se envían de a uno, en el orden en que se cargaron.</p>
       <p>
-        <button type="button" className="boton boton--principal" disabled={!enLinea || enviando !== null} onClick={() => void enviarAhora()}>
+        <button type="button" className="boton boton--principal" disabled={!puedeIntentar || enviando !== null} onClick={() => void enviarAhora()}>
           Enviar ahora
         </button>{' '}
         {!enLinea && <span>Sin conexión: se enviarán cuando vuelva.</span>}

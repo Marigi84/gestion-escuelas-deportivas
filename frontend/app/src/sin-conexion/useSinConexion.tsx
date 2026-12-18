@@ -3,17 +3,25 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { useSesion } from '../sesion/contexto.ts';
 import { baseLocal } from './base-local.ts';
 import { listar } from './bandeja.ts';
+import { suscribirConectividad, ultimoExito, ultimoPedidoFallo } from './conectividad.ts';
 import { borrarCopiaVencida, descargarCopia } from './copia.ts';
 import { enviarBandeja, operacionEnviando, suscribirEnvio, type ResultadoEnvio } from './sincronizador.ts';
 import type { CopiaEscuela, OperacionBandeja } from './tipos.ts';
 
-/** Mientras haya pagos pendientes se intenta enviar cada 30 segundos. */
+/** Mientras haya pagos pendientes se intenta enviar cada 30 segundos si el último pedido salió bien... */
 const CADA_MS = 30_000;
+/** ...y cada 10 segundos si todavía no salió ninguno o el último falló. Igual se respeta la espera creciente del sincronizador. */
+const CADA_SIN_EXITO_MS = 10_000;
+
+/** `navigator.onLine` solo sirve para NO intentar cuando dice `false`: con `true` puede no haber internet. */
+const navegadorSinRed = () => navigator.onLine === false;
 const SIN_PAGOS: OperacionBandeja[] = [];
 
 export interface EstadoSinConexion {
-  /** El navegador dice que hay red. No garantiza que el servidor responda. */
+  /** Hay red: el navegador no dice que no y el último pedido al servidor (copia o pago) no falló por la red. */
   enLinea: boolean;
+  /** El navegador no dice que está sin red: se puede intentar enviar, aunque `enLinea` sea `false` por un pedido fallido. */
+  puedeIntentar: boolean;
   /** La copia guardada de la escuela activa, o `undefined` si todavía no hay (o aún se lee). */
   copia: CopiaEscuela | undefined;
   /** Cuándo se descargó la copia, en ISO. */
@@ -38,10 +46,11 @@ export function useSinConexion(): EstadoSinConexion {
   return estado;
 }
 
-function useEnLinea(): boolean {
-  const [enLinea, setEnLinea] = useState(() => navigator.onLine);
+function useEnLinea(): { enLinea: boolean; puedeIntentar: boolean } {
+  const [navegadorEnLinea, setEnLinea] = useState(() => !navegadorSinRed());
+  const fallo = useSyncExternalStore(suscribirConectividad, ultimoPedidoFallo);
   useEffect(() => {
-    const alternar = () => setEnLinea(navigator.onLine);
+    const alternar = () => setEnLinea(!navegadorSinRed());
     window.addEventListener('online', alternar);
     window.addEventListener('offline', alternar);
     return () => {
@@ -49,7 +58,7 @@ function useEnLinea(): boolean {
       window.removeEventListener('offline', alternar);
     };
   }, []);
-  return enLinea;
+  return { enLinea: navegadorEnLinea && !fallo, puedeIntentar: navegadorEnLinea };
 }
 
 /** Sostiene la copia, la bandeja y el envío para la zona de administración. Solo actúa con sesión de administrador. */
@@ -57,7 +66,7 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
   const { sesion } = useSesion();
   const usuario = sesion?.rol === 'admin' ? sesion.usuario : null;
   const escuela = sesion?.rol === 'admin' ? (sesion.escuela?.codigo ?? null) : null;
-  const enLinea = useEnLinea();
+  const { enLinea, puedeIntentar } = useEnLinea();
   const enviando = useSyncExternalStore(suscribirEnvio, operacionEnviando);
   const [ultimoEnvio, setUltimoEnvio] = useState<ResultadoEnvio | null>(null);
   const [reintento, setReintento] = useState<{ enMs: number } | null>(null);
@@ -84,7 +93,7 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
     let vigente = true;
     void (async () => {
       await borrarCopiaVencida();
-      if (navigator.onLine) {
+      if (!navegadorSinRed()) {
         await descargarCopia(escuela).catch(() => undefined);
         if (vigente) await enviar(false);
       }
@@ -97,35 +106,46 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
   // Al volver la conexión y al volver a mirar la pestaña.
   useEffect(() => {
     if (!usuario) return;
-    const alVolver = () => navigator.onLine && void enviar(false);
+    const alVolver = () => !navegadorSinRed() && void enviar(false);
     const alVerse = () => document.visibilityState === 'visible' && alVolver();
-    window.addEventListener('online', alVolver);
+    // Al volver la red también se baja la copia: sirve de prueba de que el servidor responde (el indicador vuelve a "En línea").
+    const alConectar = () => {
+      if (!escuela || navegadorSinRed()) return;
+      void descargarCopia(escuela).catch(() => undefined).then(() => enviar(false));
+    };
+    window.addEventListener('online', alConectar);
     document.addEventListener('visibilitychange', alVerse);
     return () => {
-      window.removeEventListener('online', alVolver);
+      window.removeEventListener('online', alConectar);
       document.removeEventListener('visibilitychange', alVerse);
     };
-  }, [usuario, enviar]);
+  }, [usuario, escuela, enviar]);
 
-  // Cada 30 segundos mientras haya pagos pendientes de envío.
+  // Mientras haya pagos pendientes de envío: cada 30 segundos si el último pedido salió bien y cada 10 si no. No depende de
+  // `navigator.onLine`: si la red no anda, el pedido falla sin romper nada y el sincronizador alarga la espera.
   useEffect(() => {
     if (!usuario || !hayParaEnviar) return;
-    const id = setInterval(() => navigator.onLine && void enviar(false), CADA_MS);
+    const id = setInterval(() => {
+      if (navegadorSinRed()) return;
+      const huboExitoReciente = !ultimoPedidoFallo() && Date.now() - ultimoExito() < CADA_MS;
+      if (huboExitoReciente) return;
+      void enviar(false);
+    }, CADA_SIN_EXITO_MS);
     return () => clearInterval(id);
   }, [usuario, hayParaEnviar, enviar]);
 
   // Reintento con espera creciente después de un corte.
   useEffect(() => {
     if (!reintento) return;
-    const id = setTimeout(() => navigator.onLine && void enviar(false), reintento.enMs);
+    const id = setTimeout(() => !navegadorSinRed() && void enviar(false), reintento.enMs);
     return () => clearTimeout(id);
   }, [reintento, enviar]);
 
   const enviarAhora = useCallback(() => enviar(true), [enviar]);
 
   const valor = useMemo<EstadoSinConexion>(
-    () => ({ enLinea, copia: registro?.datos, actualizadaEn: registro?.actualizadaEn, bandeja, pendientes, enviando, ultimoEnvio, enviarAhora }),
-    [enLinea, registro, bandeja, pendientes, enviando, ultimoEnvio, enviarAhora],
+    () => ({ enLinea, puedeIntentar, copia: registro?.datos, actualizadaEn: registro?.actualizadaEn, bandeja, pendientes, enviando, ultimoEnvio, enviarAhora }),
+    [enLinea, puedeIntentar, registro, bandeja, pendientes, enviando, ultimoEnvio, enviarAhora],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

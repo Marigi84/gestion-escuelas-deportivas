@@ -1,8 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirYEsperarServiceWorker, cargarImporte } from './ayudas-sin-conexion.ts';
+import { abrirYEsperarServiceWorker, cargarImporte, cortarRed } from './ayudas-sin-conexion.ts';
 
 // Criterios de #39 (pagos sin conexión) con la aplicación compilada, su service worker y la red cortada de verdad.
+// El navegador pide TODO por el proxy de e2e/proxy-de-red.mjs (puerto 4175), que con la red cortada destruye el socket de cada
+// pedido, como cuando no hay internet. Es el mismo corte en chromium, firefox y webkit, y `navigator.onLine` sigue diciendo
+// `true` (como con un Wi-Fi sin internet), así que la aplicación tiene que darse cuenta por sus propios pedidos.
 // El servidor simulado (e2e/servidor-simulado.mjs) corre en el puerto 4174 y se maneja con rutas /__control.
+//
+// Por qué no `context.setOffline` en los tres motores: en WebKit, con un service worker controlando la página,
+// `page.reload()` con `setOffline(true)` falla con "WebKit encountered an internal error": la emulación de WebKit rechaza
+// también las navegaciones que contesta el service worker (https://github.com/microsoft/playwright/issues/42775, con
+// @playwright/test 1.63.0 y WebKit 26.6; cerrado, con la etiqueta v1.64). Un Safari real sí abre desde el service
+// worker sin red. En chromium sí anda y ejercita los eventos online/offline del navegador: está en
+// e2e/sin-conexion-offline.spec.ts, que corre solo en chromium.
 const CONTROL = 'http://localhost:4174/__control';
 
 interface EstadoServidor {
@@ -12,6 +22,7 @@ interface EstadoServidor {
 }
 
 test.beforeEach(async ({ request }) => {
+  await cortarRed(request, false);
   await request.post(`${CONTROL}/reiniciar`);
 });
 
@@ -22,11 +33,11 @@ async function estadoDelServidor(request: import('@playwright/test').APIRequestC
 /** Carga una cuota de diciembre en efectivo. */
 const cargarCuota = (page: Page, busqueda: string, importe: string) => cargarImporte(page, busqueda, 'Cuota diciembre 2026', importe);
 
-test('(a) con la red cortada la aplicación abre desde el service worker y muestra "Sin conexión" y la fecha de la copia', async ({ page, context }) => {
+test('(a) con la red cortada la aplicación abre desde el service worker y muestra "Sin conexión" y la fecha de la copia', async ({ page, request }) => {
   await abrirYEsperarServiceWorker(page);
   const fecha = await page.getByText(/^Datos actualizados el/).textContent();
 
-  await context.setOffline(true);
+  await cortarRed(request, true);
   await page.reload();
   await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
   await expect(page.getByText(fecha!)).toBeVisible();
@@ -40,9 +51,9 @@ test('(a) con la red cortada la aplicación abre desde el service worker y muest
   await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
 });
 
-test('(b) sin conexión un pago queda Pendiente en la bandeja y la deuda mostrada no cambia', async ({ page, context }) => {
+test('(b) sin conexión un pago queda Pendiente en la bandeja y la deuda mostrada no cambia', async ({ page, request }) => {
   await abrirYEsperarServiceWorker(page);
-  await context.setOffline(true);
+  await cortarRed(request, true);
   await page.reload();
   await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
 
@@ -71,9 +82,9 @@ test('(b) sin conexión un pago queda Pendiente en la bandeja y la deuda mostrad
   await expect(pago).toContainText('Estado: Pendiente');
 });
 
-test('(c) al volver la conexión, con el corte a mitad del envío, el servidor queda con UNA sola operación y la bandeja la confirma', async ({ page, context, request }) => {
+test('(c) al volver la conexión, con el corte a mitad del envío, el servidor queda con UNA sola operación y la bandeja la confirma', async ({ page, request }) => {
   await abrirYEsperarServiceWorker(page);
-  await context.setOffline(true);
+  await cortarRed(request, true);
   await page.reload();
   await cargarCuota(page, 'Paredes', '7500.50');
   await page.getByRole('link', { name: 'Ver pagos pendientes' }).click();
@@ -82,7 +93,7 @@ test('(c) al volver la conexión, con el corte a mitad del envío, el servidor q
 
   // El servidor guardará el pago pero la respuesta se perderá: la aplicación tiene que reintentar con el mismo id.
   await request.post(`${CONTROL}/cortar-proxima-respuesta`);
-  await context.setOffline(false);
+  await cortarRed(request, false);
 
   const confirmados = page.getByRole('list', { name: 'Últimos confirmados' });
   await expect(confirmados).toContainText('Paredes, Joaquín · $ 7.500,50 · Confirmado', { timeout: 20_000 });
@@ -123,9 +134,9 @@ test('(d) el pago con una forma de pago deshabilitada queda Rechazado con su mot
   await expect(page.getByText('No hay pagos por enviar.')).toBeVisible();
 });
 
-test('(e) con un pago pendiente "Cerrar sesión" no cierra y avisa con un enlace a la bandeja', async ({ page, context, request }) => {
+test('(e) con un pago pendiente "Cerrar sesión" no cierra y avisa con un enlace a la bandeja', async ({ page, request }) => {
   await abrirYEsperarServiceWorker(page);
-  await context.setOffline(true);
+  await cortarRed(request, true);
   await page.reload();
   await cargarCuota(page, 'Ruiz', '15000');
 
@@ -135,7 +146,7 @@ test('(e) con un pago pendiente "Cerrar sesión" no cierra y avisa con un enlace
   await aviso.getByRole('link', { name: 'Pagos pendientes de envío' }).click();
   await expect(page.getByRole('heading', { name: 'Pagos pendientes de envío' })).toBeVisible();
 
-  await context.setOffline(false);
+  await cortarRed(request, false);
   // Con conexión el pago se envía y recién entonces se puede cerrar la sesión.
   await expect(page.getByRole('list', { name: 'Últimos confirmados' })).toContainText('Ruiz, Valentina', { timeout: 20_000 });
   expect((await estadoDelServidor(request)).cierresDeSesion).toBe(0);
