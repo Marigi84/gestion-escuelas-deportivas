@@ -1,6 +1,6 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { NoAutenticadoError, ReglaDeNegocioError } from './errores';
+import { ConflictoError, NoAutenticadoError, NoEncontradoError, ReglaDeNegocioError } from './errores';
 
 const TITULOS: Record<number, string> = {
   400: 'Pedido inválido',
@@ -56,6 +56,12 @@ export class FiltroDeErrores implements ExceptionFilter {
     }
     if (error instanceof NoAutenticadoError) {
       return problema(401, error.message);
+    }
+    if (error instanceof ConflictoError) {
+      return problema(409, error.message);
+    }
+    if (error instanceof NoEncontradoError) {
+      return problema(404, error.message);
     }
     if (error instanceof HttpException) {
       const status = error.getStatus();

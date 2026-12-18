@@ -1,7 +1,10 @@
-import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleDestroy, Optional } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generado/prisma/client';
 import { CONFIGURACION, type Configuracion } from './configuracion';
+
+/** Token opcional para fijar el tamaño del grupo de conexiones (por defecto, el de `pg`: 10). */
+export const TAMANO_DEL_GRUPO = Symbol('TAMANO_DEL_GRUPO');
 
 /** El cliente de Prisma dentro de una transacción. */
 export type Transaccion = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
@@ -21,8 +24,20 @@ export interface ContextoDeEscuela {
  */
 @Injectable()
 export class BaseDeDatos extends PrismaClient implements OnModuleDestroy {
-  constructor(@Inject(CONFIGURACION) configuracion: Configuracion) {
-    super({ adapter: new PrismaPg({ connectionString: configuracion.urlBaseDeDatos }) });
+  /**
+   * @param tamanoDelGrupo cantidad máxima de conexiones abiertas a la vez. Si no se indica, usa el
+   *   valor por defecto de `pg` (10). Sirve para probar un servidor con pocas conexiones.
+   */
+  constructor(
+    @Inject(CONFIGURACION) configuracion: Configuracion,
+    @Optional() @Inject(TAMANO_DEL_GRUPO) tamanoDelGrupo?: number,
+  ) {
+    super({
+      adapter: new PrismaPg({
+        connectionString: configuracion.urlBaseDeDatos,
+        ...(tamanoDelGrupo === undefined ? {} : { max: tamanoDelGrupo }),
+      }),
+    });
   }
 
   /**
