@@ -80,7 +80,7 @@ export function RegistrarPago() {
     setError(null);
 
     const pago = { formaPagoId: Number(formaPagoId), fechaPago: fecha, importe: sumar(partes.map((p) => p.importe)), partes };
-    await cargarPago(sesion.escuela.codigo, sesion.usuario, pago);
+    await cargarPago(sesion.escuela.codigo, sesion.usuario, pago, new Date(), !enLinea);
     setImportes({});
     setGuardado(`Pago de ${formatearPesos(pago.importe)} guardado en la bandeja.${enLinea ? '' : ' Se enviará cuando vuelva la conexión.'}`);
     if (enLinea) void enviarAhora();

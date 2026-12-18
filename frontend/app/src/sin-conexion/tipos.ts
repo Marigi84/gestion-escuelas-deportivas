@@ -77,6 +77,8 @@ export interface OperacionBandeja {
   /** Hora del dispositivo en que se cargó, en ISO. */
   cargadoEn: string;
   pago: DatosPago;
+  /** Si se cargó sin conexión. Si el primer envío falla también cuenta como sin conexión (operacion.sin_conexion). */
+  sinConexion: boolean;
   estado: EstadoOperacion;
   motivo?: string;
   /** Código de la regla de negocio que informó el servidor, p. ej. "RN-11". */

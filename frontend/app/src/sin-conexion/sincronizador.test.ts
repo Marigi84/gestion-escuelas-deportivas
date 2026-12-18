@@ -16,7 +16,7 @@ beforeEach(async () => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const cargar = (importe: string, usuario = USUARIO) => cargarPago('rojas-fc', usuario, pagoDeEjemplo(importe));
+const cargar = (importe: string, usuario = USUARIO) => cargarPago('rojas-fc', usuario, pagoDeEjemplo(importe), new Date(), true);
 
 describe('envío de la bandeja', () => {
   it('envía de a uno y en el orden de carga, con el cuerpo que espera POST /pagos', async () => {
@@ -38,6 +38,17 @@ describe('envío de la bandeja', () => {
     });
     expect((await listar(USUARIO)).map((o) => o.estado)).toEqual(['confirmado', 'confirmado', 'confirmado']);
     expect(await hayBloqueantes(USUARIO)).toBe(false);
+  });
+
+  it('un pago cargado con conexión sale con sinConexion: false, salvo que su primer envío haya fallado', async () => {
+    const enLinea = await cargarPago('rojas-fc', USUARIO, pagoDeEjemplo('1000.00'), new Date(), false);
+    await enviarBandeja(USUARIO);
+    expect(servidor.recibidos[0]).toMatchObject({ operacionId: enLinea.id, sinConexion: false });
+
+    const conCorte = await cargarPago('rojas-fc', USUARIO, pagoDeEjemplo('2000.00'), new Date(), false);
+    await baseLocal.bandeja.update(conCorte.id, { intentos: 1 });
+    await enviarBandeja(USUARIO, { forzar: true });
+    expect(servidor.recibidos[1]).toMatchObject({ operacionId: conCorte.id, sinConexion: true });
   });
 
   it('solo envía los pagos del usuario que inició sesión', async () => {

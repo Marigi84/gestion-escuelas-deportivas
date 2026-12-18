@@ -143,7 +143,8 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
     fechaPago: operacion.pago.fechaPago,
     importe: operacion.pago.importe,
     descripcion: operacion.pago.descripcion,
-    sinConexion: true,
+    // Cargado sin conexión, o con conexión pero el primer envío no llegó: el servidor lo marca igual (ADR-012).
+    sinConexion: operacion.sinConexion !== false || operacion.intentos > 0,
     cargadoEn: operacion.cargadoEn,
     partes: operacion.pago.partes.map(({ alumnoId, concepto, importe }) => ({ alumnoId, concepto, importe })),
     // Todavía no existe en el servidor (RN-12 no está implementada): hoy lo ignora.

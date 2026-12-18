@@ -13,7 +13,13 @@ async function siguienteOrden(): Promise<number> {
 }
 
 /** Guarda un pago nuevo como pendiente, al final de la bandeja. Su uuid no cambia en los reintentos. */
-export function cargarPago(escuela: string, usuario: string, pago: DatosPago, ahora: Date = new Date()): Promise<OperacionBandeja> {
+export function cargarPago(
+  escuela: string,
+  usuario: string,
+  pago: DatosPago,
+  ahora: Date = new Date(),
+  sinConexion: boolean = typeof navigator === 'undefined' ? true : !navigator.onLine,
+): Promise<OperacionBandeja> {
   return baseLocal.transaction('rw', baseLocal.bandeja, async () => {
     const operacion: OperacionBandeja = {
       id: crypto.randomUUID(),
@@ -22,6 +28,7 @@ export function cargarPago(escuela: string, usuario: string, pago: DatosPago, ah
       orden: await siguienteOrden(),
       cargadoEn: ahora.toISOString(),
       pago,
+      sinConexion,
       estado: 'pendiente',
       intentos: 0,
     };
@@ -71,6 +78,7 @@ export function corregirYReenviar(id: string, pagoCorregido: DatosPago, ahora: D
       orden: await siguienteOrden(),
       cargadoEn: ahora.toISOString(),
       pago: pagoCorregido,
+      sinConexion: vieja.sinConexion,
       estado: 'pendiente',
       intentos: 0,
     };
