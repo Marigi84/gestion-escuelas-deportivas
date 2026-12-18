@@ -66,7 +66,7 @@ Tres cosas para leer bien estos números:
 - **El bloqueo serializa solo lo último.** El numerador se toca al final de la transacción (orden de bloqueo de la sección 4.1 del [modelo de datos](../../04-modelo-de-datos/indices-vistas-transacciones.md)), así que dos pagos de la misma escuela hacen en paralelo la operación, los pagos y la parte previa, y solo esperan entre sí desde la reserva del número hasta el commit. El `update ... returning` es atómico y bloquea la fila hasta el commit: equivale al `SELECT ... FOR UPDATE` del ADR-009, en un solo paso.
 - **El doble envío no duplica** (RNF-15). Lo frena la clave primaria de la operación: el segundo `insert` espera al primero y, cuando este confirma, no inserta nada. No hace falta ningún bloqueo extra.
 - **Pooler de Neon:** la escuela y el usuario se fijan con `set_config(..., true)` (equivalente a `SET LOCAL`), que dura solo la transacción. Es compatible con el modo de transacción del pooler, que puede dar una conexión distinta en cada transacción. Esta prueba usó una conexión directa a PostgreSQL; lo del pooler es una conclusión de diseño que **falta verificar** con Neon real.
-- **Un `uuid` de otra escuela** no se puede ver por la seguridad por filas; el servicio responde 409 y no crea nada. (El ADR-014 pide 404 para datos ajenos, pero aquí el cliente está *creando* con un identificador ya tomado, y un 404 sería confuso. Queda para confirmar.)
+- **Un `uuid` de otra escuela** no se puede ver por la seguridad por filas; el servicio responde 409 y no crea nada. El ADR-014 pide 404 para datos ajenos, pero aquí el cliente está *creando* con un identificador ya tomado y un 404 sería confuso; se decidió responder 409 (aprobado el 18/12/2026).
 
 ## Qué queda fuera
 
