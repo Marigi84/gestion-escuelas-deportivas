@@ -135,15 +135,18 @@ async function leerProblema(respuesta: Response): Promise<ProblemDetails> {
  */
 async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiempoMaximoMs: number): Promise<'siguiente' | 'corte' | 'sesion-vencida'> {
   const intentoEn = new Date(ahora()).toISOString();
+  // El cuerpo es el de POST /api/v1/pagos (backend/src/pagos/pagos.esquemas.ts). Cada parte lleva solo
+  // alumnoId, concepto e importe: el `referenciaId` de la deuda se queda en el dispositivo.
   const cuerpo = {
-    id: operacion.id,
+    operacionId: operacion.id,
     formaPagoId: operacion.pago.formaPagoId,
     fechaPago: operacion.pago.fechaPago,
     importe: operacion.pago.importe,
     descripcion: operacion.pago.descripcion,
-    partes: operacion.pago.partes,
     sinConexion: true,
     cargadoEn: operacion.cargadoEn,
+    partes: operacion.pago.partes.map(({ alumnoId, concepto, importe }) => ({ alumnoId, concepto, importe })),
+    // Todavía no existe en el servidor (RN-12 no está implementada): hoy lo ignora.
     ...(operacion.confirmarPosibleDuplicado ? { confirmarPosibleDuplicado: true } : {}),
   };
 
@@ -173,7 +176,8 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
     } catch {
       cuerpoRespuesta = undefined;
     }
-    const enEspera = (cuerpoRespuesta as { estado?: string } | undefined)?.estado === 'en_espera';
+    // Misma forma con 201 (creada) y 200 (ya existía): { repetida, operacion: { estado, ... }, pagos }.
+    const enEspera = (cuerpoRespuesta as { operacion?: { estado?: string } } | undefined)?.operacion?.estado === 'en_espera';
     await guardarResultado(operacion.id, {
       estado: enEspera ? 'en_espera' : 'confirmado',
       respuesta: cuerpoRespuesta,
@@ -185,13 +189,15 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
     return 'siguiente';
   }
 
-  // 409 y 422 son las respuestas del servidor a un pago que no puede registrar. Cualquier otro 4xx (salvo
-  // sesión, 408 y 429) también se deja como rechazado con su motivo, para no reintentarlo para siempre.
+  // 409 y 422 son las respuestas del servidor a un pago que no puede registrar. Cualquier otro 4xx (400, 404...,
+  // salvo sesión, 408 y 429) también se deja como rechazado con su motivo, para no reintentarlo para siempre.
+  // Solo un 409 con el código RN-12 es un posible duplicado que el administrador puede confirmar; cualquier
+  // otro 409 (por ejemplo, el uuid ya lo usó otra escuela) queda rechazado.
   const rechazo = respuesta.status === 409 || respuesta.status === 422 || (respuesta.status >= 400 && respuesta.status < 500 && ![401, 403, 408, 429].includes(respuesta.status));
   if (rechazo) {
     const problema = await leerProblema(respuesta);
     await guardarResultado(operacion.id, {
-      estado: respuesta.status === 409 ? 'requiere_confirmacion' : 'rechazado',
+      estado: respuesta.status === 409 && problema.codigo === 'RN-12' ? 'requiere_confirmacion' : 'rechazado',
       motivo: problema.detail ?? problema.title ?? 'El servidor no pudo registrar el pago',
       codigo: problema.codigo,
       intentos: operacion.intentos + 1,

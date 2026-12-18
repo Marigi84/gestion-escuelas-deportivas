@@ -113,15 +113,16 @@ test('(c) al volver la conexión, con el corte a mitad del envío, el servidor q
   expect(servidor.pedidosDePago).toBe(2); // el original (respuesta perdida) y el reintento con el mismo id
 });
 
-test('(d) el pago de un alumno dado de baja queda Rechazado con su motivo y sigue ahí después de recargar', async ({ page, request }) => {
+test('(d) el pago con una forma de pago deshabilitada queda Rechazado con su motivo y sigue ahí después de recargar', async ({ page, request }) => {
   await abrirYEsperarServiceWorker(page);
-  await request.post(`${CONTROL}/dar-de-baja`, { data: { alumnoId: 'alu-6' } });
+  // Mientras la aplicación estaba abierta, la escuela dejó de aceptar efectivo (RN-11, S-18).
+  await request.post(`${CONTROL}/deshabilitar-forma-pago`, { data: { formaPagoId: 1 } });
 
   await cargarCuota(page, 'Ferreyra', '15000');
   await page.getByRole('link', { name: 'Ver pagos pendientes' }).click();
   const pago = page.getByRole('list', { name: 'Pagos por enviar' }).getByRole('listitem');
   await expect(pago).toContainText('Estado: Rechazado');
-  await expect(pago).toContainText('Motivo: El alumno fue dado de baja y ya no admite pagos. (RN-11)');
+  await expect(pago).toContainText('Motivo: La forma de pago no está habilitada en la escuela. (RN-11)');
   await expect(pago.getByRole('button', { name: 'Corregir y reenviar' })).toBeVisible();
 
   await page.reload();

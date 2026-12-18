@@ -9,7 +9,7 @@ export const NOMBRE_DE_ESTADO: Record<EstadoOperacion, string> = {
 };
 
 export const NOMBRE_DE_CONCEPTO: Record<Concepto, string> = {
-  cuota: 'Cuota',
+  cuotas: 'Cuotas',
   evento: 'Evento',
   indumentaria: 'Indumentaria',
 };

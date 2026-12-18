@@ -1,6 +1,7 @@
 /** Tipos de lo que el dispositivo guarda para trabajar sin conexión (ADR-011, ADR-012). */
 
-export type Concepto = 'cuota' | 'evento' | 'indumentaria';
+/** Los conceptos que acepta `POST /api/v1/pagos` (RN-14). */
+export type Concepto = 'cuotas' | 'evento' | 'indumentaria';
 
 /** Una deuda de un alumno en la copia. El saldo es un decimal como texto, p. ej. "12500.00". */
 export interface DeudaCopia {
@@ -20,7 +21,7 @@ export interface AlumnoCopia {
 }
 
 export interface FormaPagoCopia {
-  id: string;
+  id: number;
   nombre: string;
 }
 
@@ -43,7 +44,10 @@ export interface RegistroCopia {
   actualizadaEn: string;
 }
 
-/** Una parte del pago: cuánto va a qué alumno y a qué concepto. Los importes son decimales como texto. */
+/**
+ * Una parte del pago: cuánto va a qué alumno y a qué concepto. Los importes son decimales como texto.
+ * `referenciaId` (la deuda de la copia) queda solo en el dispositivo: no se manda al servidor.
+ */
 export interface ParteDePago {
   alumnoId: string;
   concepto: Concepto;
@@ -53,7 +57,7 @@ export interface ParteDePago {
 
 /** Lo que carga el administrador. Importes como texto decimal, nunca como número de punto flotante. */
 export interface DatosPago {
-  formaPagoId: string;
+  formaPagoId: number;
   /** AAAA-MM-DD */
   fechaPago: string;
   importe: string;

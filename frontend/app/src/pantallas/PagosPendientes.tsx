@@ -212,9 +212,9 @@ function FormularioCorreccion({
       ))}
       <div className="campo">
         <label htmlFor={`forma-${operacion.id}`}>Forma de pago</label>
-        <select id={`forma-${operacion.id}`} value={formaPagoId} onChange={(e) => setFormaPagoId(e.target.value)}>
+        <select id={`forma-${operacion.id}`} value={String(formaPagoId)} onChange={(e) => setFormaPagoId(Number(e.target.value))}>
           {(copia?.formasPago ?? [{ id: operacion.pago.formaPagoId, nombre: 'Forma de pago original' }]).map((f) => (
-            <option key={f.id} value={f.id}>
+            <option key={f.id} value={String(f.id)}>
               {f.nombre}
             </option>
           ))}

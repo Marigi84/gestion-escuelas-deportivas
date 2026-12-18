@@ -4,7 +4,7 @@ import { baseLocal } from './base-local.ts';
 import { cargarPago, confirmarPosibleDuplicado, corregirYReenviar, descartar, hayBloqueantes, listar } from './bandeja.ts';
 import { borrarCopiaVencida, descargarCopia, leerCopia } from './copia.ts';
 import { esperaDespuesDeIntentos, enviarBandeja } from './sincronizador.ts';
-import { pagoDeEjemplo, problema, respuesta, ServidorFalso, vaciarBaseLocal } from './servidor-falso.ts';
+import { operacionRegistrada, pagoDeEjemplo, problema, respuesta, ServidorFalso, vaciarBaseLocal } from './servidor-falso.ts';
 
 const USUARIO = 'Administración de prueba';
 let servidor: ServidorFalso;
@@ -25,9 +25,17 @@ describe('envío de la bandeja', () => {
     const c = await cargar('3000.00');
     const resultado = await enviarBandeja(USUARIO);
     expect(resultado).toEqual({ tipo: 'completo', enviados: 3 });
-    expect(servidor.recibidos.map((r) => r.id)).toEqual([a.id, b.id, c.id]);
-    expect(servidor.recibidos[0]).toMatchObject({ id: a.id, formaPagoId: 'efectivo', fechaPago: '2026-12-18', importe: '1000.00', sinConexion: true, cargadoEn: a.cargadoEn });
-    expect(servidor.recibidos[0]).not.toHaveProperty('confirmarPosibleDuplicado');
+    expect(servidor.recibidos.map((r) => r.operacionId)).toEqual([a.id, b.id, c.id]);
+    expect(servidor.recibidos[0]).toEqual({
+      operacionId: a.id,
+      formaPagoId: 1,
+      fechaPago: '2026-12-18',
+      importe: '1000.00',
+      sinConexion: true,
+      cargadoEn: a.cargadoEn,
+      // Solo alumnoId, concepto e importe: el referenciaId de la deuda no sale del dispositivo.
+      partes: [{ alumnoId: '101', concepto: 'cuotas', importe: '1000.00' }],
+    });
     expect((await listar(USUARIO)).map((o) => o.estado)).toEqual(['confirmado', 'confirmado', 'confirmado']);
     expect(await hayBloqueantes(USUARIO)).toBe(false);
   });
@@ -36,7 +44,7 @@ describe('envío de la bandeja', () => {
     await cargar('1000.00', 'Otra persona');
     const mio = await cargar('2000.00');
     await enviarBandeja(USUARIO);
-    expect(servidor.recibidos.map((r) => r.id)).toEqual([mio.id]);
+    expect(servidor.recibidos.map((r) => r.operacionId)).toEqual([mio.id]);
   });
 
   it('una sola ejecución a la vez aunque se llame dos veces juntas', async () => {
@@ -67,7 +75,7 @@ describe('envío de la bandeja', () => {
 
     const segundo = await enviarBandeja(USUARIO, { forzar: true });
     expect(segundo).toEqual({ tipo: 'completo', enviados: 1 });
-    expect(servidor.recibidos.map((r) => r.id)).toEqual([operacion.id, operacion.id]);
+    expect(servidor.recibidos.map((r) => r.operacionId)).toEqual([operacion.id, operacion.id]);
     expect(servidor.guardadas.size).toBe(1);
     expect((await listar(USUARIO))[0].estado).toBe('confirmado');
   });
@@ -92,12 +100,12 @@ describe('envío de la bandeja', () => {
     );
     const resultado = await enviarBandeja(USUARIO);
     expect(resultado).toMatchObject({ tipo: 'cortado', enviados: 1 });
-    expect(servidor.recibidos.map((r) => r.id)).toEqual([a.id, b.id]);
+    expect(servidor.recibidos.map((r) => r.operacionId)).toEqual([a.id, b.id]);
     expect((await listar(USUARIO)).map((o) => o.estado)).toEqual(['confirmado', 'pendiente', 'pendiente']);
     expect(await hayBloqueantes(USUARIO)).toBe(true);
     // Al reintentar, el 2.º y el 3.º salen en orden.
     await enviarBandeja(USUARIO, { forzar: true });
-    expect(servidor.recibidos.map((r) => r.id)).toEqual([a.id, b.id, b.id, c.id]);
+    expect(servidor.recibidos.map((r) => r.operacionId)).toEqual([a.id, b.id, b.id, c.id]);
   });
 
   it('un 5xx también corta y deja el pago pendiente', async () => {
@@ -128,7 +136,7 @@ describe('envío de la bandeja', () => {
 
   it('en espera: si el servidor lo registró para revisión sale como "en espera"', async () => {
     await cargar('1000.00');
-    servidor.guion.push(() => respuesta(201, { id: 'x', estado: 'en_espera' }));
+    servidor.guion.push((cuerpo) => respuesta(201, operacionRegistrada(cuerpo, 'en_espera')));
     await enviarBandeja(USUARIO);
     const [o] = await listar(USUARIO);
     expect(o.estado).toBe('en_espera');
@@ -140,13 +148,13 @@ describe('rechazos y posibles duplicados', () => {
   it('422: queda rechazado con el motivo y el código, y sigue en la bandeja tras recargar', async () => {
     const operacion = await cargar('1000.00');
     const segunda = await cargar('2000.00');
-    servidor.guion.push(() => problema(422, 'El alumno se dio de baja', 'RN-11'));
+    servidor.guion.push(() => problema(422, 'La forma de pago no está habilitada en la escuela.', 'RN-11'));
     await enviarBandeja(USUARIO);
 
     baseLocal.close(); // equivale a cerrar y volver a abrir la aplicación
     await baseLocal.open();
     const [rechazado, siguiente] = await listar(USUARIO);
-    expect(rechazado).toMatchObject({ id: operacion.id, estado: 'rechazado', motivo: 'El alumno se dio de baja', codigo: 'RN-11' });
+    expect(rechazado).toMatchObject({ id: operacion.id, estado: 'rechazado', motivo: 'La forma de pago no está habilitada en la escuela.', codigo: 'RN-11' });
     // Un rechazo no frena a los que siguen: cada pago se confirma o rechaza por separado.
     expect(siguiente).toMatchObject({ id: segunda.id, estado: 'confirmado' });
     expect(await hayBloqueantes(USUARIO)).toBe(true);
@@ -158,13 +166,13 @@ describe('rechazos y posibles duplicados', () => {
     await enviarBandeja(USUARIO);
     const otra = await cargar('5000.00');
 
-    const nueva = await corregirYReenviar(mala.id, { ...pagoDeEjemplo('1000.00'), formaPagoId: 'transferencia' });
+    const nueva = await corregirYReenviar(mala.id, { ...pagoDeEjemplo('1000.00'), formaPagoId: 2 });
     expect(nueva.id).not.toBe(mala.id);
     expect(nueva.orden).toBeGreaterThan(otra.orden);
     const bandeja = await listar(USUARIO);
     expect(bandeja.map((o) => o.id)).toEqual([otra.id, nueva.id]);
     await enviarBandeja(USUARIO);
-    expect(servidor.recibidos.at(-1)).toMatchObject({ id: nueva.id, formaPagoId: 'transferencia' });
+    expect(servidor.recibidos.at(-1)).toMatchObject({ operacionId: nueva.id, formaPagoId: 2 });
   });
 
   it('solo se corrige un rechazado', async () => {
@@ -184,8 +192,43 @@ describe('rechazos y posibles duplicados', () => {
 
     await confirmarPosibleDuplicado(operacion.id);
     await enviarBandeja(USUARIO);
-    expect(servidor.recibidos[1]).toMatchObject({ id: operacion.id, confirmarPosibleDuplicado: true });
+    expect(servidor.recibidos[1]).toMatchObject({ operacionId: operacion.id, confirmarPosibleDuplicado: true });
     expect((await listar(USUARIO))[0].estado).toBe('confirmado');
+  });
+});
+
+describe('otras respuestas del contrato de POST /pagos', () => {
+  it('409 que no es RN-12 (el uuid ya lo usó otra escuela) queda rechazado con su motivo, no a confirmar', async () => {
+    await cargar('1000.00');
+    servidor.guion.push(() => respuesta(409, { type: 'about:blank', title: 'Conflicto', status: 409, detail: 'El identificador de la operación ya fue usado.' }, 'application/problem+json'));
+    await enviarBandeja(USUARIO);
+    const [o] = await listar(USUARIO);
+    expect(o).toMatchObject({ estado: 'rechazado', motivo: 'El identificador de la operación ya fue usado.' });
+    expect(o.codigo).toBeUndefined();
+    expect(await hayBloqueantes(USUARIO)).toBe(true);
+  });
+
+  it('404 (alumno inexistente) y 400 (cuerpo inválido) quedan rechazados con su motivo y no se reintentan', async () => {
+    await cargar('1000.00');
+    await cargar('2000.00');
+    servidor.guion.push(
+      () => problema(404, 'Alguno de los alumnos no existe.'),
+      () => problema(400, 'partes.0.importe: El importe tiene que ser mayor que cero.'),
+    );
+    expect(await enviarBandeja(USUARIO)).toEqual({ tipo: 'completo', enviados: 2 });
+    const [a, b] = await listar(USUARIO);
+    expect(a).toMatchObject({ estado: 'rechazado', motivo: 'Alguno de los alumnos no existe.' });
+    expect(b).toMatchObject({ estado: 'rechazado', motivo: 'partes.0.importe: El importe tiene que ser mayor que cero.' });
+    await enviarBandeja(USUARIO, { forzar: true });
+    expect(servidor.recibidos).toHaveLength(2);
+  });
+
+  it('200 con repetida: true (el servidor ya la tenía) se confirma igual que un 201', async () => {
+    const operacion = await cargar('1000.00');
+    servidor.guardar({ operacionId: operacion.id, ...pagoDeEjemplo('1000.00') });
+    await enviarBandeja(USUARIO);
+    expect(servidor.recibidos).toHaveLength(1);
+    expect((await listar(USUARIO))[0]).toMatchObject({ estado: 'confirmado', respuesta: { repetida: true } });
   });
 });
 
