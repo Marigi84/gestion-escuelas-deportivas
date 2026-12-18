@@ -95,6 +95,7 @@ nav:
       - Plan de pruebas: 08-pruebas/plan-de-pruebas.md
       - Casos de prueba: 08-pruebas/casos-de-prueba.md
       - Trazabilidad: 08-pruebas/trazabilidad.md
+      - 'Informe: pagos simultáneos': 08-pruebas/informes/pagos-simultaneos.md
   - ADR:
       - Índice: adr/index.md
       - Plantilla: adr/plantilla.md

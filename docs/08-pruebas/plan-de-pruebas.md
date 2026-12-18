@@ -32,6 +32,8 @@ Este plan define qué se prueba en la v1.0, en qué nivel, con qué herramientas
 | **Seguridad** | Análisis estático y dependencias vulnerables | Análisis estático y revisión de dependencias en la integración continua | En cada PR |
 | **Aceptación (UAT)** | Que la escuela piloto puede hacer su trabajo con el sistema | Casos de prueba de aceptación, con acta | Al cerrar cada hito |
 
+La primera prueba de concurrencia (50 pagos a la vez y doble envío) está en el [informe de pagos simultáneos](informes/pagos-simultaneos.md).
+
 **Pruebas que no pueden faltar en ningún endpoint:**
 - Un pedido con la sesión de otra escuela responde 404 (RNF-05, ADR-014).
 - Un pedido sin sesión responde 401.
