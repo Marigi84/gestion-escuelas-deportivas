@@ -6,7 +6,7 @@
 
 **RN-31 – Vigencia hasta la baja.** Las cuotas se siguen generando mientras el alumno esté activo, aunque haya dejado de asistir sin avisar. Solo dejan de generarse cuando el administrador registra la baja. La cuota del mes de la baja se genera completa, salvo que el administrador la ajuste.
 
-**RN-32 – Deuda al dar de baja.** La baja no elimina la deuda: queda registrada y visible en el historial del alumno.
+**RN-32 – Deuda al dar de baja.** La baja no elimina la deuda: queda registrada y visible en el historial del alumno. Un alumno dado de baja puede pagar lo que debe sin que haya que darlo de alta otra vez, también desde la bandeja sin conexión.
 
 **RN-33 – Ajuste y anulación de deuda.** El administrador puede modificar manualmente el importe de una cuota, o anular cualquier deuda (cuota, recargo, evento o pedido de indumentaria). Cada ajuste o anulación registra el importe anterior, el nuevo, el motivo, el administrador y la fecha. Nada se borra.
 
