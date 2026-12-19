@@ -1,8 +1,10 @@
+import 'fake-indexeddb/auto';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SESIONES_DE_EJEMPLO } from '../sesion/fuentes.ts';
 import { ProveedorSesion } from '../sesion/ProveedorSesion.tsx';
+import { ProveedorSinConexion } from '../sin-conexion/useSinConexion.tsx';
 import { rutas } from './rutas.tsx';
 
 afterEach(cleanup);
@@ -13,7 +15,9 @@ async function abrir(ruta: string, clave: keyof typeof SESIONES_DE_EJEMPLO) {
   await act(async () => {
     render(
       <ProveedorSesion fuente={async () => SESIONES_DE_EJEMPLO[clave]}>
-        <RouterProvider router={router} />
+        <ProveedorSinConexion>
+          <RouterProvider router={router} />
+        </ProveedorSinConexion>
       </ProveedorSesion>,
     );
   });

@@ -23,6 +23,8 @@ Mientras no exista el backend (#29), en modo desarrollo la sesión es **simulada
 | `npm run lint` | Análisis estático con ESLint |
 | `npm test` | Pruebas de Vitest |
 | `npm run e2e` | Pruebas de punta a punta con Playwright (Chromium, Firefox y WebKit; `MOTORES=chromium` corre uno solo) |
+| `npm run e2e:sin-conexion` | Pruebas de punta a punta del modo sin conexión: compila la app, la sirve con su service worker y corta la red de verdad (ver [Sin conexión](#sin-conexión)) |
+| `npm run e2e:sin-conexion:real` | Lo mismo contra el **backend real** y su base, a través de un proxy que corta una respuesta después de que el pago se guardó. Necesita el backend y la base ya levantados (ver [Sin conexión](#sin-conexión)) |
 | `npm run iconos` | Regenera los íconos PNG desde `scripts/icono.svg` |
 
 ## Zonas y rutas
@@ -48,7 +50,8 @@ flowchart TD
 ```
 src/
 ├── main.tsx, App.tsx      Arranque: sesión + rutas (+ simulador en desarrollo)
-├── sesion/                Tipos de la sesión, de dónde se obtiene y su contexto
+├── sesion/                Tipos de la sesión, de dónde se obtiene (con la copia para uso sin conexión) y su contexto
+├── sin-conexion/          Base local (IndexedDB), bandeja de pagos, copia de la escuela y envío
 ├── rutas/                 Rutas por zona, porteros y reglas de redirección (con sus pruebas)
 ├── pantallas/             Pantallas con lógica propia (ingreso, no encontrada)
 ├── componentes/           Marco de cada zona, pantalla provisoria y simulador de sesión
@@ -57,12 +60,59 @@ public/
 ├── manifest.webmanifest   Manifiesto de la PWA
 ├── iconos/                Íconos de la PWA (provisorios)
 ├── _headers, _redirects   Encabezados y ruteo para el servicio de sitios estáticos
-e2e/                       Pruebas de punta a punta
+e2e/                       Pruebas de punta a punta, el servidor simulado del backend y el proxy con cortes para el backend real
 ```
+
+## Sin conexión
+
+Prueba de concepto de #39 ([ADR-011](../../docs/adr/0011-inicio-de-sesion.md), [ADR-012](../../docs/adr/0012-sincronizacion-sin-conexion.md)). Solo se puede **registrar pagos** sin conexión, en un dispositivo donde el administrador ya inició sesión con conexión.
+
+**Qué se guarda en el dispositivo**
+
+- **Service worker** (`vite-plugin-pwa` con Workbox, solo en la versión compilada): guarda el "cascarón" de la aplicación para que abra sin red. No guarda nada de `/api`.
+- **IndexedDB** (Dexie, base `sportgestor`, en `src/sin-conexion/`):
+  - `copia`: la copia de la escuela (alumnos, deuda por concepto y formas de pago, nunca datos de salud) que baja `GET /api/v1/copia-escuela` cada vez que se abre la aplicación con conexión y después de cada envío. Se borra a los 7 días sin actualizarse y al cerrar sesión.
+  - `bandeja`: los pagos pendientes, cada uno con su uuid, su usuario y la hora del dispositivo. **No se borra sola nunca.**
+- **Sesión:** `GET /api/v1/sesion` guarda la sesión en `localStorage`. Sin red, el administrador sigue con la sesión guardada hasta 8 horas después de la primera vez que se la vio, sin cierre por inactividad.
+
+**Cómo se envía**
+
+- Todo pago, con o sin conexión, se guarda primero en la bandeja (un solo camino) y se envía enseguida si hay conexión.
+- Se envían **de a uno y en el orden de carga** con `POST /api/v1/pagos`, siempre con el mismo `operacionId`: si se pierde la respuesta, el reintento no duplica el pago en el servidor.
+- Disparadores: al abrir con conexión, al volver la conexión, al volver a mirar la pestaña, cada 30 segundos mientras haya pendientes y a mano ("Enviar ahora"). Una sola ejecución a la vez, también entre pestañas (Web Locks).
+- El cuerpo es el de `POST /api/v1/pagos` (`backend/src/pagos/pagos.esquemas.ts`): `operacionId`, `formaPagoId` (número), `fechaPago`, `importe`, `descripcion`, `sinConexion: true`, `cargadoEn` (la hora del dispositivo, que va a la auditoría) y `partes` con solo `alumnoId`, `concepto` (`cuotas`, `evento` o `indumentaria`) e `importe`. El `referenciaId` de la deuda se queda en el dispositivo.
+- Un corte de red, de más de 15 segundos o un 5xx frena el envío y se reintenta a los 2, 4, 8… hasta 60 segundos. Un 401/403 lo frena hasta volver a ingresar. Un 422 (RN-16, RN-11), un 400, un 404 o un 409 que no sea RN-12 (por ejemplo, el uuid ya lo usó otra escuela) dejan el pago como *rechazado* con su motivo y su código. Solo un 409 con el código RN-12 queda como *posible duplicado* hasta que el administrador lo confirme (el servidor todavía no lo devuelve). Un 200 con `repetida: true` es el reintento de un pago que ya estaba guardado y se confirma igual que un 201; si `operacion.estado` es `en_espera`, queda *en espera*.
+- "Cerrar sesión" no cierra si quedan pagos pendientes, rechazados o a confirmar.
+
+**Pantallas provisorias:** Registrar pago (`/cobros/nuevo`, P-14) y Pagos pendientes de envío (`/cobros/pendientes`, P-15), más el indicador de conexión de la barra superior. En `npm run dev` con la sesión simulada y sin backend dicen "Sin copia de la escuela".
+
+**Pruebas**
+
+```bash
+npm test                      # incluye src/sin-conexion/*.test.ts (fake-indexeddb y fetch simulado)
+npm run e2e:sin-conexion      # compila, sirve con `vite preview` y usa e2e/servidor-simulado.mjs
+npm run e2e:sin-conexion:real # lo mismo contra el backend real (ver abajo)
+```
+
+Las pruebas de punta a punta corren la aplicación compilada con un servidor simulado de la API (`e2e/servidor-simulado.mjs`, puerto 4174) que responde con el contrato real de `POST /pagos` y de `GET /copia-escuela` (201, 200 con `repetida`, 400, 404, 409, 422). Tiene rutas `/__control/...` para cortar una respuesta después de guardar el pago, deshabilitar una forma de pago y simular un uuid de otra escuela. La red se corta con `context.setOffline`. `MOTORES=chromium` corre un solo motor.
+
+**Contra el backend real** (`playwright.sin-conexion-real.config.ts`, `e2e/sin-conexion-real.spec.ts`). El navegador habla con `vite preview` (puerto 4175), que manda `/api` a `e2e/proxy-con-cortes.mjs` (puerto 4176), y este al backend. El proxy reenvía todo y tiene `POST /__control/cortar-proxima-respuesta-de-pagos`: el próximo `POST /pagos` llega al backend, se espera su respuesta (el pago ya quedó guardado) y se destruye el socket del cliente sin contestar. Como el backend todavía no tiene inicio de sesión, el proxy contesta él mismo `GET` y `DELETE /api/v1/sesion` con un administrador de la escuela de los datos ficticios. Las pruebas consultan la base por SQL con `docker exec` (y la cambian para provocar un 422 real por RN-11). El backend y la base **tienen que estar levantados antes**:
+
+```bash
+# 1. Base con las migraciones V1 a V9 y los datos ficticios V100 (contenedor gestion-e2e-base, puerto 55432).
+#    Si Docker Hub limita las descargas: IMAGEN_POSTGRES=mirror.gcr.io/library/postgres:16
+e2e/preparar-base-real.sh
+# 2. Backend en otra terminal (desde backend/), con la dirección que muestra el paso 1
+ENTORNO=local PORT=3000 DATABASE_URL=postgresql://gestion_app:e2e-app@localhost:55432/gestion npm run dev
+# 3. Las pruebas (desde frontend/app)
+npm run e2e:sin-conexion:real
+```
+
+Variables: `BACKEND_URL` (por defecto `http://localhost:3000`) y `CONTENEDOR_BASE` (por defecto `gestion-e2e-base`). Con `docker compose up -d` (raíz del repositorio) también se arma la base, pero hay que usar su contenedor y usuarios en esas variables.
 
 ## Qué todavía no hace
 
-- **Sin conexión:** se puede instalar, pero todavía no abre sin conexión. El service worker y la copia local llegan con la prueba de concepto de pagos sin conexión (#39, [ADR-012](../../docs/adr/0012-sincronizacion-sin-conexion.md)).
+- **Sin conexión, lo que falta:** repartir un pago entre hermanos y conceptos, el diálogo de posible duplicado al cargar con conexión, resolver los pagos *en espera* con `/operaciones` y el token CSRF en los pedidos (#32).
 - **Cliente de la API** con CSRF y Problem Details: #32.
 - **Barra superior y menú:** #41. **Guía de estilo** (colores, tipografía e ícono definitivos): #43.
 - **Publicación** en `app.sportgestor.com.ar`: con el despliegue del backend (#99).

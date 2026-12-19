@@ -1,19 +1,80 @@
 import type { FuenteSesion, Sesion } from './tipos.ts';
 
-/**
- * Pide la sesión al backend con la cookie de sesión (ADR-011).
- * Sin sesión el backend responde 401; cualquier otra falla también se trata como "sin sesión".
- * El cliente completo de la API (CSRF, Problem Details) llega con #32.
- */
-export const sesionDelBackend: FuenteSesion = async () => {
+const CLAVE_GUARDADA = 'sesion-guardada';
+/** Sin conexión la sesión dura 8 horas desde el inicio y no se cierra por inactividad (ADR-011). */
+export const HORAS_SIN_CONEXION = 8;
+
+interface SesionGuardada {
+  sesion: Sesion;
+  /** Cuándo se vio por primera vez esta sesión con conexión, en ISO. */
+  iniciadaEn: string;
+}
+
+function leerSesionGuardada(): SesionGuardada | null {
   try {
-    const respuesta = await fetch('/api/v1/sesion', { credentials: 'include', headers: { Accept: 'application/json' } });
-    if (!respuesta.ok) return null;
-    return (await respuesta.json()) as Sesion;
+    const texto = localStorage.getItem(CLAVE_GUARDADA);
+    return texto ? (JSON.parse(texto) as SesionGuardada) : null;
   } catch {
     return null;
   }
-};
+}
+
+function guardarSesion(sesion: Sesion, ahora: Date): void {
+  const previa = leerSesionGuardada();
+  const mismaSesion = previa && previa.sesion.usuario === sesion.usuario && previa.sesion.escuela?.codigo === sesion.escuela?.codigo;
+  const guardada: SesionGuardada = { sesion, iniciadaEn: mismaSesion ? previa.iniciadaEn : ahora.toISOString() };
+  localStorage.setItem(CLAVE_GUARDADA, JSON.stringify(guardada));
+}
+
+/** Borra la sesión guardada para uso sin conexión (al cerrar sesión o cuando el servidor dice que no hay). */
+export function borrarSesionGuardada(): void {
+  localStorage.removeItem(CLAVE_GUARDADA);
+}
+
+/**
+ * Pide la sesión al backend con la cookie de sesión (ADR-011).
+ * - Responde OK: la guarda en el dispositivo, con la hora en que se vio por primera vez.
+ * - Responde 401: no hay sesión; borra la guardada.
+ * - Falla la RED: si el administrador ya inició sesión en este dispositivo hace menos de 8 horas, sigue con esa
+ *   sesión. Sin conexión no se cierra por inactividad, solo a las 8 horas.
+ * - Cualquier otra falla del servidor se trata como "sin sesión", sin borrar la guardada.
+ * El cliente completo de la API (CSRF, Problem Details) llega con #32.
+ */
+export function crearSesionDelBackend(ahora: () => Date = () => new Date()): FuenteSesion {
+  return async () => {
+    let respuesta: Response;
+    try {
+      respuesta = await fetch('/api/v1/sesion', { credentials: 'include', headers: { Accept: 'application/json' } });
+    } catch {
+      return sesionSinConexion(ahora());
+    }
+    if (respuesta.status === 401) {
+      borrarSesionGuardada();
+      return null;
+    }
+    if (!respuesta.ok) return null;
+    try {
+      const sesion = (await respuesta.json()) as Sesion;
+      guardarSesion(sesion, ahora());
+      return sesion;
+    } catch {
+      return null;
+    }
+  };
+}
+
+function sesionSinConexion(ahora: Date): Sesion | null {
+  const guardada = leerSesionGuardada();
+  if (!guardada || guardada.sesion.rol !== 'admin') return null;
+  const horas = (ahora.getTime() - new Date(guardada.iniciadaEn).getTime()) / (60 * 60 * 1000);
+  if (horas >= HORAS_SIN_CONEXION) {
+    borrarSesionGuardada();
+    return null;
+  }
+  return guardada.sesion;
+}
+
+export const sesionDelBackend: FuenteSesion = crearSesionDelBackend();
 
 const CLAVE_SIMULADA = 'sesion-simulada';
 

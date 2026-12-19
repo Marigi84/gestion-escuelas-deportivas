@@ -76,3 +76,17 @@ jobs:
 
       - name: Pruebas de punta a punta (Playwright)
         run: npm run e2e
+
+      - name: Pruebas sin conexión (Playwright, servidor simulado)
+        run: npm run e2e:sin-conexion
+
+      - name: Informes de las pruebas de Playwright (si fallaron)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-informes
+          path: |
+            frontend/app/test-results
+            frontend/app/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

@@ -11,6 +11,8 @@ const soloMotor = process.env.MOTORES?.split(',');
 
 export default defineConfig({
   testDir: 'e2e',
+  // Las pruebas sin conexión tienen sus propias configuraciones (playwright.sin-conexion*.config.ts).
+  testIgnore: ['sin-conexion*.spec.ts'],
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: 'http://localhost:5173', trace: 'off' },
   webServer: { command: 'npx vite --port 5173 --strictPort', port: 5173, reuseExistingServer: !process.env.CI },

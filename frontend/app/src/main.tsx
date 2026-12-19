@@ -8,3 +8,8 @@ createRoot(document.getElementById('raiz')!).render(
     <App />
   </StrictMode>,
 );
+
+// El service worker (para abrir sin conexión) solo se registra en la versión compilada (#39, ADR-012).
+if (import.meta.env.PROD) {
+  void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+}

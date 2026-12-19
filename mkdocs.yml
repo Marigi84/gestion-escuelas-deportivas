@@ -96,6 +96,7 @@ nav:
       - Casos de prueba: 08-pruebas/casos-de-prueba.md
       - Trazabilidad: 08-pruebas/trazabilidad.md
       - 'Informe: pagos simultáneos': 08-pruebas/informes/pagos-simultaneos.md
+      - 'Informe: pagos sin conexión': 08-pruebas/informes/pagos-sin-conexion.md
   - ADR:
       - Índice: adr/index.md
       - Plantilla: adr/plantilla.md
