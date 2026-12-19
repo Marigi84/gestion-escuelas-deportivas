@@ -131,25 +131,27 @@ describe('Copia de la escuela para uso sin conexión (ADR-012)', () => {
     await base?.contenedor.stop();
   });
 
-  it('trae la escuela y solo los alumnos activos de la escuela 1, ninguno de otra escuela', async () => {
+  it('trae la escuela, los alumnos activos y los dados de baja con deuda de la escuela 1, ninguno de otra escuela', async () => {
     const copia = await pedirCopia();
     expect(copia.escuela).toEqual({ codigo: 'escuela-demo', nombre: 'Escuela Deportiva Demo' });
     expect(Number.isNaN(Date.parse(copia.generadaEn))).toBe(false);
-    // Lucas (5) se dio de baja el 28/02/2027: no está. Los de la escuela 2 tampoco.
-    expect(copia.alumnos.map((a) => `${a.id} ${a.nombre} ${a.apellido}`)).toEqual([
-      '2 Julia Ejemplo',
-      '1 Tomás Ejemplo',
-      '3 Bruno Muestra',
-      '6 Mía Muestra',
-      '4 Camila Prueba',
+    // Lucas (5) se dio de baja el 28/02/2027 pero debe febrero: está, marcado como no activo, porque puede
+    // pagar lo que debe sin volver a darlo de alta (RN-32). Los de la escuela 2 no están.
+    expect(copia.alumnos.map((a) => `${a.id} ${a.nombre} ${a.apellido} ${a.activo ? 'activo' : 'de baja'}`)).toEqual([
+      '2 Julia Ejemplo activo',
+      '1 Tomás Ejemplo activo',
+      '3 Bruno Muestra activo',
+      '6 Mía Muestra activo',
+      '4 Camila Prueba activo',
+      '5 Lucas Prueba de baja',
     ]);
-    expect(copia.alumnos.some((a) => a.apellido.startsWith('Dos') || a.nombre === 'Lucas')).toBe(false);
+    expect(copia.alumnos.some((a) => a.apellido.startsWith('Dos'))).toBe(false);
   });
 
   it('cada alumno trae categoría y grupo familiar, y nada más: ninguna columna de salud ni datos personales', async () => {
     const copia = await pedirCopia();
     for (const a of copia.alumnos) {
-      expect(Object.keys(a).sort()).toEqual(['apellido', 'categoria', 'deuda', 'grupoFamiliarId', 'id', 'nombre']);
+      expect(Object.keys(a).sort()).toEqual(['activo', 'apellido', 'categoria', 'deuda', 'grupoFamiliarId', 'id', 'nombre']);
     }
     expect(Object.keys(copia).sort()).toEqual(['alumnos', 'escuela', 'formasPago', 'generadaEn']);
     expect(alumno(copia, 'Tomás')).toMatchObject({ id: '1', categoria: '2015', grupoFamiliarId: '1' });

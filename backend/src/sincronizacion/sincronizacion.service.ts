@@ -21,6 +21,8 @@ export interface AlumnoCopia {
   /** Año de nacimiento (RN-35). */
   categoria: string;
   grupoFamiliarId: string | null;
+  /** `false` si se dio de baja: igual puede pagar lo que debe (RN-32). */
+  activo: boolean;
   deuda: DeudaCopia[];
 }
 
@@ -48,6 +50,7 @@ interface FilaAlumno {
   apellido: string;
   categoria: string;
   grupo_familiar_id: string | null;
+  activo: boolean;
 }
 
 interface FilaDeuda {
@@ -110,22 +113,24 @@ export class SincronizacionService {
     const escuelas = await tx.$queryRaw<FilaEscuela[]>`
       select codigo, nombre from escuela where id = ${escuelaId}`;
 
-    // 2. Alumnos activos (RN-36), con su categoría. v_alumno no trae datos de salud (RN-26).
+    // 2. Alumnos activos (RN-36) y los dados de baja que todavía deben algo, que pueden pagarlo sin volver a
+    //    darlos de alta (RN-32). v_alumno no trae datos de salud (RN-26).
     const alumnos = await tx.$queryRaw<FilaAlumno[]>`
       select a.id::text as id, a.nombre, a.apellido, va.categoria::text as categoria,
-             a.grupo_familiar_id::text as grupo_familiar_id
+             a.grupo_familiar_id::text as grupo_familiar_id, va.activo
       from v_alumno va
       join alumno a on a.escuela_id = va.escuela_id and a.id = va.id
-      where va.escuela_id = ${escuelaId} and va.activo
+      where va.escuela_id = ${escuelaId}
+        and (va.activo or exists (select 1 from v_deuda d
+                                  where d.escuela_id = va.escuela_id and d.alumno_id = va.id and d.saldo > 0))
       order by a.apellido, a.nombre, a.id`;
 
-    // 3. Deuda con saldo, por concepto, de los alumnos activos. Una sola consulta para todos.
+    // 3. Deuda con saldo, por concepto, de todos los alumnos (activos o no). Una sola consulta para todos.
     const deudas = await tx.$queryRaw<FilaDeuda[]>`
       select d.alumno_id::text as alumno_id, d.concepto, d.tipo, d.deuda_id::text as deuda_id,
              d.saldo::numeric(12,2)::text as saldo,
              m.anio::int as anio, m.mes::int as mes, e.nombre as evento, p.descripcion as pedido
       from v_deuda d
-      join v_alumno va on va.escuela_id = d.escuela_id and va.id = d.alumno_id and va.activo
       left join cuota c on d.tipo = 'cuota' and c.escuela_id = d.escuela_id and c.id = d.deuda_id
       left join recargo r on d.tipo = 'recargo' and r.escuela_id = d.escuela_id and r.id = d.deuda_id
       left join cuota cr on cr.escuela_id = r.escuela_id and cr.id = r.cuota_id
@@ -168,6 +173,7 @@ export class SincronizacionService {
         apellido: alumno.apellido,
         categoria: alumno.categoria,
         grupoFamiliarId: alumno.grupo_familiar_id,
+        activo: alumno.activo,
         deuda: deudaPorAlumno.get(alumno.id) ?? [],
       })),
       formasPago: formasPago.map((forma) => ({ id: forma.id, nombre: forma.nombre })),
