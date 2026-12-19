@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-03
+- **Actualizada:** 2026-12-19, con lo aprendido en la [prueba de concepto de pagos sin conexión](../08-pruebas/informes/pagos-sin-conexion.md) (#39)
 
 ## Contexto
 
@@ -27,7 +28,7 @@ Se guarda en la base del navegador (IndexedDB), en dos partes:
 
 | Parte | Contenido | Cuándo se borra |
 |---|---|---|
-| **Copia de la escuela** | Alumnos activos, tutores, deuda por concepto, formas de pago habilitadas, eventos y pedidos vigentes. **Nunca datos de salud.** | Al cerrar sesión o tras 7 días sin sincronizar (ADR-011) |
+| **Copia de la escuela** | Alumnos activos y los dados de baja que todavía deben algo (RN-32), tutores, deuda por concepto, formas de pago habilitadas, eventos y pedidos vigentes. **Nunca datos de salud.** | Al cerrar sesión o tras 7 días sin sincronizar (ADR-011) |
 | **Bandeja de salida** | Los pagos pendientes, cada uno con su identificador, el usuario que lo cargó, la hora del dispositivo y su estado | **Nunca se borra sola** |
 
 ### Cómo se actualiza la copia
@@ -42,6 +43,23 @@ Se guarda en la base del navegador (IndexedDB), en dos partes:
 - Cada envío lleva el identificador de la operación. Si se corta la conexión a mitad de camino, se reintenta, y el servidor devuelve la operación existente en lugar de duplicarla (RNF-15).
 - Solo se envían los pagos del usuario que inició sesión (ADR-011).
 - El servidor registra el pago con la fecha de pago original, marca la operación como cargada sin conexión (`operacion.sin_conexion`) y guarda en la auditoría la hora en que se cargó en el dispositivo.
+- **Cuenta como cargado sin conexión** el pago que se cargó sin internet y también el que se cargó con internet pero cuyo primer envío no llegó: los dos pasaron por la bandeja con el mismo riesgo.
+- **Si parece repetido (RN-12)**, un pago enviado desde la bandeja no pide confirmación en el momento, porque puede que nadie esté mirando: el servidor lo registra **en espera** y se revisa en Pagos y operaciones (P-16). El aviso con confirmación inmediata queda para el pago cargado con conexión (P-14).
+
+### Cómo se sabe si hay conexión
+
+- **No se confía solo en el navegador.** `navigator.onLine` dice que hay conexión con un Wi-Fi sin internet o con los datos agotados, y el aviso de "volvió la conexión" no siempre llega (la prueba lo vio en Firefox).
+- **Lo decide el servidor.** La aplicación muestra "Sin conexión" cuando el último pedido (la copia o un pago) falló por la red, y "En línea" cuando uno sale bien. Los avisos del navegador son una señal más: solo se deja de intentar si el navegador dice que no hay red.
+- **Reintentos.** Con pagos pendientes se intenta cada 10 s mientras el último pedido haya fallado y cada 30 s si salió bien, siempre con espera creciente después de un corte (2 s, 4 s, 8 s… hasta 60 s). También se intenta al abrir la aplicación, al volver a la pestaña, al volver la red y con el botón "Enviar ahora".
+
+### Qué hace la bandeja con cada respuesta
+
+| Respuesta de `POST /pagos` | Qué pasa con el pago |
+|---|---|
+| 201, o 200 con `repetida: true` | Confirmado, o En espera si la operación quedó en espera |
+| 422 con el código de la regla, 400, 404, o 409 que no sea un posible duplicado | Rechazado con el motivo. No se reintenta solo. |
+| Sin red, sin respuesta en 15 s, 408, 429 o 5xx | Sigue Pendiente y se reintenta. Los siguientes esperan, para respetar el orden. |
+| 401 o 403 | Sigue Pendiente y el envío se pausa hasta que el administrador vuelva a ingresar. |
 
 ### Estados de un pago en la bandeja
 
@@ -49,8 +67,8 @@ Se guarda en la base del navegador (IndexedDB), en dos partes:
 |---|---|---|
 | Pendiente | Todavía no se envió | Esperar la conexión o descartarlo, con confirmación |
 | Confirmado | El servidor lo registró y emitió los recibos | Ver los recibos. Sale de la bandeja. |
-| En espera | El servidor lo registró pero necesita revisión: posible duplicado (RN-12) o un evento o pedido que no admite pagar de más (RN-14) | Resolverlo en el servidor, como cualquier operación en espera. Sale de la bandeja. |
-| Rechazado | El servidor no pudo registrarlo, por ejemplo porque el alumno se dio de baja o la forma de pago se deshabilitó (S-18) | Ver el motivo, corregirlo y reenviarlo, o descartarlo con confirmación |
+| En espera | El servidor lo registró pero necesita revisión: posible duplicado (RN-12, sin preguntar al enviarlo desde la bandeja) o un evento o pedido que no admite pagar de más (RN-14) | Resolverlo en el servidor, como cualquier operación en espera. Sale de la bandeja. |
+| Rechazado | El servidor no pudo registrarlo, por ejemplo porque la forma de pago se deshabilitó (S-18). Un alumno dado de baja **sí** puede pagar lo que debe (RN-32). | Ver el motivo, corregirlo y reenviarlo, o descartarlo con confirmación |
 
 ### Pagos pendientes
 

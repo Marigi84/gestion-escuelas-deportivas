@@ -103,7 +103,7 @@ export function RegistrarPago() {
           {coincidencias.map((a) => (
             <li key={a.id}>
               <button type="button" className="boton" onClick={() => elegir(a)}>
-                {nombreCompleto(a)} · {a.categoria}
+                {nombreCompleto(a)} · {a.categoria}{a.activo ? '' : ' · dado de baja'}
               </button>
             </li>
           ))}
@@ -113,6 +113,7 @@ export function RegistrarPago() {
       {alumno && (
         <form onSubmit={(e) => void confirmar(e)} aria-label={`Cobro a ${nombreCompleto(alumno)}`}>
           <h2>{nombreCompleto(alumno)}</h2>
+          {!alumno.activo && <p>Dado de baja: puede pagar lo que quedó debiendo (RN-32).</p>}
           {alumno.deuda.length === 0 ? (
             <p>No tiene deuda.</p>
           ) : (

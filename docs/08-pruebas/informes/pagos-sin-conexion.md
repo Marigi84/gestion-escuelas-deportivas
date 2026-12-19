@@ -90,6 +90,8 @@ Cuando la aplicación esté publicada (#99):
 
 ## Ajustes que conviene hacer a ADR-012 y a la API
 
+**Decidido el 19/12/2026.** Los puntos 1, 4, 6 y 7 ya están en ADR-012 y en la API. El 2 se descarta: un alumno dado de baja **puede** pagar lo que debe sin volver a darlo de alta (RN-32), así que la copia trae también a los dados de baja que tienen deuda. El 3 queda para el inicio de sesión y el 5 para la pantalla de registrar pago (#72).
+
 1. **Posible duplicado (RN-12) de un pago enviado desde la bandeja.**
     - **La diferencia.** [api.md](../../05-arquitectura/api.md) dice que `POST /pagos` responde 409 y que el administrador reenvía con `confirmarPosibleDuplicado: true`. ADR-012 dice que el servidor lo registra **en espera**.
     - **Por qué importa.** Cuando la bandeja se envía sola, puede que el administrador no esté mirando.

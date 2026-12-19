@@ -17,6 +17,8 @@ export interface AlumnoCopia {
   apellido: string;
   categoria: string;
   grupoFamiliarId: string | null;
+  /** `false` si se dio de baja: igual puede pagar lo que debe (RN-32). */
+  activo: boolean;
   deuda: DeudaCopia[];
 }
 

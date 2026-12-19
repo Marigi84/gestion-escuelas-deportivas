@@ -124,7 +124,7 @@ La aplicación de recargos al vencer (CU-24) es una tarea programada y no tiene 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
 | GET | `/alumnos/{id}/deuda` | Devuelve la deuda del alumno separada por concepto (cuotas, eventos e indumentaria) y su saldo a favor. | Admin | CU-15, RN-14, RN-60 |
-| POST | `/pagos` | Registra una operación con su uuid generado en el dispositivo, la reparte en un pago por alumno y concepto, imputa y emite un recibo por pago. Reenviar el mismo uuid devuelve la operación existente. Si parece repetida (RN-12), responde 409 y el administrador la reenvía con `confirmarPosibleDuplicado: true`. | Admin | CU-15, CU-16, RN-11 a RN-16, RN-19, RN-62, RNF-13, RNF-15, ADR-009, ADR-012 |
+| POST | `/pagos` | Registra una operación con su uuid generado en el dispositivo, la reparte en un pago por alumno y concepto, imputa y emite un recibo por pago. Reenviar el mismo uuid devuelve la operación existente. Si parece repetida (RN-12) y se cargó con conexión, responde 409 y el administrador la reenvía con `confirmarPosibleDuplicado: true`. Si llega desde la bandeja (`sinConexion: true`), la registra en espera sin 409 (ADR-012). Acepta pagos de alumnos dados de baja con deuda (RN-32). | Admin | CU-15, CU-16, RN-11 a RN-16, RN-19, RN-62, RNF-13, RNF-15, ADR-009, ADR-012 |
 | GET | `/pagos` | Lista pagos, con filtros por alumno, concepto, forma de pago, fechas, estado y `conSaldoAFavor`. | Admin | CU-17, RN-60 |
 | GET | `/pagos/{id}` | Devuelve un pago con sus imputaciones y su recibo. | Admin | CU-17, RN-18 |
 | POST | `/pagos/{id}/anulacion` | Anula un pago, con motivo. Revierte su imputación y anula su recibo. | Admin | CU-17, RN-18, RN-23 |

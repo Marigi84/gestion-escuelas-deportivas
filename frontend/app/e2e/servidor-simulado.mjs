@@ -17,24 +17,24 @@ const SESION = { usuario: 'Administración de prueba', rol: 'admin', escuela: { 
 const COPIA = {
   escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' },
   alumnos: [
-    { id: '101', nombre: 'Lucía', apellido: 'Benítez', categoria: '2014', grupoFamiliarId: '1', deuda: [
+    { id: '101', nombre: 'Lucía', apellido: 'Benítez', categoria: '2014', grupoFamiliarId: '1', activo: true, deuda: [
       { concepto: 'cuotas', referenciaId: 'cuota-1', descripcion: 'Cuota diciembre 2026', saldo: '15000.00' },
       { concepto: 'evento', referenciaId: 'inscripcion-1', descripcion: 'Torneo de verano', saldo: '5000.00' },
     ] },
-    { id: '102', nombre: 'Mateo', apellido: 'Benítez', categoria: '2016', grupoFamiliarId: '1', deuda: [
+    { id: '102', nombre: 'Mateo', apellido: 'Benítez', categoria: '2016', grupoFamiliarId: '1', activo: true, deuda: [
       { concepto: 'cuotas', referenciaId: 'cuota-2', descripcion: 'Cuota diciembre 2026', saldo: '15000.00' },
     ] },
-    { id: '103', nombre: 'Sofía', apellido: 'Quiroga', categoria: '2012', grupoFamiliarId: null, deuda: [
+    { id: '103', nombre: 'Sofía', apellido: 'Quiroga', categoria: '2012', grupoFamiliarId: null, activo: true, deuda: [
       { concepto: 'cuotas', referenciaId: 'cuota-3', descripcion: 'Cuota diciembre 2026', saldo: '15000.00' },
       { concepto: 'indumentaria', referenciaId: 'pedido-1', descripcion: 'Camiseta oficial', saldo: '12500.00' },
     ] },
-    { id: '104', nombre: 'Joaquín', apellido: 'Paredes', categoria: '2014', grupoFamiliarId: null, deuda: [
+    { id: '104', nombre: 'Joaquín', apellido: 'Paredes', categoria: '2014', grupoFamiliarId: null, activo: true, deuda: [
       { concepto: 'cuotas', referenciaId: 'cuota-4', descripcion: 'Cuota diciembre 2026', saldo: '15000.00' },
     ] },
-    { id: '105', nombre: 'Valentina', apellido: 'Ruiz', categoria: '2010', grupoFamiliarId: null, deuda: [
+    { id: '105', nombre: 'Valentina', apellido: 'Ruiz', categoria: '2010', grupoFamiliarId: null, activo: true, deuda: [
       { concepto: 'cuotas', referenciaId: 'cuota-5', descripcion: 'Cuota diciembre 2026', saldo: '15000.00' },
     ] },
-    { id: '106', nombre: 'Bautista', apellido: 'Ferreyra', categoria: '2016', grupoFamiliarId: null, deuda: [
+    { id: '106', nombre: 'Bautista', apellido: 'Ferreyra', categoria: '2016', grupoFamiliarId: null, activo: false, deuda: [
       { concepto: 'cuotas', referenciaId: 'cuota-6', descripcion: 'Cuota diciembre 2026', saldo: '15000.00' },
     ] },
   ],

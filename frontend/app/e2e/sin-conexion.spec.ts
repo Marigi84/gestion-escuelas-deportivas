@@ -154,3 +154,18 @@ test('(e) con un pago pendiente "Cerrar sesión" no cierra y avisa con un enlace
   await expect(page).toHaveURL(/\/ingreso$/);
   expect((await estadoDelServidor(request)).cierresDeSesion).toBe(1);
 });
+
+test('(f) un alumno dado de baja puede pagar lo que debe sin conexión, sin volver a darlo de alta (RN-32)', async ({ page, request }) => {
+  await abrirYEsperarServiceWorker(page);
+  await cortarRed(request, true);
+  await page.reload();
+  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await page.getByLabel('Buscar alumno').fill('Ferreyra');
+  await expect(page.getByRole('button', { name: /Ferreyra, Bautista · 2016 · dado de baja/ })).toBeVisible();
+  await cargarCuota(page, 'Ferreyra', '15000');
+
+  await cortarRed(request, false);
+  await page.getByRole('link', { name: 'Ver pagos pendientes' }).click();
+  await expect(page.getByRole('list', { name: 'Últimos confirmados' })).toContainText('Ferreyra, Bautista · $ 15.000,00 · Confirmado', { timeout: 20_000 });
+  expect((await estadoDelServidor(request)).operaciones).toBe(1);
+});
