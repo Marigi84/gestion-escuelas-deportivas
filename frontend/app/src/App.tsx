@@ -12,7 +12,7 @@ const router = createBrowserRouter(rutas);
 export function App() {
   return (
     <ProveedorSesion fuente={simular ? sesionSimulada : sesionDelBackend}>
-      <ProveedorSinConexion>
+      <ProveedorSinConexion sinServidor={simular}>
         <RouterProvider router={router} />
       </ProveedorSinConexion>
       {simular && <SimuladorSesion />}

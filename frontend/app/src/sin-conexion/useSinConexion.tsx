@@ -62,7 +62,11 @@ function useEnLinea(): { enLinea: boolean; puedeIntentar: boolean } {
 }
 
 /** Sostiene la copia, la bandeja y el envío para la zona de administración. Solo actúa con sesión de administrador. */
-export function ProveedorSinConexion({ children }: { children: ReactNode }) {
+/**
+ * `sinServidor`: en desarrollo con la sesión simulada no hay backend, así que no se baja la copia ni se envía la
+ * bandeja (evita pedidos que siempre responderían 404).
+ */
+export function ProveedorSinConexion({ children, sinServidor = false }: { children: ReactNode; sinServidor?: boolean }) {
   const { sesion } = useSesion();
   const usuario = sesion?.rol === 'admin' ? sesion.usuario : null;
   const escuela = sesion?.rol === 'admin' ? (sesion.escuela?.codigo ?? null) : null;
@@ -78,18 +82,18 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
 
   const enviar = useCallback(
     async (forzar: boolean) => {
-      if (!usuario) return;
+      if (!usuario || sinServidor) return;
       const resultado = await enviarBandeja(usuario, { forzar });
       setUltimoEnvio(resultado);
       // Si se cortó, se vuelve a intentar apenas termina la espera (en vez de esperar los 30 segundos).
       setReintento(resultado.tipo === 'cortado' ? { enMs: resultado.reintentarEnMs } : null);
     },
-    [usuario],
+    [usuario, sinServidor],
   );
 
   // Al abrir con conexión: borra la copia vencida, descarga la copia nueva (si falla queda la guardada) y envía.
   useEffect(() => {
-    if (!usuario || !escuela) return;
+    if (!usuario || !escuela || sinServidor) return;
     let vigente = true;
     void (async () => {
       await borrarCopiaVencida();
@@ -101,7 +105,7 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
     return () => {
       vigente = false;
     };
-  }, [usuario, escuela, enviar]);
+  }, [usuario, escuela, enviar, sinServidor]);
 
   // Al volver la conexión y al volver a mirar la pestaña.
   useEffect(() => {
@@ -110,7 +114,7 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
     const alVerse = () => document.visibilityState === 'visible' && alVolver();
     // Al volver la red también se baja la copia: sirve de prueba de que el servidor responde (el indicador vuelve a "En línea").
     const alConectar = () => {
-      if (!escuela || navegadorSinRed()) return;
+      if (!escuela || sinServidor || navegadorSinRed()) return;
       void descargarCopia(escuela).catch(() => undefined).then(() => enviar(false));
     };
     window.addEventListener('online', alConectar);
@@ -119,7 +123,7 @@ export function ProveedorSinConexion({ children }: { children: ReactNode }) {
       window.removeEventListener('online', alConectar);
       document.removeEventListener('visibilitychange', alVerse);
     };
-  }, [usuario, escuela, enviar]);
+  }, [usuario, escuela, enviar, sinServidor]);
 
   // Mientras haya pagos pendientes de envío: cada 30 segundos si el último pedido salió bien y cada 10 si no. No depende de
   // `navigator.onLine`: si la red no anda, el pedido falla sin romper nada y el sincronizador alarga la espera.
