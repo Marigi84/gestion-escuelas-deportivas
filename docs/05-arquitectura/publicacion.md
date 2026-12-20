@@ -1,0 +1,72 @@
+# Publicación de la API, la base y la aplicación
+
+Cómo se publican la API, la base y la aplicación web ([ADR-016](../adr/0016-backend-nestjs-en-vercel.md), issue #99).
+
+## Qué hay y dónde
+
+| Pieza | Dónde | Dirección | Se publica con |
+|---|---|---|---|
+| Aplicación web (PWA) | Cloudflare Pages, proyecto `app-sportgestor` | `https://app.sportgestor.com.ar` | `app.yml`, al fusionar en `main` un cambio de `frontend/app` |
+| API (NestJS) | Vercel Hobby, proyecto `sportgestor-api`, región San Pablo (`gru1`) | `https://api.sportgestor.com.ar/api/v1` | `publicar-api.yml`, cuando pasa la integración continua del backend en `main` |
+| Base (PostgreSQL 16) | Neon gratis, proyecto `sportgestor`, región San Pablo, base `gestion` | Solo desde la API y GitHub Actions | Migraciones con Flyway en `publicar-api.yml` |
+
+```mermaid
+flowchart LR
+    F[Fusión en main] --> CI[Integración continua del backend]
+    CI -->|pasa| M[Flyway aplica las migraciones<br/>como gestion_owner]
+    M --> P[Vercel compila y publica la API]
+    P --> S[Prueba de humo: /api/v1/salud]
+    F --> A[app.yml compila la app<br/>con VITE_API_URL]
+    A --> C[Cloudflare Pages: app.sportgestor.com.ar]
+```
+
+- **Primero las migraciones, después la API.** La publicación automática propia de Vercel está apagada (`backend/vercel.json`), así que la API nueva nunca queda en línea antes que su migración.
+- **La API se conecta como `gestion_app` por el pooler de Neon** (la dirección con `-pooler`). Flyway usa la conexión directa como `gestion_owner`.
+- **La aplicación llama a la API en su subdominio.** La API solo acepta pedidos con cookie desde `https://app.sportgestor.com.ar` (CORS, variable `ORIGENES_PERMITIDOS`). Las dos comparten el dominio `sportgestor.com.ar`, así que la cookie de sesión con `SameSite=Lax` viaja entre ellas (ADR-011, ADR-013).
+
+## Entorno de prueba hasta el inicio de sesión
+
+Mientras no exista el inicio de sesión (#49), lo publicado es un **entorno de prueba**:
+
+- la base tiene los **datos ficticios** de `V100` (escuela `escuela-demo`, sin datos reales);
+- la API corre con `ENTORNO=prueba` y `SESION_DE_DEMOSTRACION=si`: `GET /api/v1/sesion` responde una sesión de administrador de esa escuela, así se puede usar la aplicación publicada (por ejemplo, para probar los pagos sin conexión en un celular).
+
+Cualquiera que abra la aplicación entra como ese administrador ficticio. Por eso nunca se cargan datos reales en este entorno.
+
+**Pasar a producción**, cuando llegue el #49: crear una base limpia en Neon (rama nueva o proyecto nuevo), correr de nuevo "Preparar la publicación de la API", y poner la variable de GitHub `ENTORNO_API=produccion`. Con ese valor Flyway no carga `V100` y la API no responde la sesión de demostración (no arranca si alguien la pide en producción).
+
+## Secretos y variables
+
+Los secretos están solo en GitHub y en el proveedor, nunca en el repositorio. Se cargan en GitHub, en *Settings → Secrets and variables → Actions*.
+
+| Nombre | Tipo | Qué es |
+|---|---|---|
+| `NEON_URL_ADMIN` | Secreto | Conexión directa de `neondb_owner` a la base `gestion`. Solo la usa "Preparar la publicación" para crear los usuarios. |
+| `DB_OWNER_PASSWORD` | Secreto | Contraseña de `gestion_owner` (Flyway). Solo letras y números. |
+| `DB_APP_PASSWORD` | Secreto | Contraseña de `gestion_app` (la API). Solo letras y números. |
+| `VERCEL_TOKEN` | Secreto | Token de la cuenta de Vercel. |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Secretos | Los mismos que publican los sitios. |
+| `NEON_HOST` | Variable | Host directo de Neon, por ejemplo `ep-algo-123.sa-east-1.aws.neon.tech`. El del pooler se arma agregando `-pooler`. |
+| `ENTORNO_API` | Variable (opcional) | `prueba` (si no está) o `produccion`. |
+
+Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `SESION_DE_DEMOSTRACION`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
+
+## Configuración inicial (una sola vez)
+
+1. **Neon:** crear el proyecto `sportgestor` con PostgreSQL 16 en AWS San Pablo y la base `gestion`. Cargar `NEON_URL_ADMIN`, `NEON_HOST`, `DB_OWNER_PASSWORD` y `DB_APP_PASSWORD`.
+2. **Vercel:** crear la cuenta Hobby y un token (*Account Settings → Tokens*). Cargar `VERCEL_TOKEN`.
+3. **GitHub Actions:** correr a mano **"Preparar la publicación de la API"**. Crea `gestion_owner` y `gestion_app` en Neon (`backend/scripts/crear-usuarios.sql`), el proyecto `sportgestor-api` en Vercel y su dominio. El resumen de la corrida dice qué registro DNS crear.
+4. **Cloudflare DNS:** registro `CNAME` `api` hacia el destino que indicó el paso 3, **solo DNS** (nube gris: Vercel emite su propio certificado).
+5. **Primera publicación:** correr a mano "Publicar la API" y, en "Aplicación web", *Run workflow* sobre `main`.
+6. **Cloudflare Pages:** en el proyecto `app-sportgestor`, *Custom domains → Set up a domain* → `app.sportgestor.com.ar`. Cloudflare crea el registro DNS solo.
+
+## Verificar
+
+- `https://api.sportgestor.com.ar/api/v1/salud` responde `{"estado":"UP"}` (también lo prueba `publicar-api.yml` al final).
+- `https://app.sportgestor.com.ar` abre la zona de administración de la escuela de demostración.
+
+## Límites a tener en cuenta
+
+- **Vercel Hobby** es de uso no comercial: se usa mientras SportGestor no cobre (R-18). Una función dura hasta 5 minutos por pedido (R-19).
+- **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más.
+- Correo (Resend), archivos (Backblaze B2) y tareas programadas se configuran con los issues que los usan (#49, #56, #38, #57, #65 y #71).
