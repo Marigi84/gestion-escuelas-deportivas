@@ -42,7 +42,7 @@ En GitHub los corre el workflow [`backend.yml`](../.github/workflows/backend.yml
 
 ## Variables de entorno
 
-Ninguna credencial ni dirección está en el repositorio. En desarrollo van en `backend/.env`, copiado de [`.env.example`](.env.example) (git lo ignora). En Vercel se cargan en la configuración del proyecto.
+Ninguna credencial ni dirección está en el repositorio. En desarrollo van en `backend/.env`, copiado de [`.env.example`](.env.example) (git lo ignora). En Vercel las escribe el flujo `publicar-api.yml` a partir de los secretos de GitHub ([publicación](../docs/05-arquitectura/publicacion.md)).
 
 | Variable | Qué es |
 |---|---|

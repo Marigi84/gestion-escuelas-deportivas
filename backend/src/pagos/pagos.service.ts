@@ -77,6 +77,8 @@ export class PagosService {
     return this.baseDeDatos.enEscuela(contexto, async (tx) => {
       // 1. La operación va primero. Si el uuid ya existe, el insert espera a que la otra
       //    transacción termine (por el índice único) y después no hace nada.
+      //    `on conflict` va sin columna: operacion tiene dos índices únicos (id, y escuela_id + id) y,
+      //    con dos envíos a la vez, el choque puede saltar en cualquiera de los dos.
       //    La forma de pago tiene que estar habilitada en la escuela (RN-11); se controla en el
       //    mismo insert para no fallar con una violación de clave foránea.
       const insertada = await tx.$queryRaw<{ id: string }[]>`
@@ -88,7 +90,7 @@ export class PagosService {
         where exists (select 1 from escuela_forma_pago
                       where escuela_id = ${contexto.escuelaId}
                         and forma_pago_id = ${datos.formaPagoId}::smallint and habilitada)
-        on conflict (id) do nothing
+        on conflict do nothing
         returning id`;
 
       if (insertada.length === 0) {

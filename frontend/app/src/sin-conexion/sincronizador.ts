@@ -2,6 +2,7 @@ import { guardarResultado, pendientesDeEnvio } from './bandeja.ts';
 import { registrarPedido } from './conectividad.ts';
 import { descargarCopia } from './copia.ts';
 import type { OperacionBandeja } from './tipos.ts';
+import { urlApi } from '../api.ts';
 
 /** Tiempo máximo de espera de cada envío (ADR-012). */
 export const TIEMPO_MAXIMO_MS = 15_000;
@@ -157,7 +158,7 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
   let respuesta: Response;
   try {
     // TODO(#32): agregar el token CSRF de los pedidos que modifican datos (ADR-011) cuando exista el cliente de la API.
-    respuesta = await fetch('/api/v1/pagos', {
+    respuesta = await fetch(urlApi('/api/v1/pagos'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'include',

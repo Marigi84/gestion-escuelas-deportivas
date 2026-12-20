@@ -1,6 +1,7 @@
 import { baseLocal } from './base-local.ts';
 import { registrarPedido } from './conectividad.ts';
 import type { CopiaEscuela, RegistroCopia } from './tipos.ts';
+import { urlApi } from '../api.ts';
 
 /** A los 7 días sin sincronizar se borra la copia de la escuela (ADR-011, ADR-012). */
 export const DIAS_DE_VIDA_DE_LA_COPIA = 7;
@@ -13,7 +14,7 @@ const MS_POR_DIA = 24 * 60 * 60 * 1000;
 export async function descargarCopia(escuela: string, ahora: Date = new Date()): Promise<RegistroCopia> {
   let respuesta: Response;
   try {
-    respuesta = await fetch('/api/v1/copia-escuela', { credentials: 'include', headers: { Accept: 'application/json' } });
+    respuesta = await fetch(urlApi('/api/v1/copia-escuela'), { credentials: 'include', headers: { Accept: 'application/json' } });
   } catch (error) {
     registrarPedido(false);
     throw error;

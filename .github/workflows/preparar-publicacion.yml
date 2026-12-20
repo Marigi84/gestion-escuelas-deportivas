@@ -1,0 +1,103 @@
+name: Preparar la publicación de la API
+
+# Se corre A MANO, una sola vez (o de nuevo si algo quedó a medias: cada paso saltea lo que ya existe).
+# Ver docs/05-arquitectura/publicacion.md (#99, ADR-016).
+#   1. Crea en Neon el usuario gestion_app, y gestion_owner si Neon no lo creó (scripts/crear-usuarios.sql).
+#      NEON_URL_ADMIN es la conexión directa del dueño de la base (en Neon, gestion_owner).
+#   2. Crea el proyecto de la API en Vercel y le agrega el dominio api.sportgestor.com.ar.
+# Secretos: NEON_URL_ADMIN, DB_OWNER_PASSWORD, DB_APP_PASSWORD y VERCEL_TOKEN.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicacion-api
+  cancel-in-progress: false
+
+env:
+  PROYECTO_VERCEL: sportgestor-api
+  DOMINIO_API: api.sportgestor.com.ar
+
+jobs:
+  base:
+    name: Usuarios de la base en Neon
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Faltan secretos
+        env:
+          NEON_URL_ADMIN: ${{ secrets.NEON_URL_ADMIN }}
+          DB_OWNER_PASSWORD: ${{ secrets.DB_OWNER_PASSWORD }}
+          DB_APP_PASSWORD: ${{ secrets.DB_APP_PASSWORD }}
+        run: |
+          for s in NEON_URL_ADMIN DB_OWNER_PASSWORD DB_APP_PASSWORD; do
+            if [ -z "${!s}" ]; then echo "::error::Falta el secreto $s"; exit 1; fi
+          done
+
+      - name: Crear gestion_owner y gestion_app
+        env:
+          NEON_URL_ADMIN: ${{ secrets.NEON_URL_ADMIN }}
+          DB_OWNER_PASSWORD: ${{ secrets.DB_OWNER_PASSWORD }}
+          DB_APP_PASSWORD: ${{ secrets.DB_APP_PASSWORD }}
+        run: |
+          base=$(psql "$NEON_URL_ADMIN" -tAc "select current_database()")
+          if [ "$base" != "gestion" ]; then
+            echo "::error::La conexión de NEON_URL_ADMIN es a la base '$base'. Tiene que ser a 'gestion'."
+            exit 1
+          fi
+          if [ "$(psql "$NEON_URL_ADMIN" -tAc "select count(*) from pg_roles where rolname in ('gestion_owner','gestion_app')")" = "2" ]; then
+            echo "Los usuarios ya existen: no se toca nada." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          psql "$NEON_URL_ADMIN" -v ON_ERROR_STOP=1 -v base=gestion \
+            -v clave_owner="$DB_OWNER_PASSWORD" -v clave_app="$DB_APP_PASSWORD" \
+            -f backend/scripts/crear-usuarios.sql
+          echo "Usuarios gestion_owner y gestion_app creados." >> "$GITHUB_STEP_SUMMARY"
+
+  vercel:
+    name: Proyecto y dominio en Vercel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear el proyecto si no existe
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then echo "::error::Falta el secreto VERCEL_TOKEN"; exit 1; fi
+          codigo=$(curl -s -o /tmp/proyecto.json -w '%{http_code}' -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$PROYECTO_VERCEL")
+          if [ "$codigo" = "200" ]; then
+            echo "El proyecto $PROYECTO_VERCEL ya existe." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$codigo" = "404" ]; then
+            curl -sf -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
+              -d "{\"name\":\"$PROYECTO_VERCEL\",\"framework\":\"nestjs\",\"rootDirectory\":\"backend\"}" \
+              https://api.vercel.com/v11/projects > /tmp/proyecto.json
+            echo "Proyecto $PROYECTO_VERCEL creado." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Vercel respondió $codigo al buscar el proyecto. ¿El token es válido?"; cat /tmp/proyecto.json; exit 1
+          fi
+
+      - name: Agregar el dominio de la API
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          codigo=$(curl -s -o /tmp/dominio.json -w '%{http_code}' -X POST -H "Authorization: Bearer $VERCEL_TOKEN" \
+            -H 'Content-Type: application/json' -d "{\"name\":\"$DOMINIO_API\"}" \
+            "https://api.vercel.com/v10/projects/$PROYECTO_VERCEL/domains")
+          case "$codigo" in
+            200|201) echo "Dominio $DOMINIO_API agregado." ;;
+            409) echo "El dominio $DOMINIO_API ya estaba agregado." ;;
+            *) echo "::error::Vercel respondió $codigo al agregar el dominio"; cat /tmp/dominio.json; exit 1 ;;
+          esac
+          curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v6/domains/$DOMINIO_API/config?projectIdOrName=$PROYECTO_VERCEL" > /tmp/config.json || true
+          destino=$(jq -r '[.recommendedCNAME[]? | select(.rank == 1) | .value][0] // "cname.vercel-dns.com"' /tmp/config.json 2>/dev/null || echo cname.vercel-dns.com)
+          {
+            echo "### Registro DNS para Cloudflare"
+            echo ""
+            echo "| Tipo | Nombre | Destino | Proxy |"
+            echo "|---|---|---|---|"
+            echo "| CNAME | api | \`${destino%.}\` | Solo DNS (nube gris) |"
+          } >> "$GITHUB_STEP_SUMMARY"

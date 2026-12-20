@@ -1,4 +1,5 @@
 import type { FuenteSesion, Sesion } from './tipos.ts';
+import { urlApi } from '../api.ts';
 
 const CLAVE_GUARDADA = 'sesion-guardada';
 /** Sin conexión la sesión dura 8 horas desde el inicio y no se cierra por inactividad (ADR-011). */
@@ -44,7 +45,7 @@ export function crearSesionDelBackend(ahora: () => Date = () => new Date()): Fue
   return async () => {
     let respuesta: Response;
     try {
-      respuesta = await fetch('/api/v1/sesion', { credentials: 'include', headers: { Accept: 'application/json' } });
+      respuesta = await fetch(urlApi('/api/v1/sesion'), { credentials: 'include', headers: { Accept: 'application/json' } });
     } catch {
       return sesionSinConexion(ahora());
     }

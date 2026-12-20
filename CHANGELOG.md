@@ -4,12 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## [Sin publicar]
 
+### Corregido
+- Dos envíos a la vez del mismo pago podían responder un error en lugar de registrarlo una sola vez: el choque podía saltar en el segundo índice único de `operacion`.
+
 ### Cambiado
 - El esqueleto del backend pasa de Spring Boot a NestJS con Prisma: salud de la API, errores en Problem Details, hora de Argentina y acceso a la base con la escuela fijada en cada transacción. Las migraciones se mudan a `backend/db` y se aplican con Flyway por línea de comandos; el esquema de Prisma se lee de la base y la integración continua verifica que coincida. Docker Compose ya no corre el backend, y el check `Backend - imagen sin privilegios` se reemplaza por `Backend - migraciones, esquema de Prisma y dependencias`.
 - El backend pasa de Spring Boot a NestJS con Prisma, desplegado en Vercel (ADR-016). Se mantienen las sesiones en el servidor, la seguridad por filas y las migraciones SQL con Flyway. Se actualizan la arquitectura, los proveedores, el plan de pruebas, los riesgos (R-13 cerrado, R-18 y R-19 nuevos), la EDT y las estimaciones.
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Publicación de la API en Vercel (región San Pablo), la base en Neon y la aplicación web en Cloudflare Pages (#99): GitHub Actions aplica las migraciones con Flyway antes de publicar la API, la aplicación llama a la API en su subdominio con CORS, y un flujo manual crea los usuarios de la base y el proyecto de Vercel. Hasta el inicio de sesión es un entorno de prueba con datos ficticios y sesión de demostración.
 - Prueba de concepto de pagos sin conexión en la aplicación web (#39): service worker para abrir sin red, copia de la escuela y bandeja de pagos en IndexedDB, envío de a uno y en orden con reintentos sin duplicar, pantallas provisorias de Registrar pago y Pagos pendientes, sesión de hasta 8 horas sin conexión y cierre de sesión bloqueado con pagos pendientes.
 - Esqueleto de la aplicación web (`frontend/app`): React, TypeScript y Vite, rutas por zona (administración, portal de familias, superadministración y sin sesión), rutas protegidas según la sesión, manifiesto e íconos para instalarla como PWA, y su integración continua con análisis estático, Vitest y Playwright.
 - Mensajes a los tutores: el administrador escribe un mensaje, elige alumnos (por nombre, por categoría o todos los activos) y el sistema lo envía por mail a sus tutores y arma un botón de WhatsApp por tutor (RF-21, HU-17, CU-30, RN-65 a RN-67, P-36 y P-37, paquete 1.5.13.1 en M3).
