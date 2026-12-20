@@ -2,7 +2,8 @@ name: Preparar la publicación de la API
 
 # Se corre A MANO, una sola vez (o de nuevo si algo quedó a medias: cada paso saltea lo que ya existe).
 # Ver docs/05-arquitectura/publicacion.md (#99, ADR-016).
-#   1. Crea en Neon los usuarios gestion_owner y gestion_app (scripts/crear-usuarios.sql).
+#   1. Crea en Neon el usuario gestion_app, y gestion_owner si Neon no lo creó (scripts/crear-usuarios.sql).
+#      NEON_URL_ADMIN es la conexión directa del dueño de la base (en Neon, gestion_owner).
 #   2. Crea el proyecto de la API en Vercel y le agrega el dominio api.sportgestor.com.ar.
 # Secretos: NEON_URL_ADMIN, DB_OWNER_PASSWORD, DB_APP_PASSWORD y VERCEL_TOKEN.
 on:

@@ -41,8 +41,8 @@ Los secretos están solo en GitHub y en el proveedor, nunca en el repositorio. S
 
 | Nombre | Tipo | Qué es |
 |---|---|---|
-| `NEON_URL_ADMIN` | Secreto | Conexión directa de `neondb_owner` a la base `gestion`. Solo la usa "Preparar la publicación" para crear los usuarios. |
-| `DB_OWNER_PASSWORD` | Secreto | Contraseña de `gestion_owner` (Flyway). Solo letras y números. |
+| `NEON_URL_ADMIN` | Secreto | Conexión directa (sin pooler) del dueño de la base `gestion`. Neon lo crea solo, con el nombre `gestion_owner`. Solo la usa "Preparar la publicación" para crear `gestion_app`. |
+| `DB_OWNER_PASSWORD` | Secreto | Contraseña de `gestion_owner` (Flyway). En Neon, la que muestra *Connect → Show password*. |
 | `DB_APP_PASSWORD` | Secreto | Contraseña de `gestion_app` (la API). Solo letras y números. |
 | `VERCEL_TOKEN` | Secreto | Token de la cuenta de Vercel. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Secretos | Los mismos que publican los sitios. |
@@ -53,9 +53,9 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 
 ## Configuración inicial (una sola vez)
 
-1. **Neon:** crear el proyecto `sportgestor` con PostgreSQL 16 en AWS San Pablo y la base `gestion`. Cargar `NEON_URL_ADMIN`, `NEON_HOST`, `DB_OWNER_PASSWORD` y `DB_APP_PASSWORD`.
+1. **Neon:** crear el proyecto `sportgestor` con PostgreSQL 16 en AWS San Pablo y la base `gestion`. Neon crea solo su dueño, `gestion_owner`. En *Connect*, con *Connection pooling* apagado, copiar la conexión a `NEON_URL_ADMIN` y su contraseña a `DB_OWNER_PASSWORD`. Cargar también `NEON_HOST` y `DB_APP_PASSWORD` (generada, solo letras y números).
 2. **Vercel:** crear la cuenta Hobby y un token (*Account Settings → Tokens*). Cargar `VERCEL_TOKEN`.
-3. **GitHub Actions:** correr a mano **"Preparar la publicación de la API"**. Crea `gestion_owner` y `gestion_app` en Neon (`backend/scripts/crear-usuarios.sql`), el proyecto `sportgestor-api` en Vercel y su dominio. El resumen de la corrida dice qué registro DNS crear.
+3. **GitHub Actions:** correr a mano **"Preparar la publicación de la API"**. Crea `gestion_app` en Neon, y `gestion_owner` si no existe (`backend/scripts/crear-usuarios.sql`), el proyecto `sportgestor-api` en Vercel y su dominio. El resumen de la corrida dice qué registro DNS crear.
 4. **Cloudflare DNS:** registro `CNAME` `api` hacia el destino que indicó el paso 3, **solo DNS** (nube gris: Vercel emite su propio certificado).
 5. **Primera publicación:** correr a mano "Publicar la API" y, en "Aplicación web", *Run workflow* sobre `main`.
 6. **Cloudflare Pages:** en el proyecto `app-sportgestor`, *Custom domains → Set up a domain* → `app.sportgestor.com.ar`. Cloudflare crea el registro DNS solo.
