@@ -61,19 +61,32 @@ jobs:
     name: Proyecto y dominio en Vercel
     runs-on: ubuntu-latest
     steps:
-      - name: Crear el proyecto si no existe
+      - name: Falta el token
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then echo "::error::Falta el secreto VERCEL_TOKEN"; exit 1; fi
+
+      # El token tiene como alcance el equipo de Vercel de la cuenta (en Hobby hay uno solo): cada pedido lo nombra.
+      - name: Equipo de Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          equipo=$(curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" 'https://api.vercel.com/v2/teams?limit=2' | jq -r 'if (.teams | length) == 1 then .teams[0].id else "" end' || true)
+          echo "EQUIPO=${equipo:+teamId=$equipo}" >> "$GITHUB_ENV"
+
+      - name: Crear el proyecto si no existe
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
           codigo=$(curl -s -o /tmp/proyecto.json -w '%{http_code}' -H "Authorization: Bearer $VERCEL_TOKEN" \
-            "https://api.vercel.com/v9/projects/$PROYECTO_VERCEL")
+            "https://api.vercel.com/v9/projects/$PROYECTO_VERCEL?$EQUIPO")
           if [ "$codigo" = "200" ]; then
             echo "El proyecto $PROYECTO_VERCEL ya existe." | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$codigo" = "404" ]; then
             curl -sf -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
               -d "{\"name\":\"$PROYECTO_VERCEL\",\"framework\":\"nestjs\",\"rootDirectory\":\"backend\"}" \
-              https://api.vercel.com/v11/projects > /tmp/proyecto.json
+              "https://api.vercel.com/v11/projects?$EQUIPO" > /tmp/proyecto.json
             echo "Proyecto $PROYECTO_VERCEL creado." | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "::error::Vercel respondió $codigo al buscar el proyecto. ¿El token es válido?"; cat /tmp/proyecto.json; exit 1
@@ -85,14 +98,14 @@ jobs:
         run: |
           codigo=$(curl -s -o /tmp/dominio.json -w '%{http_code}' -X POST -H "Authorization: Bearer $VERCEL_TOKEN" \
             -H 'Content-Type: application/json' -d "{\"name\":\"$DOMINIO_API\"}" \
-            "https://api.vercel.com/v10/projects/$PROYECTO_VERCEL/domains")
+            "https://api.vercel.com/v10/projects/$PROYECTO_VERCEL/domains?$EQUIPO")
           case "$codigo" in
             200|201) echo "Dominio $DOMINIO_API agregado." ;;
             409) echo "El dominio $DOMINIO_API ya estaba agregado." ;;
             *) echo "::error::Vercel respondió $codigo al agregar el dominio"; cat /tmp/dominio.json; exit 1 ;;
           esac
           curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" \
-            "https://api.vercel.com/v6/domains/$DOMINIO_API/config?projectIdOrName=$PROYECTO_VERCEL" > /tmp/config.json || true
+            "https://api.vercel.com/v6/domains/$DOMINIO_API/config?projectIdOrName=$PROYECTO_VERCEL&$EQUIPO" > /tmp/config.json || true
           destino=$(jq -r '[.recommendedCNAME[]? | select(.rank == 1) | .value][0] // "cname.vercel-dns.com"' /tmp/config.json 2>/dev/null || echo cname.vercel-dns.com)
           {
             echo "### Registro DNS para Cloudflare"

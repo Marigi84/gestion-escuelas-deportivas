@@ -91,9 +91,15 @@ jobs:
         with:
           node-version: 24
 
+      # El token tiene como alcance el equipo de Vercel de la cuenta (en Hobby hay uno solo): cada pedido lo nombra.
+      - name: Equipo de Vercel
+        run: |
+          equipo=$(curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" 'https://api.vercel.com/v2/teams?limit=2' | jq -r 'if (.teams | length) == 1 then .teams[0].id else "" end' || true)
+          echo "EQUIPO=${equipo:+teamId=$equipo}" >> "$GITHUB_ENV"
+
       - name: Datos del proyecto en Vercel
         run: |
-          curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$PROYECTO_VERCEL" > /tmp/proyecto.json \
+          curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$PROYECTO_VERCEL?$EQUIPO" > /tmp/proyecto.json \
             || { echo "::error::No existe el proyecto $PROYECTO_VERCEL. Correr antes 'Preparar la publicación de la API'."; exit 1; }
           echo "VERCEL_PROJECT_ID=$(jq -r .id /tmp/proyecto.json)" >> "$GITHUB_ENV"
           echo "VERCEL_ORG_ID=$(jq -r .accountId /tmp/proyecto.json)" >> "$GITHUB_ENV"
@@ -116,7 +122,7 @@ jobs:
               {key:"ORIGENES_PERMITIDOS",value:$origenes},{key:"SESION_DE_DEMOSTRACION",value:$demostracion}]
              | map(. + {type:"encrypted",target:["production"]})' > /tmp/variables.json
           curl -sf -o /dev/null -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
-            --data @/tmp/variables.json "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/env?upsert=true"
+            --data @/tmp/variables.json "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/env?upsert=true&$EQUIPO"
           rm /tmp/variables.json
 
       - name: Compilar y publicar
