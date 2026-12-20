@@ -1,0 +1,139 @@
+name: Publicar la API
+
+# Publica la API en Vercel y migra la base en Neon (#99, ADR-016), en este orden:
+#   1. cuando la integración continua del backend pasa en main (o a mano),
+#   2. Flyway aplica las migraciones nuevas como gestion_owner (conexión directa, sin pooler),
+#   3. recién entonces se compila y publica la API en api.sportgestor.com.ar.
+# La publicación automática propia de Vercel está apagada (backend/vercel.json) para que el orden sea siempre este.
+#
+# Mientras no exista el inicio de sesión (#49) es un entorno de PRUEBA: base con los datos ficticios (V100) y
+# sesión de demostración. Para producción: variable ENTORNO_API=produccion y una base limpia.
+# Ver docs/05-arquitectura/publicacion.md.
+on:
+  workflow_run:
+    workflows: [Backend]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicacion-api
+  cancel-in-progress: false
+
+env:
+  PROYECTO_VERCEL: sportgestor-api
+  DOMINIO_API: api.sportgestor.com.ar
+  ORIGEN_APP: https://app.sportgestor.com.ar
+  ENTORNO_API: ${{ vars.ENTORNO_API || 'prueba' }}
+
+jobs:
+  migrar:
+    name: Migraciones en Neon
+    # Solo después de una integración continua que pasó en main (no en un PR), o a mano.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      configurado: ${{ steps.config.outputs.configurado }}
+    steps:
+      - id: config
+        name: ¿Está configurada la publicación?
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DB_OWNER_PASSWORD: ${{ secrets.DB_OWNER_PASSWORD }}
+          NEON_HOST: ${{ vars.NEON_HOST }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$DB_OWNER_PASSWORD" ] || [ -z "$NEON_HOST" ]; then
+            echo "::notice::La publicación todavía no está configurada (faltan secretos): no se publica."
+            echo "configurado=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configurado=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.configurado == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Aplicar las migraciones con Flyway
+        if: steps.config.outputs.configurado == 'true'
+        env:
+          FLYWAY_URL: jdbc:postgresql://${{ vars.NEON_HOST }}/gestion?sslmode=require
+          FLYWAY_USER: gestion_owner
+          FLYWAY_PASSWORD: ${{ secrets.DB_OWNER_PASSWORD }}
+        run: |
+          if [ "$ENTORNO_API" = "produccion" ]; then
+            backend/scripts/migrar.sh
+          else
+            backend/scripts/migrar.sh --con-datos-prueba
+          fi
+
+  publicar:
+    name: API en Vercel
+    needs: migrar
+    if: needs.migrar.outputs.configurado == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: api
+      url: https://api.sportgestor.com.ar/api/v1/salud
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Datos del proyecto en Vercel
+        run: |
+          curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects/$PROYECTO_VERCEL" > /tmp/proyecto.json \
+            || { echo "::error::No existe el proyecto $PROYECTO_VERCEL. Correr antes 'Preparar la publicación de la API'."; exit 1; }
+          echo "VERCEL_PROJECT_ID=$(jq -r .id /tmp/proyecto.json)" >> "$GITHUB_ENV"
+          echo "VERCEL_ORG_ID=$(jq -r .accountId /tmp/proyecto.json)" >> "$GITHUB_ENV"
+
+      # Las variables viven en GitHub y se copian a Vercel en cada publicación: si cambia una, alcanza con
+      # cambiarla en GitHub. La API se conecta como gestion_app por el pooler de Neon (ADR-016).
+      - name: Variables de entorno de la API
+        env:
+          DB_APP_PASSWORD: ${{ secrets.DB_APP_PASSWORD }}
+          NEON_HOST: ${{ vars.NEON_HOST }}
+        run: |
+          host_pooler="${NEON_HOST/./-pooler.}"
+          demostracion=$([ "$ENTORNO_API" = "produccion" ] && echo no || echo si)
+          jq -n \
+            --arg entorno "$ENTORNO_API" \
+            --arg url "postgresql://gestion_app:${DB_APP_PASSWORD}@${host_pooler}/gestion?sslmode=verify-full" \
+            --arg origenes "$ORIGEN_APP" \
+            --arg demostracion "$demostracion" \
+            '[{key:"ENTORNO",value:$entorno},{key:"DATABASE_URL",value:$url},
+              {key:"ORIGENES_PERMITIDOS",value:$origenes},{key:"SESION_DE_DEMOSTRACION",value:$demostracion}]
+             | map(. + {type:"encrypted",target:["production"]})' > /tmp/variables.json
+          curl -sf -o /dev/null -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
+            --data @/tmp/variables.json "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/env?upsert=true"
+          rm /tmp/variables.json
+
+      - name: Compilar y publicar
+        run: |
+          npx -y vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx -y vercel@latest build --prod --token="$VERCEL_TOKEN"
+          npx -y vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN" > /tmp/direccion.txt
+          echo "Publicada: $(cat /tmp/direccion.txt)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Prueba de humo: la API responde y llega a la base.
+      - name: La API responde
+        run: |
+          for intento in $(seq 1 10); do
+            if curl -sf "https://$DOMINIO_API/api/v1/salud" | grep -q '"UP"'; then
+              echo "https://$DOMINIO_API/api/v1/salud responde UP." >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::https://$DOMINIO_API/api/v1/salud no responde UP. ¿Está el registro DNS de api en Cloudflare?"
+          exit 1

@@ -11,6 +11,10 @@ create role gestion_app login password :'clave_app' nosuperuser nocreatedb nocre
 alter role gestion_app set statement_timeout = '30s';
 alter role gestion_app set idle_in_transaction_session_timeout = '60s';
 
+-- En un servicio administrado (Neon) este script no corre como superusuario, sino con un usuario con
+-- CREATEROLE. Desde PostgreSQL 16 ese usuario tiene que ser miembro de gestion_owner para pasarle la base.
+grant gestion_owner to current_user;
+
 -- La base pertenece al dueño; nadie más crea objetos en el esquema.
 alter database :"base" owner to gestion_owner;
 \connect :base

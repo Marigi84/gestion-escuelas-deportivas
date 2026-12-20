@@ -1,6 +1,7 @@
 import { contarBloqueantes } from '../sin-conexion/bandeja.ts';
 import { borrarCopias } from '../sin-conexion/copia.ts';
 import { borrarSesionGuardada } from './fuentes.ts';
+import { urlApi } from '../api.ts';
 
 export type ResultadoCierre =
   | { cerrada: true }
@@ -17,7 +18,7 @@ export async function cerrarSesion(usuario: string): Promise<ResultadoCierre> {
   if (cantidad > 0) return { cerrada: false, motivo: 'pagos-sin-enviar', cantidad };
   try {
     // TODO(#32): agregar el token CSRF cuando exista el cliente de la API.
-    const respuesta = await fetch('/api/v1/sesion', { method: 'DELETE', credentials: 'include' });
+    const respuesta = await fetch(urlApi('/api/v1/sesion'), { method: 'DELETE', credentials: 'include' });
     // Un 401 significa que la sesión ya estaba cerrada en el servidor.
     if (!respuesta.ok && respuesta.status !== 401) return { cerrada: false, motivo: 'error' };
   } catch {
