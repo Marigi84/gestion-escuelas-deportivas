@@ -1,6 +1,6 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ConflictoError, NoAutenticadoError, NoEncontradoError, ReglaDeNegocioError } from './errores';
+import { ConflictoError, NoAutenticadoError, NoEncontradoError, ReglaDeNegocioError } from './errores.js';
 
 const TITULOS: Record<number, string> = {
   400: 'Pedido inválido',

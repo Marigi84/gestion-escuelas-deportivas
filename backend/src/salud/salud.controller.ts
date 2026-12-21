@@ -1,5 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { BaseDeDatos } from '../comun/base-de-datos';
+import { BaseDeDatos } from '../comun/base-de-datos.js';
 
 /** Salud de la API, para el monitoreo y las pruebas de humo después de cada despliegue. */
 @Controller('salud')

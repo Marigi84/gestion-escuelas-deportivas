@@ -1,6 +1,6 @@
-import type { ContextoDeEscuela } from './base-de-datos';
-import type { Configuracion } from './configuracion';
-import { NoAutenticadoError } from './errores';
+import type { ContextoDeEscuela } from './base-de-datos.js';
+import type { Configuracion } from './configuracion.js';
+import { NoAutenticadoError } from './errores.js';
 
 /**
  * PROVISORIO hasta el inicio de sesión (ADR-011): escuela 1 y su administrador de los datos

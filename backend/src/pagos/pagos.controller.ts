@@ -1,9 +1,9 @@
 import { BadRequestException, Body, Controller, Inject, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { CONFIGURACION, type Configuracion } from '../comun/configuracion';
-import { contextoProvisorio } from '../comun/sesion-provisoria';
-import { esquemaDePago } from './pagos.esquemas';
-import { type OperacionRegistrada, PagosService } from './pagos.service';
+import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
+import { contextoProvisorio } from '../comun/sesion-provisoria.js';
+import { esquemaDePago } from './pagos.esquemas.js';
+import { type OperacionRegistrada, PagosService } from './pagos.service.js';
 
 @Controller('pagos')
 export class PagosController {

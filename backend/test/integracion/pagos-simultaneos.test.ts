@@ -4,17 +4,17 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
 import request from 'supertest';
-import type { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../../src/app.module';
-import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos';
-import { CONFIGURACION } from '../../src/comun/configuracion';
-import { ConflictoError } from '../../src/comun/errores';
-import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio';
-import { configurarAplicacion } from '../../src/configurar-aplicacion';
-import type { DatosDePago } from '../../src/pagos/pagos.esquemas';
-import { type OperacionRegistrada, PagosService } from '../../src/pagos/pagos.service';
-import { type BaseDePrueba, levantarBase } from './base-de-prueba';
+import { AppModule } from '../../src/app.module.js';
+import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos.js';
+import { CONFIGURACION } from '../../src/comun/configuracion.js';
+import { ConflictoError } from '../../src/comun/errores.js';
+import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
+import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
+import type { DatosDePago } from '../../src/pagos/pagos.esquemas.js';
+import { type OperacionRegistrada, PagosService } from '../../src/pagos/pagos.service.js';
+import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
 
 // PRUEBA DE CONCEPTO de pagos simultáneos (issue #40): ADR-009, RNF-13 y RNF-15.
 // Escuela 1 de los datos ficticios (V100); el usuario 2 es su administrador.

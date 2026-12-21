@@ -1,7 +1,7 @@
 import { Inject, Injectable, type OnModuleDestroy, Optional } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generado/prisma/client';
-import { CONFIGURACION, type Configuracion } from './configuracion';
+import { PrismaClient } from '../generado/prisma/client.js';
+import { CONFIGURACION, type Configuracion } from './configuracion.js';
 
 /** Token opcional para fijar el tamaño del grupo de conexiones (por defecto, el de `pg`: 10). */
 export const TAMANO_DEL_GRUPO = Symbol('TAMANO_DEL_GRUPO');

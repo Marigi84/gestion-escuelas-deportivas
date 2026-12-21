@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { Client } from 'pg';
 
-const DB = join(__dirname, '..', '..', 'db');
+const DB = join(import.meta.dirname, '..', '..', 'db');
 const CLAVE_DUENO = 'prueba-dueno';
 const CLAVE_APP = 'prueba-app';
 

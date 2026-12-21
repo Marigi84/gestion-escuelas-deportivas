@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos';
-import { ConflictoError, NoEncontradoError, ReglaDeNegocioError } from '../comun/errores';
-import { RelojDeNegocio } from '../comun/reloj-de-negocio';
-import { centavos, type DatosDePago } from './pagos.esquemas';
+import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos.js';
+import { ConflictoError, NoEncontradoError, ReglaDeNegocioError } from '../comun/errores.js';
+import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
+import { centavos, type DatosDePago } from './pagos.esquemas.js';
 
 export interface ReciboRegistrado {
   id: string;

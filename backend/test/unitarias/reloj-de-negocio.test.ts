@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio';
+import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
 
 const relojEn = (momento: string): RelojDeNegocio => new RelojDeNegocio(() => new Date(momento));
 
