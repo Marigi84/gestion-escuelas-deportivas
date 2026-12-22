@@ -2,15 +2,15 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
 import request from 'supertest';
-import type { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../../src/app.module';
-import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos';
-import { CONFIGURACION } from '../../src/comun/configuracion';
-import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio';
-import { configurarAplicacion } from '../../src/configurar-aplicacion';
-import { type CopiaEscuela, SincronizacionService } from '../../src/sincronizacion/sincronizacion.service';
-import { type BaseDePrueba, levantarBase } from './base-de-prueba';
+import { AppModule } from '../../src/app.module.js';
+import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos.js';
+import { CONFIGURACION } from '../../src/comun/configuracion.js';
+import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
+import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
+import { type CopiaEscuela, SincronizacionService } from '../../src/sincronizacion/sincronizacion.service.js';
+import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
 
 // PRUEBA DE CONCEPTO de pagos sin conexión (issue #39): la copia de la escuela de ADR-012.
 // La escuela 1 de los datos ficticios (V100) es la de la sesión provisoria; el usuario 2 es su administrador.

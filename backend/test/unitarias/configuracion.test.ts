@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leerConfiguracion } from '../../src/comun/configuracion';
+import { leerConfiguracion } from '../../src/comun/configuracion.js';
 
 describe('leerConfiguracion', () => {
   it('lee una configuración completa', () => {

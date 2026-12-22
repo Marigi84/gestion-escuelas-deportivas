@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos';
-import { RelojDeNegocio } from '../comun/reloj-de-negocio';
+import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos.js';
+import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
 
 /** Lo que se cobra: los mismos conceptos que acepta `POST /pagos` (restricción ck_pago_concepto). */
 export type ConceptoDeDeuda = 'cuotas' | 'evento' | 'indumentaria';

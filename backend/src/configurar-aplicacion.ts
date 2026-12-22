@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { Express } from 'express';
-import { CONFIGURACION, type Configuracion } from './comun/configuracion';
-import { FiltroDeErrores } from './comun/filtro-de-errores';
+import { CONFIGURACION, type Configuracion } from './comun/configuracion.js';
+import { FiltroDeErrores } from './comun/filtro-de-errores.js';
 
 /** Configuración común de la aplicación, compartida por main.ts y las pruebas. */
 export function configurarAplicacion(app: INestApplication): void {

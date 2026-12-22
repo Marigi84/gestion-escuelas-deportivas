@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BaseDeDatos } from '../../src/comun/base-de-datos';
-import { type BaseDePrueba, levantarBase } from './base-de-prueba';
+import { BaseDeDatos } from '../../src/comun/base-de-datos.js';
+import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
 
 // En los datos ficticios (V100) la escuela 1 tiene seis alumnos y el usuario 1 es su administrador.
 const ESCUELA_DEMO = { escuelaId: 1n, usuarioId: 1n };

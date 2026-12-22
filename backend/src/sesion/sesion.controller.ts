@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, HttpCode, Inject } from '@nestjs/common';
-import { CONFIGURACION, type Configuracion } from '../comun/configuracion';
-import { NoAutenticadoError } from '../comun/errores';
-import { type SesionActual, sesionDeDemostracion } from '../comun/sesion-provisoria';
+import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
+import { NoAutenticadoError } from '../comun/errores.js';
+import { type SesionActual, sesionDeDemostracion } from '../comun/sesion-provisoria.js';
 
 /**
  * Controlador provisorio: todavía no hay inicio de sesión (llega en el Sprint 3, ADR-011, #49), así que

@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../../src/app.module';
-import { configurarAplicacion } from '../../src/configurar-aplicacion';
+import { AppModule } from '../../src/app.module.js';
+import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
 
 // La API publicada en el entorno de prueba (#99): la aplicación web llama desde otro subdominio y, hasta el
 // inicio de sesión (#49), recibe la sesión de demostración. Estas rutas no tocan la base, así que no hace

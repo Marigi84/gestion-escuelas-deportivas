@@ -1,7 +1,7 @@
 import { Controller, Get, Inject } from '@nestjs/common';
-import { CONFIGURACION, type Configuracion } from '../comun/configuracion';
-import { contextoProvisorio } from '../comun/sesion-provisoria';
-import { type CopiaEscuela, SincronizacionService } from './sincronizacion.service';
+import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
+import { contextoProvisorio } from '../comun/sesion-provisoria.js';
+import { type CopiaEscuela, SincronizacionService } from './sincronizacion.service.js';
 
 @Controller('copia-escuela')
 export class SincronizacionController {

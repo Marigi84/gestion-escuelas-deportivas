@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "API REST de SportGestor: NestJS, Prisma y PostgreSQL (ADR-016).",
   "license": "UNLICENSED",
+  "type": "module",
   "scripts": {
     "build": "prisma generate && nest build",
     "start": "node --env-file-if-exists=.env dist/main.js",
