@@ -2,40 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos.js';
 import { ConflictoError, NoEncontradoError, ReglaDeNegocioError } from '../comun/errores.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
-import { centavos, type DatosDePago } from './pagos.esquemas.js';
-
-export interface ReciboRegistrado {
-  id: string;
-  numero: number;
-  emitidoEn: string;
-  estado: string;
-}
-
-export interface PagoRegistrado {
-  id: string;
-  numeroParte: number;
-  alumnoId: string;
-  concepto: string;
-  importe: string;
-  estado: string;
-  recibo: ReciboRegistrado | null;
-}
-
-export interface OperacionRegistrada {
-  /** `true` si el `operacionId` ya existía: se devuelve lo guardado y no se crea nada (RNF-15). */
-  repetida: boolean;
-  operacion: {
-    id: string;
-    formaPagoId: number;
-    importe: string;
-    fechaPago: string;
-    registradaEn: string;
-    descripcion: string | null;
-    sinConexion: boolean;
-    estado: string;
-  };
-  pagos: PagoRegistrado[];
-}
+import { centavos, type DatosDePago, type OperacionRegistrada } from './pagos.esquemas.js';
 
 /** Solo para pruebas: corre dentro de la transacción, después de emitir los recibos. */
 export type AntesDeConfirmar = (tx: Transaccion) => Promise<void>;

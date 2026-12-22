@@ -1,0 +1,725 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/salud": {
+      "get": {
+        "operationId": "Salud_consultar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "La API y la base responden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Salud"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "La base de datos no responde.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Salud"
+        ]
+      }
+    },
+    "/api/v1/csrf": {
+      "get": {
+        "operationId": "Csrf_obtener",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "El token CSRF de este navegador.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenCsrf"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Csrf"
+        ]
+      }
+    },
+    "/api/v1/sesion": {
+      "get": {
+        "operationId": "Sesion_consultar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "La sesión actual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sesion"
+        ]
+      },
+      "delete": {
+        "operationId": "Sesion_cerrar",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Se cerró la sesión."
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sesion"
+        ]
+      }
+    },
+    "/api/v1/pagos": {
+      "post": {
+        "operationId": "Pagos_registrar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagoNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ya estaba registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperacionRegistrada"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Se registró el pago.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperacionRegistrada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pagos"
+        ]
+      }
+    },
+    "/api/v1/copia-escuela": {
+      "get": {
+        "operationId": "Sincronizacion_copia",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "La copia de la escuela.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopiaEscuela"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sincronizacion"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "API de SportGestor",
+    "description": "Convenciones: ADR-014. Los pedidos que modifican datos llevan el encabezado X-CSRF-Token (ADR-011).",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "Salud": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "UP"
+            ]
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "TokenCsrf": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "Sesion": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "tutor",
+              "superadmin"
+            ]
+          },
+          "escuela": {
+            "nullable": true,
+            "description": "La escuela activa: la elegida por el administrador o la del portal por el que entró el tutor.",
+            "type": "object",
+            "properties": {
+              "codigo": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "codigo",
+              "nombre"
+            ],
+            "additionalProperties": false
+          },
+          "debeCambiarContrasena": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "usuario",
+          "rol",
+          "escuela",
+          "debeCambiarContrasena"
+        ],
+        "additionalProperties": false
+      },
+      "PagoNuevo": {
+        "type": "object",
+        "properties": {
+          "operacionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "formaPagoId": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "fechaPago": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "importe": {
+            "type": "string",
+            "pattern": "^\\d{1,10}(\\.\\d{1,2})?$"
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "sinConexion": {
+            "type": "boolean"
+          },
+          "cargadoEn": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "partes": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "alumnoId": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[1-9]\\d{0,17}$"
+                    }
+                  ]
+                },
+                "concepto": {
+                  "type": "string",
+                  "enum": [
+                    "cuotas",
+                    "evento",
+                    "indumentaria"
+                  ]
+                },
+                "importe": {
+                  "type": "string",
+                  "pattern": "^\\d{1,10}(\\.\\d{1,2})?$"
+                }
+              },
+              "required": [
+                "alumnoId",
+                "concepto",
+                "importe"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operacionId",
+          "formaPagoId",
+          "fechaPago",
+          "importe",
+          "sinConexion",
+          "partes"
+        ]
+      },
+      "OperacionRegistrada": {
+        "type": "object",
+        "properties": {
+          "repetida": {
+            "type": "boolean",
+            "description": "`true` si el `operacionId` ya existía: se devuelve lo guardado y no se crea nada (RNF-15)."
+          },
+          "operacion": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "formaPagoId": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "importe": {
+                "type": "string"
+              },
+              "fechaPago": {
+                "type": "string"
+              },
+              "registradaEn": {
+                "type": "string"
+              },
+              "descripcion": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sinConexion": {
+                "type": "boolean"
+              },
+              "estado": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "formaPagoId",
+              "importe",
+              "fechaPago",
+              "registradaEn",
+              "descripcion",
+              "sinConexion",
+              "estado"
+            ],
+            "additionalProperties": false
+          },
+          "pagos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagoRegistrado"
+            }
+          }
+        },
+        "required": [
+          "repetida",
+          "operacion",
+          "pagos"
+        ],
+        "additionalProperties": false
+      },
+      "PagoRegistrado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "numeroParte": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "alumnoId": {
+            "type": "string"
+          },
+          "concepto": {
+            "type": "string"
+          },
+          "importe": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "recibo": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReciboRegistrado"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "numeroParte",
+          "alumnoId",
+          "concepto",
+          "importe",
+          "estado",
+          "recibo"
+        ],
+        "additionalProperties": false
+      },
+      "ReciboRegistrado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "emitidoEn": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "emitidoEn",
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "CopiaEscuela": {
+        "type": "object",
+        "properties": {
+          "escuela": {
+            "type": "object",
+            "properties": {
+              "codigo": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "codigo",
+              "nombre"
+            ],
+            "additionalProperties": false
+          },
+          "generadaEn": {
+            "type": "string"
+          },
+          "alumnos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlumnoCopia"
+            }
+          },
+          "formasPago": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormaPagoCopia"
+            }
+          }
+        },
+        "required": [
+          "escuela",
+          "generadaEn",
+          "alumnos",
+          "formasPago"
+        ],
+        "additionalProperties": false
+      },
+      "AlumnoCopia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string",
+            "description": "Año de nacimiento (RN-35)."
+          },
+          "grupoFamiliarId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "activo": {
+            "type": "boolean",
+            "description": "`false` si se dio de baja: igual puede pagar lo que debe (RN-32)."
+          },
+          "deuda": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeudaCopia"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "apellido",
+          "categoria",
+          "grupoFamiliarId",
+          "activo",
+          "deuda"
+        ],
+        "additionalProperties": false
+      },
+      "DeudaCopia": {
+        "type": "object",
+        "properties": {
+          "concepto": {
+            "$ref": "#/components/schemas/Concepto"
+          },
+          "referenciaId": {
+            "type": "string",
+            "description": "Identifica la deuda dentro de la copia, por ejemplo \"cuota-12\" o \"inscripcion-2\". Solo sirve en el dispositivo."
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "saldo": {
+            "type": "string",
+            "description": "Importe decimal como texto, por ejemplo \"27000.00\" (ADR-014)."
+          }
+        },
+        "required": [
+          "concepto",
+          "referenciaId",
+          "descripcion",
+          "saldo"
+        ],
+        "additionalProperties": false
+      },
+      "Concepto": {
+        "type": "string",
+        "enum": [
+          "cuotas",
+          "evento",
+          "indumentaria"
+        ]
+      },
+      "FormaPagoCopia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nombre": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "additionalProperties": false
+      },
+      "Problema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "detail": {
+            "type": "string",
+            "description": "Mensaje para mostrar a la persona."
+          },
+          "instance": {
+            "type": "string"
+          },
+          "codigo": {
+            "description": "Regla que no se cumplió, por ejemplo RN-16.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

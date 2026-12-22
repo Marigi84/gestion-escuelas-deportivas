@@ -9,7 +9,8 @@ import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-dat
 import { CONFIGURACION } from '../../src/comun/configuracion.js';
 import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
 import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
-import { type CopiaEscuela, SincronizacionService } from '../../src/sincronizacion/sincronizacion.service.js';
+import { type CopiaEscuela, esquemaDeCopiaEscuela } from '../../src/sincronizacion/sincronizacion.esquemas.js';
+import { SincronizacionService } from '../../src/sincronizacion/sincronizacion.service.js';
 import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
 
 // PRUEBA DE CONCEPTO de pagos sin conexión (issue #39): la copia de la escuela de ADR-012.
@@ -48,6 +49,8 @@ describe('Copia de la escuela para uso sin conexión (ADR-012)', () => {
   const pedirCopia = async (): Promise<CopiaEscuela> => {
     const respuesta = await request(app.getHttpServer()).get('/api/v1/copia-escuela');
     expect(respuesta.status).toBe(200);
+    // La copia es la que promete el contrato: ni le falta ni le sobra ningún campo.
+    expect(esquemaDeCopiaEscuela.parse(respuesta.body)).toEqual(respuesta.body);
     return respuesta.body as CopiaEscuela;
   };
   const alumno = (copia: CopiaEscuela, nombre: string): CopiaEscuela['alumnos'][number] => {

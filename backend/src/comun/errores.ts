@@ -32,3 +32,14 @@ export class NoEncontradoError extends Error {
     this.name = 'NoEncontradoError';
   }
 }
+
+/** Un pedido que modifica datos llegó sin el token CSRF, o con uno que no corresponde (ADR-011). Se responde 403. */
+export class TokenCsrfError extends Error {
+  /** La aplicación web lo usa para distinguirlo de una falta de permiso: pide otro token y reintenta. */
+  readonly codigo = 'CSRF';
+
+  constructor(mensaje = 'Falta el token de seguridad del pedido o ya no es válido.') {
+    super(mensaje);
+    this.name = 'TokenCsrfError';
+  }
+}
