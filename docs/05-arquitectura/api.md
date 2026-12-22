@@ -9,7 +9,7 @@ Reglas que valen para todos los endpoints:
 - Los listados se paginan con `?pagina=0&tamano=50` (máximo 100, RNF-02) y se filtran por la consulta.
 - Los errores usan Problem Details (RFC 9457) con el código de la regla violada, por ejemplo `RN-18`.
 - Los importes van como texto (`"12500.00"`) y las fechas como `AAAA-MM-DD`. Los períodos se escriben `AAAA-MM`.
-- Los pedidos que modifican datos llevan el token CSRF (ADR-011). Pedir un dato de otra escuela responde 404 (RNF-05).
+- Los pedidos que modifican datos llevan el token CSRF en el encabezado `X-CSRF-Token` (ADR-011). Sin él, o con uno viejo, responden 403 con el código `CSRF`. Pedir un dato de otra escuela responde 404 (RNF-05).
 
 ## 1. Escuelas y configuración
 
@@ -38,6 +38,7 @@ Reglas que valen para todos los endpoints:
 |---|---|---|---|---|
 | POST | `/sesion` | Inicia sesión: mail y contraseña para administradores y superadministrador, DNI, contraseña y escuela del portal para tutores. También se usa para cambiar de escuela, pidiendo una sesión nueva. | Admin, Tutor, Superadmin | CU-01, CU-29, RN-45, RN-46, ADR-011 |
 | GET | `/sesion` | Devuelve los datos de la sesión actual: usuario, rol, escuela activa y si debe cambiar la contraseña. | Admin, Tutor, Superadmin | CU-01, ADR-011 |
+| GET | `/csrf` | Devuelve el token CSRF del navegador y lo guarda en una cookie. | Todos, también sin sesión | ADR-011 |
 | DELETE | `/sesion` | Cierra la sesión. Con pagos pendientes de sincronizar, la aplicación no deja cerrarla hasta enviarlos (ADR-012). | Admin, Tutor, Superadmin | ADR-011, ADR-012 |
 | GET | `/sesion/escuelas` | Lista las escuelas donde el administrador tiene permisos, para elegir una al iniciar sesión. | Admin | CU-29, RN-40, ADR-011 |
 | PUT | `/sesion/contrasena` | Cambia la contraseña del usuario de la sesión. Es obligatorio en el primer ingreso del tutor. | Admin, Tutor, Superadmin | CU-01, RN-45, RN-47, ADR-011 |
