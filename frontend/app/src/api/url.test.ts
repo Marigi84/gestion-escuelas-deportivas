@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { urlApi } from './api.ts';
+import { direccionDeLaApi } from './url.ts';
 
-describe('urlApi', () => {
+describe('direccionDeLaApi', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('sin VITE_API_URL deja la ruta relativa (desarrollo y pruebas)', () => {
+  it('sin VITE_API_URL es la misma dirección de la aplicación (desarrollo y pruebas)', () => {
     vi.stubEnv('VITE_API_URL', '');
-    expect(urlApi('/api/v1/sesion')).toBe('/api/v1/sesion');
+    expect(direccionDeLaApi()).toBe(window.location.origin);
   });
 
   it('publicada, llama a la API en su subdominio', () => {
     vi.stubEnv('VITE_API_URL', 'https://api.sportgestor.com.ar/');
-    expect(urlApi('/api/v1/pagos')).toBe('https://api.sportgestor.com.ar/api/v1/pagos');
+    expect(direccionDeLaApi()).toBe('https://api.sportgestor.com.ar');
   });
 });

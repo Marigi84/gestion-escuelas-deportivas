@@ -20,6 +20,7 @@ Mientras no exista el backend (#29), en modo desarrollo la sesión es **simulada
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Revisa los tipos y compila en `dist/` |
+| `npm run api:generar` | Genera los tipos de la API (`src/api/contrato.ts`) desde `backend/openapi.json` |
 | `npm run lint` | Análisis estático con ESLint |
 | `npm test` | Pruebas de Vitest |
 | `npm run e2e` | Pruebas de punta a punta con Playwright (Chromium, Firefox y WebKit; `MOTORES=chromium` corre uno solo) |
@@ -50,6 +51,8 @@ flowchart TD
 ```
 src/
 ├── main.tsx, App.tsx      Arranque: sesión + rutas (+ simulador en desarrollo)
+├── api/                   Cliente de la API: contrato generado, token CSRF, errores y paginación
+├── formato/               Importes (`$ 12.500,00`) y fechas (`24/12/2026`) para mostrar
 ├── sesion/                Tipos de la sesión, de dónde se obtiene (con la copia para uso sin conexión) y su contexto
 ├── sin-conexion/          Base local (IndexedDB), bandeja de pagos, copia de la escuela y envío
 ├── rutas/                 Rutas por zona, porteros y reglas de redirección (con sus pruebas)
@@ -62,6 +65,20 @@ public/
 ├── _headers, _redirects   Encabezados y ruteo para el servicio de sitios estáticos
 e2e/                       Pruebas de punta a punta, el servidor simulado del backend y el proxy con cortes para el backend real
 ```
+
+## Llamar a la API
+
+Todo pedido pasa por `api` (`src/api/cliente.ts`). Las rutas, los datos que piden y los que devuelven salen del contrato del backend: no se escriben a mano, y si el backend cambia, la aplicación no compila hasta adaptarse.
+
+```tsx
+const copia = await datosDe(api.GET('/api/v1/copia-escuela')); // si falla, lanza un ErrorDeApi
+<AvisoDeError error={error} />                                 // "Ya hay un pago igual… (RN-12)"
+```
+
+- **Tipos:** `Esquemas['Sesion']`, con el nombre que tienen en el contrato.
+- **CSRF:** el cliente pide el token, lo agrega a los pedidos que modifican datos y lo renueva si el servidor ya no lo acepta (ADR-011).
+- **Errores:** `AvisoDeError` muestra el mensaje con el código de la regla, o avisa que no hay conexión.
+- **Formato:** `formatearPesos`, `formatearFecha` y `formatearFechaHora`, en `src/formato/`.
 
 ## Sin conexión
 
@@ -112,7 +129,6 @@ Variables: `BACKEND_URL` (por defecto `http://localhost:3000`) y `CONTENEDOR_BAS
 
 ## Qué todavía no hace
 
-- **Sin conexión, lo que falta:** repartir un pago entre hermanos y conceptos, el diálogo de posible duplicado al cargar con conexión, resolver los pagos *en espera* con `/operaciones` y el token CSRF en los pedidos (#32).
-- **Cliente de la API** con CSRF y Problem Details: #32.
+- **Sin conexión, lo que falta:** repartir un pago entre hermanos y conceptos, el diálogo de posible duplicado al cargar con conexión y resolver los pagos *en espera* con `/operaciones`.
 - **Barra superior y menú:** #41. **Guía de estilo** (colores, tipografía e ícono definitivos): #43.
 - **Publicación** en `app.sportgestor.com.ar`: con el despliegue del backend (#99).

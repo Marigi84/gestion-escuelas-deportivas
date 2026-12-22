@@ -21,6 +21,7 @@ describe('importes', () => {
     expect(formatearPesos('12500')).toBe('$ 12.500,00');
     expect(formatearPesos('1234567.5')).toBe('$ 1.234.567,50');
     expect(formatearPesos('0')).toBe('$ 0,00');
+    expect(formatearPesos('-500.00')).toBe('-$ 500,00');
   });
 });
 

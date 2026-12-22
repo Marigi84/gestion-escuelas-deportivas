@@ -62,14 +62,15 @@ test.afterEach(() => {
   sql('update escuela_forma_pago set habilitada = true where escuela_id = 1');
 });
 
-test('(a) la copia real llega al dispositivo con los alumnos activos y sin datos de salud, y abre sin conexión', async ({ page, context }) => {
+test('(a) la copia real llega al dispositivo con los alumnos activos, los dados de baja que deben y sin datos de salud, y abre sin conexión', async ({ page, context }) => {
   await abrirYEsperarServiceWorker(page);
   const { copia } = await indexedDb(page);
   expect(copia).toHaveLength(1);
   expect(copia[0].escuela).toBe('escuela-demo');
   const datos = copia[0].datos;
-  // Lucas (5) está dado de baja: la copia trae los otros cinco.
-  expect(datos.alumnos.map((a) => a.nombre).sort()).toEqual(['Bruno', 'Camila', 'Julia', 'Mía', 'Tomás']);
+  // Lucas (5) está dado de baja pero debe: la copia lo trae para que pueda pagar (RN-32).
+  expect(datos.alumnos.map((a) => a.nombre).sort()).toEqual(['Bruno', 'Camila', 'Julia', 'Lucas', 'Mía', 'Tomás']);
+  expect(datos.alumnos.filter((a) => !a.activo).map((a) => a.nombre)).toEqual(['Lucas']);
   expect(datos.formasPago).toEqual([{ id: 1, nombre: 'Efectivo' }, { id: 2, nombre: 'Transferencia' }]);
   const texto = JSON.stringify(copia).toLowerCase();
   for (const prohibido of ['alergia', 'penicilina', 'salud', 'dni', 'domicilio']) expect(texto).not.toContain(prohibido);

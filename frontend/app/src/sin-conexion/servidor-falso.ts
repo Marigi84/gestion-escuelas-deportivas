@@ -2,6 +2,8 @@ import { vi } from 'vitest';
 import { baseLocal } from './base-local.ts';
 import type { DatosPago } from './tipos.ts';
 
+const TOKEN_CSRF = 'token-de-prueba';
+
 /** Servidor simulado para las pruebas: guarda cada operación una sola vez por `operacionId` (RNF-15), con las respuestas del contrato real de POST /pagos. */
 export class ServidorFalso {
   guardadas = new Map<string, Record<string, unknown>>();
@@ -10,18 +12,23 @@ export class ServidorFalso {
   /** Respuestas programadas para los próximos pedidos a POST /pagos (la primera se usa primero). */
   guion: Array<(cuerpo: Record<string, unknown>) => Response | Promise<Response>> = [];
   copiaDescargada = 0;
+  responderCierreCon = () => new Response(null, { status: 204 });
   copia = { escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, generadaEn: '2026-12-18T21:30:00-03:00', alumnos: [], formasPago: [] };
 
   instalar() {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string, init?: RequestInit) => {
+      vi.fn(async (pedido: Request) => {
+        const url = new URL(pedido.url).pathname;
+        if (url === '/api/v1/csrf') return respuesta(200, { token: TOKEN_CSRF });
+        if (pedido.method !== 'GET' && pedido.headers.get('X-CSRF-Token') !== TOKEN_CSRF) return problema(403, 'Falta el token.', 'CSRF');
+        if (url === '/api/v1/sesion' && pedido.method === 'DELETE') return this.responderCierreCon();
         if (url === '/api/v1/copia-escuela') {
           this.copiaDescargada++;
           return respuesta(200, this.copia);
         }
         if (url !== '/api/v1/pagos') return respuesta(404, {});
-        const cuerpo = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        const cuerpo = (await pedido.json()) as Record<string, unknown>;
         this.recibidos.push(cuerpo);
         const programada = this.guion.shift();
         if (programada) return programada(cuerpo);

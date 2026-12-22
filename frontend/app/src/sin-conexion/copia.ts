@@ -1,7 +1,8 @@
+import { api, datosDe } from '../api/cliente.ts';
+import { ErrorDeApi } from '../api/errores.ts';
 import { baseLocal } from './base-local.ts';
 import { registrarPedido } from './conectividad.ts';
 import type { CopiaEscuela, RegistroCopia } from './tipos.ts';
-import { urlApi } from '../api.ts';
 
 /** A los 7 días sin sincronizar se borra la copia de la escuela (ADR-011, ADR-012). */
 export const DIAS_DE_VIDA_DE_LA_COPIA = 7;
@@ -12,16 +13,15 @@ const MS_POR_DIA = 24 * 60 * 60 * 1000;
  * Si el pedido falla no toca la copia que ya había.
  */
 export async function descargarCopia(escuela: string, ahora: Date = new Date()): Promise<RegistroCopia> {
-  let respuesta: Response;
+  let datos: CopiaEscuela;
   try {
-    respuesta = await fetch(urlApi('/api/v1/copia-escuela'), { credentials: 'include', headers: { Accept: 'application/json' } });
+    datos = await datosDe(api.GET('/api/v1/copia-escuela'));
   } catch (error) {
-    registrarPedido(false);
+    // Si la API respondió, aunque sea con un error, hay conexión.
+    registrarPedido(error instanceof ErrorDeApi);
     throw error;
   }
   registrarPedido(true);
-  if (!respuesta.ok) throw new Error(`No se pudo descargar la copia de la escuela (${respuesta.status})`);
-  const datos = (await respuesta.json()) as CopiaEscuela;
   const registro: RegistroCopia = { escuela, datos, actualizadaEn: ahora.toISOString() };
   await baseLocal.copia.put(registro);
   return registro;
