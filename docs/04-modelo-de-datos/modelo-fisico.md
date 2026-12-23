@@ -146,26 +146,16 @@ Las pruebas de permisos mostraron que una escuela no podía dejar de aceptar una
 
 ## 5. Respaldos y recuperación
 
-[RNF-23](../02-requisitos/requisitos-no-funcionales.md) pide perder como máximo 24 horas de datos (RPO) y recuperar el servicio en 4 horas o menos (RTO). El proveedor todavía no está elegido, así que esta sección fija los requisitos y el procedimiento.
+[RNF-23](../02-requisitos/requisitos-no-funcionales.md) pide perder como máximo 24 horas de datos (RPO) y recuperar el servicio en 4 horas o menos (RTO). El procedimiento, la configuración y cómo recuperar la base están en [Respaldos y restauración](../05-arquitectura/respaldos.md).
 
 | Respaldo | Frecuencia | Dónde | Para qué |
 |---|---|---|---|
-| Automático del servicio administrado de PostgreSQL | Diario. Si el servicio permite volver a cualquier minuto (*point-in-time recovery*), se activa. | En el proveedor | Recuperar ante un error o una falla. Con recuperación a un minuto, la pérdida es de minutos. |
-| Copia lógica propia (`pg_dump`) | Semanal | Fuera del proveedor | Recuperar aunque falle el proveedor o se cierre la cuenta |
+| Historial del servicio administrado | Continuo (6 horas en Neon gratis) | En el proveedor | Deshacer un error reciente, a cualquier minuto |
+| Copia lógica propia (`pg_dump`) | Diaria | Fuera del proveedor | Recuperar un error más viejo, o todo si falla el proveedor o se cierra la cuenta |
 
 - **Retención: 30 días.** Lo que se anonimiza o se borra desaparece también de los respaldos en un mes (RN-42).
 - **Cifrado:** los respaldos tienen datos de menores, así que se guardan cifrados y con acceso restringido.
-- **Restauración de prueba mensual:** se restaura el último respaldo en una base aparte, se corren las pruebas de seguridad y se compara la cantidad de filas de las tablas principales. Se anota cuánto tardó, para verificar las 4 horas.
-
-La copia lógica y su restauración:
-
-```bash
-# Respaldo (formato propio de PostgreSQL, comprimido)
-pg_dump --format=custom --no-owner --file=gestion-AAAA-MM-DD.dump "$DATABASE_URL"
-
-# Restauración en una base vacía creada con crear-usuarios.sql
-pg_restore --no-owner --role=gestion_owner --dbname="$DATABASE_URL_RESTAURACION" gestion-AAAA-MM-DD.dump
-```
+- **Restauración de prueba mensual:** se restaura el último respaldo en una base aparte, se comprueban la seguridad y la cantidad de filas de cada tabla, y se anota cuánto tardó, para verificar las 4 horas.
 
 ## 6. Pruebas
 
@@ -192,6 +182,6 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 ## 7. Para el despliegue
 
 - Elegir el proveedor de PostgreSQL administrado y verificar que ofrezca respaldos diarios, recuperación a un minuto y la extensión `btree_gist`.
-- Definir dónde se guardan las copias lógicas. Los archivos (logos y aptos médicos) y su borrado al anonimizar quedan definidos en [ADR-013](../adr/0013-archivos-y-despliegue.md).
-- Programar las tareas: anonimización (mensual), preinscripciones rechazadas (diaria), copia lógica (semanal) y restauración de prueba (mensual).
+- Los archivos (logos y aptos médicos) y su borrado al anonimizar quedan definidos en [ADR-013](../adr/0013-archivos-y-despliegue.md).
+- Programar las tareas: anonimización (mensual), preinscripciones rechazadas (diaria), copia lógica (diaria) y restauración de prueba (mensual).
 - Definir la conservación y el archivado de la auditoría ([ADR-008](../adr/0008-historial-y-auditoria.md)).

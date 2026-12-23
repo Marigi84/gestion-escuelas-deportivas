@@ -1,0 +1,71 @@
+name: Respaldar la base
+
+# Copia diaria de la base de Neon, cifrada, en Backblaze B2 (#38, RNF-23).
+# Ver docs/05-arquitectura/respaldos.md.
+on:
+  schedule:
+    - cron: "17 6 * * *" # 3:17 en Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldar-base
+  cancel-in-progress: false
+
+jobs:
+  respaldar:
+    name: Copia cifrada en Backblaze B2
+    # Versión fija: trae el cliente de PostgreSQL 16, el mismo de la base.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Está todo configurado?
+        env:
+          B2_DEPOSITO: ${{ vars.B2_DEPOSITO }}
+          B2_ENDPOINT: ${{ vars.B2_ENDPOINT }}
+          RESPALDO_CLAVE_PUBLICA: ${{ vars.RESPALDO_CLAVE_PUBLICA }}
+        run: |
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY B2_DEPOSITO B2_ENDPOINT RESPALDO_CLAVE_PUBLICA; do
+            if [ -z "${!v}" ]; then echo "::error::Falta configurar $v (ver docs/05-arquitectura/respaldos.md)"; exit 1; fi
+          done
+          case "$B2_ENDPOINT" in https://*) ;; *) echo "::error::B2_ENDPOINT tiene que empezar con https://"; exit 1 ;; esac
+          case "$RESPALDO_CLAVE_PUBLICA" in age1pq*) ;; *) echo "::error::RESPALDO_CLAVE_PUBLICA no empieza con age1pq"; exit 1 ;; esac
+
+      - name: Instalar age
+        run: backend/scripts/instalar-age.sh
+
+      - name: Copiar y cifrar
+        id: copia
+        env:
+          PGHOST: ${{ vars.NEON_HOST }}
+          PGDATABASE: gestion
+          PGUSER: gestion_owner
+          PGPASSWORD: ${{ secrets.DB_OWNER_PASSWORD }}
+          PGSSLMODE: require
+          CLAVE_PUBLICA: ${{ vars.RESPALDO_CLAVE_PUBLICA }}
+        run: |
+          archivo=$(backend/scripts/respaldar-base.sh "$RUNNER_TEMP/copias")
+          echo "archivo=$archivo" >> "$GITHUB_OUTPUT"
+
+      - name: Subir
+        env:
+          ARCHIVO: ${{ steps.copia.outputs.archivo }}
+          DEPOSITO: ${{ vars.B2_DEPOSITO }}
+          B2: ${{ vars.B2_ENDPOINT }}
+        run: |
+          nombre="copias/$(basename "$ARCHIVO")"
+          aws s3 cp "$ARCHIVO" "s3://$DEPOSITO/$nombre" --endpoint-url "$B2" --only-show-errors
+          subido=$(aws s3api head-object --bucket "$DEPOSITO" --key "$nombre" --endpoint-url "$B2" --query ContentLength --output text)
+          if [ "$subido" != "$(stat -c %s "$ARCHIVO")" ]; then
+            echo "::error::La copia subida no tiene el mismo tamaño que la original."; exit 1
+          fi
+          echo "Copia guardada: \`$nombre\` ($subido bytes)." >> "$GITHUB_STEP_SUMMARY"
