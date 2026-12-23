@@ -1,0 +1,99 @@
+name: Restauración de prueba
+
+# Una vez por mes restaura la última copia en una base aparte, la comprueba y deja un acta (#38, RNF-23).
+# La base aparte vive solo mientras dura la corrida. Ver docs/05-arquitectura/respaldos.md.
+on:
+  schedule:
+    - cron: "43 7 1 * *" # día 1 de cada mes, 4:43 en Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restauracion-de-prueba
+  cancel-in-progress: false
+
+jobs:
+  restaurar:
+    name: Restaurar la última copia
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      DEPOSITO: ${{ vars.B2_DEPOSITO }}
+      B2: ${{ vars.B2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Está todo configurado?
+        env:
+          B2_DEPOSITO: ${{ vars.B2_DEPOSITO }}
+          B2_ENDPOINT: ${{ vars.B2_ENDPOINT }}
+          RESPALDO_CLAVE_PRIVADA: ${{ secrets.RESPALDO_CLAVE_PRIVADA }}
+        run: |
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY B2_DEPOSITO B2_ENDPOINT RESPALDO_CLAVE_PRIVADA; do
+            if [ -z "${!v}" ]; then echo "::error::Falta configurar $v (ver docs/05-arquitectura/respaldos.md)"; exit 1; fi
+          done
+          case "$B2_ENDPOINT" in https://*) ;; *) echo "::error::B2_ENDPOINT tiene que empezar con https://"; exit 1 ;; esac
+          case "$RESPALDO_CLAVE_PRIVADA" in AGE-SECRET-KEY-*) ;; *) echo "::error::RESPALDO_CLAVE_PRIVADA no empieza con AGE-SECRET-KEY-"; exit 1 ;; esac
+
+      - name: Instalar age
+        run: backend/scripts/instalar-age.sh
+
+      - name: Restaurar, comprobar y escribir el acta
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          CLAVE_PRIVADA: ${{ secrets.RESPALDO_CLAVE_PRIVADA }}
+        run: |
+          umask 077
+          inicio=$SECONDS
+          ultima=$(aws s3api list-objects-v2 --bucket "$DEPOSITO" --prefix copias/ --endpoint-url "$B2" \
+            --query 'sort_by(Contents || `[]`, &LastModified)[-1].[Key, LastModified]' --output text)
+          read -r copia fecha <<< "$ultima"
+          if [ -z "$copia" ] || [ "$copia" = "None" ]; then echo "::error::No hay copias en el depósito."; exit 1; fi
+          if [ $(( $(date +%s) - $(date -d "$fecha" +%s) )) -gt $((48 * 3600)) ]; then
+            echo "::error::La última copia es de $fecha: la copia diaria dejó de funcionar."; exit 1
+          fi
+          aws s3 cp "s3://$DEPOSITO/$copia" "$RUNNER_TEMP/copia.age" --endpoint-url "$B2" --only-show-errors
+          printf '%s\n' "$CLAVE_PRIVADA" > "$RUNNER_TEMP/clave"
+
+          resultado=Correcta
+          DB_OWNER_PASSWORD=$(openssl rand -hex 16) DB_APP_PASSWORD=$(openssl rand -hex 16) \
+            backend/scripts/restaurar-base.sh "$RUNNER_TEMP/copia.age" "$RUNNER_TEMP/clave" > "$RUNNER_TEMP/datos" || resultado=FALLÓ
+          rm "$RUNNER_TEMP/clave"
+          dato() { grep "^$1=" "$RUNNER_TEMP/datos" | cut -d= -f2 || true; }
+
+          acta="$RUNNER_TEMP/acta.md"
+          {
+            echo "# Acta de restauración de prueba"
+            echo
+            echo "| Dato | Valor |"
+            echo "|---|---|"
+            echo "| Fecha | $(TZ=America/Argentina/Buenos_Aires date '+%d/%m/%Y %H:%M') |"
+            echo "| Copia | \`$copia\` |"
+            echo "| Resultado | $resultado |"
+            echo "| Tablas y filas | $(dato tablas) tablas, $(dato filas) filas |"
+            echo "| Comprobaciones | $(dato comprobaciones_ok) OK, $(dato comprobaciones_mal) MAL |"
+            echo "| Tiempo total, con la descarga | $((SECONDS - inicio)) segundos (máximo permitido: 4 horas) |"
+          } > "$acta"
+          cat "$acta" >> "$GITHUB_STEP_SUMMARY"
+          aws s3 cp "$acta" "s3://$DEPOSITO/actas/$(date -u +%Y-%m-%dT%H%MZ).md" --endpoint-url "$B2" --only-show-errors
+          [ "$resultado" = Correcta ]

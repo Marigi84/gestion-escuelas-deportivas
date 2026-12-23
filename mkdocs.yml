@@ -80,6 +80,7 @@ nav:
       - API REST: 05-arquitectura/api.md
       - Proveedores: 05-arquitectura/proveedores.md
       - Publicación: 05-arquitectura/publicacion.md
+      - Respaldos: 05-arquitectura/respaldos.md
   - Sitio público:
       - Rojas FC (relevamiento): 06-sitio-publico/rojas-fc.md
       - Identidad visual: 06-sitio-publico/identidad-visual.md

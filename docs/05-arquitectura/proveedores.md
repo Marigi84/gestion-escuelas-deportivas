@@ -63,7 +63,7 @@ El nombre se eligió por ser claro en español, corto y fácil de dictar. Se des
 | Render Postgres | Desde USD 6 por 1 GB | 3 días | Tenía sentido con el backend en Render. |
 | Supabase Pro | USD 25 | Copias diarias; la recuperación a un minuto es un agregado pago | Trae mucho que no se usa (autenticación, almacenamiento, API propia). El plan gratuito se pausa a los 7 días sin uso. |
 
-Las dos primeras cumplen el respaldo diario y la recuperación a un minuto del modelo físico. El `pg_dump` semanal fuera del proveedor se guarda en Backblaze B2.
+Las dos primeras permiten volver a un minuto exacto. Como el plan gratuito de Neon solo guarda 6 horas, el respaldo diario es un `pg_dump` cifrado que se guarda en Backblaze B2 ([Respaldos](respaldos.md)).
 
 ### Correo transaccional
 
