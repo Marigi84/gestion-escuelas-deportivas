@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { mensajeConCodigo } from '../api/errores.ts';
 import { confirmarPosibleDuplicado, corregirYReenviar, descartar } from '../sin-conexion/bandeja.ts';
@@ -6,7 +6,11 @@ import { formatearFecha, formatearFechaHora } from '../formato/fechas.ts';
 import { aCentavos, formatearPesos, sumar } from '../formato/importes.ts';
 import type { CopiaEscuela, OperacionBandeja } from '../sin-conexion/tipos.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
-import { NOMBRE_DE_ESTADO, nombreCompleto } from './etiquetas.ts';
+import { Aviso, Etiqueta } from '../componentes/ui/Aviso.tsx';
+import { Boton } from '../componentes/ui/Boton.tsx';
+import { Campo } from '../componentes/ui/Campo.tsx';
+import { Dialogo } from '../componentes/ui/Dialogo.tsx';
+import { NOMBRE_DE_ESTADO, TIPO_DE_ESTADO, nombreCompleto } from './etiquetas.ts';
 
 function alumnosDe(operacion: OperacionBandeja, copia: CopiaEscuela | undefined): string {
   const ids = [...new Set(operacion.pago.partes.map((p) => p.alumnoId))];
@@ -42,24 +46,20 @@ export function PagosPendientes() {
       <h1>Pagos pendientes de envío</h1>
       <p className="pantalla__nota">Los pagos se envían de a uno, en el orden en que se cargaron.</p>
       <p>
-        <button type="button" className="boton boton--principal" disabled={!puedeIntentar || enviando !== null} onClick={() => void enviarAhora()}>
+        <Boton variante="principal" disabled={!puedeIntentar || enviando !== null} onClick={() => void enviarAhora()}>
           Enviar ahora
-        </button>{' '}
+        </Boton>{' '}
         {!enLinea && <span>Sin conexión: se enviarán cuando vuelva.</span>}
         {ultimoEnvio?.tipo === 'sesion-vencida' && <span role="alert"> La sesión venció: ingresá de nuevo para enviar los pagos.</span>}
       </p>
-      {aviso && (
-        <p className="aviso aviso--ok" role="status">
-          {aviso}
-        </p>
-      )}
+      {aviso && <Aviso tipo="ok">{aviso}</Aviso>}
 
       {porResolver.length === 0 ? (
         <p>No hay pagos por enviar. <Link to="/cobros/nuevo">Registrar un pago</Link></p>
       ) : (
         <ol className="bandeja" aria-label="Pagos por enviar">
           {porResolver.map((o) => (
-            <li key={o.id} className={`bandeja__pago bandeja__pago--${o.estado}`} data-estado={o.estado}>
+            <li key={o.id} className="bandeja__pago" data-estado={o.estado}>
               <p className="bandeja__titulo">
                 <strong>{alumnosDe(o, copia)}</strong> · {formatearPesos(o.pago.importe)}
               </p>
@@ -67,23 +67,23 @@ export function PagosPendientes() {
                 Pago del {formatearFecha(o.pago.fechaPago)} · cargado el {formatearFechaHora(o.cargadoEn)}
               </p>
               <p>
-                Estado: <strong>{enviando === o.id ? 'Enviando…' : NOMBRE_DE_ESTADO[o.estado]}</strong>
+                Estado: <Etiqueta tipo={TIPO_DE_ESTADO[o.estado]}>{enviando === o.id ? 'Enviando…' : NOMBRE_DE_ESTADO[o.estado]}</Etiqueta>
               </p>
               {o.motivo && <p>Motivo: {mensajeConCodigo(o.motivo, o.codigo)}</p>}
-              <div className="bandeja__acciones">
+              <div className="acciones">
                 {o.estado === 'requiere_confirmacion' && (
-                  <button type="button" className="boton" onClick={() => void ejecutar(() => confirmarPosibleDuplicado(o.id), 'Pago confirmado, se envía de nuevo.')}>
+                  <Boton onClick={() => void ejecutar(() => confirmarPosibleDuplicado(o.id), 'Pago confirmado, se envía de nuevo.')}>
                     Confirmar posible duplicado
-                  </button>
+                  </Boton>
                 )}
                 {o.estado === 'rechazado' && (
-                  <button type="button" className="boton" onClick={() => setParaCorregir(paraCorregir === o.id ? null : o.id)}>
+                  <Boton onClick={() => setParaCorregir(paraCorregir === o.id ? null : o.id)}>
                     Corregir y reenviar
-                  </button>
+                  </Boton>
                 )}
-                <button type="button" className="boton" onClick={() => setParaDescartar(o)} disabled={enviando === o.id}>
+                <Boton onClick={() => setParaDescartar(o)} disabled={enviando === o.id}>
                   Descartar
-                </button>
+                </Boton>
               </div>
               {paraCorregir === o.id && (
                 <FormularioCorreccion
@@ -138,34 +138,29 @@ function DialogoDescartar({
   alCerrar: () => void;
   alConfirmar: (o: OperacionBandeja) => void;
 }) {
-  const dialogo = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = dialogo.current;
-    if (!d) return;
-    if (operacion && !d.open) d.showModal();
-    if (!operacion && d.open) d.close();
-  }, [operacion]);
-
   return (
-    <dialog ref={dialogo} aria-labelledby="titulo-descartar" onClose={alCerrar} className="dialogo">
-      {operacion && (
+    <Dialogo
+      abierto={operacion !== null}
+      titulo="¿Descartar este pago?"
+      alCerrar={alCerrar}
+      acciones={
         <>
-          <h2 id="titulo-descartar">¿Descartar este pago?</h2>
-          <p>
-            Es plata que la familia ya entregó: {alumnosDe(operacion, copia)} · {formatearPesos(operacion.pago.importe)}. Si lo descartás, no se
-            registra en el servidor y no se puede recuperar.
-          </p>
-          <div className="bandeja__acciones">
-            <button type="button" className="boton" onClick={alCerrar} autoFocus>
-              No, conservarlo
-            </button>
-            <button type="button" className="boton boton--peligro" onClick={() => alConfirmar(operacion)}>
-              Sí, descartar
-            </button>
-          </div>
+          <Boton onClick={alCerrar} autoFocus>
+            No, conservarlo
+          </Boton>
+          <Boton variante="peligro" onClick={() => operacion && alConfirmar(operacion)}>
+            Sí, descartar
+          </Boton>
         </>
+      }
+    >
+      {operacion && (
+        <p>
+          Es plata que la familia ya entregó: {alumnosDe(operacion, copia)} · {formatearPesos(operacion.pago.importe)}. Si lo descartás, no se
+          registra en el servidor y no se puede recuperar.
+        </p>
       )}
-    </dialog>
+    </Dialogo>
   );
 }
 
@@ -195,39 +190,37 @@ function FormularioCorreccion({
   return (
     <form onSubmit={enviar} className="correccion" aria-label="Corregir el pago">
       {operacion.pago.partes.map((p, i) => (
-        <div className="campo" key={p.referenciaId}>
-          <label htmlFor={`importe-${operacion.id}-${i}`}>Importe corregido ({alumnosDe({ ...operacion, pago: { ...operacion.pago, partes: [p] } }, copia)})</label>
-          <input
-            id={`importe-${operacion.id}-${i}`}
-            type="text"
-            inputMode="decimal"
-            value={importes[i]}
-            onChange={(e) => setImportes(importes.map((v, j) => (j === i ? e.target.value : v)))}
-          />
-        </div>
+        <Campo key={p.referenciaId} etiqueta={<>Importe corregido ({alumnosDe({ ...operacion, pago: { ...operacion.pago, partes: [p] } }, copia)})</>}>
+          {(control) => (
+            <input
+              {...control}
+              type="text"
+              inputMode="decimal"
+              value={importes[i]}
+              onChange={(e) => setImportes(importes.map((v, j) => (j === i ? e.target.value : v)))}
+            />
+          )}
+        </Campo>
       ))}
-      <div className="campo">
-        <label htmlFor={`forma-${operacion.id}`}>Forma de pago</label>
-        <select id={`forma-${operacion.id}`} value={String(formaPagoId)} onChange={(e) => setFormaPagoId(Number(e.target.value))}>
-          {(copia?.formasPago ?? [{ id: operacion.pago.formaPagoId, nombre: 'Forma de pago original' }]).map((f) => (
-            <option key={f.id} value={String(f.id)}>
-              {f.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
-      {error && (
-        <p className="aviso aviso--error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="bandeja__acciones">
-        <button type="submit" className="boton boton--principal">
+      <Campo etiqueta="Forma de pago">
+        {(control) => (
+          <select {...control} value={String(formaPagoId)} onChange={(e) => setFormaPagoId(Number(e.target.value))}>
+            {(copia?.formasPago ?? [{ id: operacion.pago.formaPagoId, nombre: 'Forma de pago original' }]).map((f) => (
+              <option key={f.id} value={String(f.id)}>
+                {f.nombre}
+              </option>
+            ))}
+          </select>
+        )}
+      </Campo>
+      {error && <Aviso tipo="error">{error}</Aviso>}
+      <div className="acciones">
+        <Boton type="submit" variante="principal">
           Reenviar corregido
-        </button>
-        <button type="button" className="boton" onClick={alCancelar}>
+        </Boton>
+        <Boton onClick={alCancelar}>
           Cancelar
-        </button>
+        </Boton>
       </div>
     </form>
   );

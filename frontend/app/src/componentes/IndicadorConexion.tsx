@@ -1,3 +1,4 @@
+import { IconWifi, IconWifiOff } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { formatearFechaHora } from '../formato/fechas.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
@@ -8,6 +9,7 @@ export function IndicadorConexion() {
   return (
     <div className="conexion" aria-label="Estado de la conexión">
       <span className={enLinea ? 'conexion__estado conexion__estado--en-linea' : 'conexion__estado conexion__estado--sin-conexion'} role="status">
+        {enLinea ? <IconWifi aria-hidden="true" /> : <IconWifiOff aria-hidden="true" />}
         {enLinea ? 'En línea' : 'Sin conexión'}
       </span>
       <span className="conexion__fecha">

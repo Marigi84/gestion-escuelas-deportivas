@@ -1,0 +1,10 @@
+.guia__escuelas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.guia__escuelas .opciones { margin: 0; display: contents; }
+.guia__escuelas .opciones__lista { margin: 0; grid-template-columns: repeat(3, auto); }
+.guia section { scroll-margin-top: 1rem; }
+.guia__colores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; }
+.guia__muestra { display: grid; place-items: center; height: 3.5rem; border: 1px solid var(--borde); border-radius: var(--radio); font-weight: 700; }
+.guia__dato { display: block; color: var(--texto-suave); font-size: 0.875rem; }
+.guia__estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem; }
+.guia__etiquetas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 40rem) { .guia__escuelas .opciones__lista { grid-template-columns: 1fr; width: 100%; } }

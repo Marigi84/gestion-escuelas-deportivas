@@ -1,6 +1,21 @@
 # Guía de estilo y accesibilidad
 
-Esta guía fija los criterios de la interfaz que no dependen del diseño visual. Los colores, la tipografía y los íconos definitivos se deciden antes de empezar el frontend, y se agregan acá.
+Esta guía fija el estilo de la aplicación de gestión y del portal: los colores, la letra, los componentes y los criterios de accesibilidad (#43). El sitio público tiene su propia [identidad visual](../06-sitio-publico/identidad-visual.md), con la misma letra y los mismos colores de estado.
+
+La **guía navegable** muestra cada componente en sus estados, con los colores de dos escuelas o de cualquier otro color. Está en la dirección `/guia-de-estilo` de la aplicación y se construye con los mismos componentes que usan las pantallas, así que no queda desactualizada.
+
+## Estilo elegido: menú oscuro
+
+Decisión del 23/12/2026. Se evaluaron tres estilos: encabezado con el color de la escuela, menú oscuro y todo blanco con el menú arriba. Se eligió el **menú oscuro**, porque se ve igual de sobrio con el color de cualquier escuela.
+
+![Estilo elegido: menú oscuro, en computadora y en celular, con los colores de dos escuelas](img/estilo-menu-oscuro.webp)
+
+*Boceto con datos ficticios. El menú completo se construye en #41 y el inicio en #80.*
+
+- Menú casi negro a la izquierda, con el escudo y el nombre de la escuela arriba. En el celular pasa a ser una barra oscura con una línea del color de la escuela.
+- Fondo gris claro, con el contenido en paneles blancos sin sombra y con esquinas de 8 px.
+- El color de la escuela va solo en el botón principal, la opción activa del menú, los enlaces y la opción elegida.
+- Hay un solo botón principal por pantalla.
 
 ## Criterios generales
 
@@ -14,9 +29,39 @@ Esta guía fija los criterios de la interfaz que no dependen del diseño visual.
 Para el sitio público, el estilo, los colores de la base y la tipografía están en [identidad visual del sitio](../06-sitio-publico/identidad-visual.md).
 
 - La interfaz tiene una base neutra (fondos, textos, bordes y estados) que no cambia entre escuelas.
-- Cada escuela aporta su color primario y secundario y su logo (configuración de la escuela). Se usan en la barra superior, el botón principal y los elementos destacados.
-- Si un color de la escuela no tiene contraste suficiente con el texto, la aplicación usa texto blanco o negro, el que cumpla el contraste, en lugar de rechazar el color.
+- Cada escuela aporta su color principal y su logo (configuración de la escuela). El color secundario se guarda, pero este estilo no lo usa.
+- Ningún color se rechaza: la aplicación calcula el contraste y lo ajusta (`src/estilos/tema.ts`), como muestra la tabla.
+- Una escuela que todavía no eligió su color, y las zonas sin escuela, usan el turquesa de SportGestor (`#22B8CF`).
 - Los estados (error, aviso, éxito, sin conexión) usan siempre los colores de la base, para que signifiquen lo mismo en todas las escuelas.
+
+| Uso | Cómo se obtiene | Contraste mínimo |
+|---|---|---|
+| Botón principal | El color de la escuela, con texto blanco o negro, el de más contraste. | 4,5 a 1 |
+| Enlaces, bordes y opción elegida, sobre fondo claro | El color de la escuela, más oscuro si hace falta. | 4,5 a 1 |
+| Detalle de la opción activa, sobre el menú oscuro | El color de la escuela, más claro si hace falta. | 3 a 1 |
+
+### Base neutra
+
+| Uso | Color |
+|---|---|
+| Texto y menú | `#14181F` |
+| Opción activa del menú | `#2B323D` |
+| Texto secundario | `#4A5260` |
+| Fondo de la pantalla | `#ECEEF2` |
+| Paneles y campos | `#FFFFFF` |
+| Líneas divisorias | `#D5D9E0` |
+| Bordes de los campos | `#6B7484` |
+| Error | `#B42318`, sobre `#FDECEB` |
+| Atención | `#B54708`, sobre `#FEF4E6` |
+| Éxito | `#067647`, sobre `#E6F5EE` |
+| Sin conexión | `#475467`, con texto blanco |
+
+## Letra e íconos
+
+- **Nunito** (peso 800) en los títulos y los importes destacados, y **Nunito Sans** (400 y 700) en el resto. Son las del sitio público y se sirven desde la aplicación, para que también se vean sin conexión.
+- El texto normal es de 16 px. Los importes de una columna usan cifras del mismo ancho y van a la derecha.
+- **Íconos de Tabler** (licencia MIT), de trazo. Siempre acompañan a un texto.
+- El ícono de la aplicación usa el fondo oscuro y el turquesa de SportGestor.
 
 ## Componentes comunes
 
@@ -46,6 +91,8 @@ El objetivo es WCAG 2.1 nivel AA en lo básico (RNF-19):
 
 ## Cómo se verifica
 
-- Revisión automática con axe en las pruebas de extremo a extremo, y revisión manual con teclado y con lector de pantalla en las pantallas críticas.
+- La guía navegable se revisa con axe en tres tamaños de pantalla, con los colores de dos escuelas y con un color muy claro, y el diálogo se prueba solo con el teclado (`frontend/app/e2e/guia-de-estilo.spec.ts`).
+- El ajuste de los colores tiene sus pruebas con colores difíciles (`src/estilos/tema.test.ts`).
+- Revisión automática con axe en las pruebas de extremo a extremo de cada pantalla, y revisión manual con teclado y con lector de pantalla en las pantallas críticas.
 - Pruebas en tres tamaños de pantalla (RNF-18) y en los navegadores de RNF-21.
 - Prueba de RNF-22 con un administrador de la escuela piloto, durante la validación del hito (UAT).
