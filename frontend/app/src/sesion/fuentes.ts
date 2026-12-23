@@ -1,5 +1,5 @@
+import { api } from '../api/cliente.ts';
 import type { FuenteSesion, Sesion } from './tipos.ts';
-import { urlApi } from '../api.ts';
 
 const CLAVE_GUARDADA = 'sesion-guardada';
 /** Sin conexión la sesión dura 8 horas desde el inicio y no se cierra por inactividad (ADR-011). */
@@ -39,28 +39,23 @@ export function borrarSesionGuardada(): void {
  * - Falla la RED: si el administrador ya inició sesión en este dispositivo hace menos de 8 horas, sigue con esa
  *   sesión. Sin conexión no se cierra por inactividad, solo a las 8 horas.
  * - Cualquier otra falla del servidor se trata como "sin sesión", sin borrar la guardada.
- * El cliente completo de la API (CSRF, Problem Details) llega con #32.
  */
 export function crearSesionDelBackend(ahora: () => Date = () => new Date()): FuenteSesion {
   return async () => {
-    let respuesta: Response;
+    let resultado;
     try {
-      respuesta = await fetch(urlApi('/api/v1/sesion'), { credentials: 'include', headers: { Accept: 'application/json' } });
-    } catch {
-      return sesionSinConexion(ahora());
+      resultado = await api.GET('/api/v1/sesion');
+    } catch (error) {
+      // Una respuesta que no es JSON tampoco es una caída de red.
+      return error instanceof SyntaxError ? null : sesionSinConexion(ahora());
     }
-    if (respuesta.status === 401) {
+    if (resultado.response.status === 401) {
       borrarSesionGuardada();
       return null;
     }
-    if (!respuesta.ok) return null;
-    try {
-      const sesion = (await respuesta.json()) as Sesion;
-      guardarSesion(sesion, ahora());
-      return sesion;
-    } catch {
-      return null;
-    }
+    if (!resultado.data) return null;
+    guardarSesion(resultado.data, ahora());
+    return resultado.data;
   };
 }
 

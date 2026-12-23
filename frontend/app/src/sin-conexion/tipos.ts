@@ -1,42 +1,13 @@
+import type { Esquemas } from '../api/cliente.ts';
+
 /** Tipos de lo que el dispositivo guarda para trabajar sin conexión (ADR-011, ADR-012). */
 
 /** Los conceptos que acepta `POST /api/v1/pagos` (RN-14). */
-export type Concepto = 'cuotas' | 'evento' | 'indumentaria';
+export type Concepto = Esquemas['Concepto'];
+export type AlumnoCopia = Esquemas['AlumnoCopia'];
 
-/** Una deuda de un alumno en la copia. El saldo es un decimal como texto, p. ej. "12500.00". */
-export interface DeudaCopia {
-  concepto: Concepto;
-  referenciaId: string;
-  descripcion: string;
-  saldo: string;
-}
-
-export interface AlumnoCopia {
-  id: string;
-  nombre: string;
-  apellido: string;
-  categoria: string;
-  grupoFamiliarId: string | null;
-  /** `false` si se dio de baja: igual puede pagar lo que debe (RN-32). */
-  activo: boolean;
-  deuda: DeudaCopia[];
-}
-
-export interface FormaPagoCopia {
-  id: number;
-  nombre: string;
-}
-
-/**
- * Copia de la escuela que baja `GET /api/v1/copia-escuela`: lo mínimo para cobrar.
- * NUNCA lleva datos de salud (ADR-012).
- */
-export interface CopiaEscuela {
-  escuela: { codigo: string; nombre: string };
-  generadaEn: string;
-  alumnos: AlumnoCopia[];
-  formasPago: FormaPagoCopia[];
-}
+/** Copia de la escuela que baja `GET /api/v1/copia-escuela`: lo mínimo para cobrar. NUNCA lleva datos de salud (ADR-012). */
+export type CopiaEscuela = Esquemas['CopiaEscuela'];
 
 /** Lo que se guarda en la tabla `copia`. */
 export interface RegistroCopia {

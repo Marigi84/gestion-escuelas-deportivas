@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "api:generar": "openapi-typescript ../../backend/openapi.json --output src/api/contrato.ts",
     "test": "vitest run",
     "e2e": "playwright test",
     "iconos": "node scripts/generar-iconos.mjs",
@@ -22,6 +23,7 @@
   "dependencies": {
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.4"
@@ -40,6 +42,7 @@
     "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.0",
     "jsdom": "^31.1.0",
+    "openapi-typescript": "^7.13.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
@@ -48,5 +51,10 @@
     "vitest": "^5.1.2",
     "workbox-build": "^7.4.1",
     "workbox-window": "^7.4.1"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

@@ -12,9 +12,14 @@ import { CONFIGURACION } from '../../src/comun/configuracion.js';
 import { ConflictoError } from '../../src/comun/errores.js';
 import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
 import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
-import type { DatosDePago } from '../../src/pagos/pagos.esquemas.js';
-import { type OperacionRegistrada, PagosService } from '../../src/pagos/pagos.service.js';
+import {
+  type DatosDePago,
+  esquemaDeOperacionRegistrada,
+  type OperacionRegistrada,
+} from '../../src/pagos/pagos.esquemas.js';
+import { PagosService } from '../../src/pagos/pagos.service.js';
 import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
+import { encabezadosCsrf } from './csrf-de-prueba.js';
 
 // PRUEBA DE CONCEPTO de pagos simultáneos (issue #40): ADR-009, RNF-13 y RNF-15.
 // Escuela 1 de los datos ficticios (V100); el usuario 2 es su administrador.
@@ -329,15 +334,20 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
       await appProduccion?.close();
     });
 
+    const registrar = async (pedido: object, destino = app): Promise<request.Response> =>
+      request(destino.getHttpServer()).post('/api/v1/pagos').set(await encabezadosCsrf(destino)).send(pedido);
+
     it('responde 201 la primera vez y 200 al reenviar, con la misma operación', async () => {
       const pedido = cuerpo(alumnosEscuela1[0] ?? 1n);
-      const primera = await request(app.getHttpServer()).post('/api/v1/pagos').send(pedido);
+      const primera = await registrar(pedido);
       expect(primera.status).toBe(201);
       expect(primera.body).toMatchObject({ repetida: false, operacion: { id: pedido.operacionId, importe: '30000.00' } });
+      // La respuesta es la que promete el contrato: ni le falta ni le sobra ningún campo.
+      expect(esquemaDeOperacionRegistrada.parse(primera.body)).toEqual(primera.body);
       const numeros = (primera.body as OperacionRegistrada).pagos.map((p) => p.recibo?.numero ?? 0);
       expect(numeros[1]).toBe((numeros[0] ?? 0) + 1);
 
-      const segunda = await request(app.getHttpServer()).post('/api/v1/pagos').send(pedido);
+      const segunda = await registrar(pedido);
       expect(segunda.status).toBe(200);
       expect(segunda.body).toMatchObject({ repetida: true });
       expect((segunda.body as OperacionRegistrada).pagos).toEqual((primera.body as OperacionRegistrada).pagos);
@@ -345,19 +355,31 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
 
     it('responde 422 con el código RN-16 si las partes no suman el importe', async () => {
       const pedido = { ...cuerpo(alumnosEscuela1[0] ?? 1n), importe: '31000.00' };
-      const respuesta = await request(app.getHttpServer()).post('/api/v1/pagos').send(pedido);
+      const respuesta = await registrar(pedido);
       expect(respuesta.status).toBe(422);
       expect(respuesta.headers['content-type']).toMatch(/^application\/problem\+json/);
       expect(respuesta.body).toMatchObject({ codigo: 'RN-16' });
     });
 
     it('responde 400 si el pedido no es válido', async () => {
-      const respuesta = await request(app.getHttpServer()).post('/api/v1/pagos').send({ operacionId: 'no-es-uuid' });
+      const respuesta = await registrar({ operacionId: 'no-es-uuid' });
       expect(respuesta.status).toBe(400);
+      expect(respuesta.body).toMatchObject({ detail: expect.stringContaining('operacionId: operacionId tiene que ser un uuid.') as string });
+    });
+
+    it('sin el token CSRF responde 403 y no registra el pago; con el token, el mismo pago entra', async () => {
+      const pedido = cuerpo(alumnosEscuela1[0] ?? 1n);
+      const sinToken = await request(app.getHttpServer()).post('/api/v1/pagos').send(pedido);
+      expect(sinToken.status).toBe(403);
+      expect(sinToken.body).toMatchObject({ codigo: 'CSRF' });
+
+      const conToken = await registrar(pedido);
+      expect(conToken.status).toBe(201);
+      expect(conToken.body).toMatchObject({ repetida: false });
     });
 
     it('en producción responde 401 mientras no haya inicio de sesión', async () => {
-      const respuesta = await request(appProduccion.getHttpServer()).post('/api/v1/pagos').send(cuerpo(alumnosEscuela1[0] ?? 1n));
+      const respuesta = await registrar(cuerpo(alumnosEscuela1[0] ?? 1n), appProduccion);
       expect(respuesta.status).toBe(401);
     });
   });

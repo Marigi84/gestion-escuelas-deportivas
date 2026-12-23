@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { mensajeConCodigo } from '../api/errores.ts';
 import { confirmarPosibleDuplicado, corregirYReenviar, descartar } from '../sin-conexion/bandeja.ts';
-import { formatearFecha, formatearFechaHora } from '../sin-conexion/fechas.ts';
-import { aCentavos, formatearPesos, sumar } from '../sin-conexion/importes.ts';
+import { formatearFecha, formatearFechaHora } from '../formato/fechas.ts';
+import { aCentavos, formatearPesos, sumar } from '../formato/importes.ts';
 import type { CopiaEscuela, OperacionBandeja } from '../sin-conexion/tipos.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
 import { NOMBRE_DE_ESTADO, nombreCompleto } from './etiquetas.ts';
@@ -68,12 +69,7 @@ export function PagosPendientes() {
               <p>
                 Estado: <strong>{enviando === o.id ? 'Enviando…' : NOMBRE_DE_ESTADO[o.estado]}</strong>
               </p>
-              {o.motivo && (
-                <p>
-                  Motivo: {o.motivo}
-                  {o.codigo ? ` (${o.codigo})` : ''}
-                </p>
-              )}
+              {o.motivo && <p>Motivo: {mensajeConCodigo(o.motivo, o.codigo)}</p>}
               <div className="bandeja__acciones">
                 {o.estado === 'requiere_confirmacion' && (
                   <button type="button" className="boton" onClick={() => void ejecutar(() => confirmarPosibleDuplicado(o.id), 'Pago confirmado, se envía de nuevo.')}>

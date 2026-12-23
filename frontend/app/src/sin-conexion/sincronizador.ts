@@ -1,8 +1,8 @@
+import { api, comoProblema } from '../api/cliente.ts';
 import { guardarResultado, pendientesDeEnvio } from './bandeja.ts';
 import { registrarPedido } from './conectividad.ts';
 import { descargarCopia } from './copia.ts';
 import type { OperacionBandeja } from './tipos.ts';
-import { urlApi } from '../api.ts';
 
 /** Tiempo máximo de espera de cada envío (ADR-012). */
 export const TIEMPO_MAXIMO_MS = 15_000;
@@ -117,28 +117,13 @@ async function enviar(usuario: string, opciones: OpcionesEnvio): Promise<Resulta
   return { tipo: 'completo', enviados };
 }
 
-interface ProblemDetails {
-  detail?: string;
-  title?: string;
-  codigo?: string;
-}
-
-async function leerProblema(respuesta: Response): Promise<ProblemDetails> {
-  try {
-    return (await respuesta.json()) as ProblemDetails;
-  } catch {
-    return {};
-  }
-}
-
 /**
  * Manda una operación con su MISMO uuid, también en los reintentos: si el servidor ya la guardó y se
  * perdió la respuesta, devuelve la existente en lugar de duplicarla (RNF-15).
  */
 async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiempoMaximoMs: number): Promise<'siguiente' | 'corte' | 'sesion-vencida'> {
   const intentoEn = new Date(ahora()).toISOString();
-  // El cuerpo es el de POST /api/v1/pagos (backend/src/pagos/pagos.esquemas.ts). Cada parte lleva solo
-  // alumnoId, concepto e importe: el `referenciaId` de la deuda se queda en el dispositivo.
+  // Cada parte lleva solo alumnoId, concepto e importe: el `referenciaId` de la deuda se queda en el dispositivo.
   const cuerpo = {
     operacionId: operacion.id,
     formaPagoId: operacion.pago.formaPagoId,
@@ -155,16 +140,9 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
 
   const control = new AbortController();
   const plazo = setTimeout(() => control.abort(), tiempoMaximoMs);
-  let respuesta: Response;
+  let resultado;
   try {
-    // TODO(#32): agregar el token CSRF de los pedidos que modifican datos (ADR-011) cuando exista el cliente de la API.
-    respuesta = await fetch(urlApi('/api/v1/pagos'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(cuerpo),
-      signal: control.signal,
-    });
+    resultado = await api.POST('/api/v1/pagos', { body: cuerpo, signal: control.signal });
   } catch {
     registrarPedido(false);
     await guardarResultado(operacion.id, { intentos: operacion.intentos + 1, ultimoIntentoEn: intentoEn });
@@ -173,19 +151,14 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
     clearTimeout(plazo);
   }
   registrarPedido(true);
+  const { data, error, response: respuesta } = resultado;
 
   if (respuesta.status === 200 || respuesta.status === 201) {
-    let cuerpoRespuesta: unknown;
-    try {
-      cuerpoRespuesta = await respuesta.json();
-    } catch {
-      cuerpoRespuesta = undefined;
-    }
-    // Misma forma con 201 (creada) y 200 (ya existía): { repetida, operacion: { estado, ... }, pagos }.
-    const enEspera = (cuerpoRespuesta as { operacion?: { estado?: string } } | undefined)?.operacion?.estado === 'en_espera';
+    // Misma forma con 201 (creada) y 200 (ya existía).
+    const enEspera = data?.operacion.estado === 'en_espera';
     await guardarResultado(operacion.id, {
       estado: enEspera ? 'en_espera' : 'confirmado',
-      respuesta: cuerpoRespuesta,
+      respuesta: data,
       intentos: operacion.intentos + 1,
       ultimoIntentoEn: intentoEn,
       motivo: undefined,
@@ -200,11 +173,11 @@ async function enviarUna(operacion: OperacionBandeja, ahora: () => number, tiemp
   // otro 409 (por ejemplo, el uuid ya lo usó otra escuela) queda rechazado.
   const rechazo = respuesta.status === 409 || respuesta.status === 422 || (respuesta.status >= 400 && respuesta.status < 500 && ![401, 403, 408, 429].includes(respuesta.status));
   if (rechazo) {
-    const problema = await leerProblema(respuesta);
+    const problema = comoProblema(error);
     await guardarResultado(operacion.id, {
-      estado: respuesta.status === 409 && problema.codigo === 'RN-12' ? 'requiere_confirmacion' : 'rechazado',
-      motivo: problema.detail ?? problema.title ?? 'El servidor no pudo registrar el pago',
-      codigo: problema.codigo,
+      estado: respuesta.status === 409 && problema?.codigo === 'RN-12' ? 'requiere_confirmacion' : 'rechazado',
+      motivo: problema?.detail ?? problema?.title ?? 'El servidor no pudo registrar el pago',
+      codigo: problema?.codigo,
       intentos: operacion.intentos + 1,
       ultimoIntentoEn: intentoEn,
     });

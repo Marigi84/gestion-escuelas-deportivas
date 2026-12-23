@@ -115,7 +115,7 @@ Cuando la aplicación esté publicada (#99):
 
 ## Qué queda fuera
 
-- **Token CSRF** en `POST /pagos` y `DELETE /sesion`: llega con el cliente de la API (#32). Está marcado en el código.
+- **Token CSRF** en `POST /pagos` y `DELETE /sesion`: hecho con el cliente de la API (#32).
 - **Inicio de sesión real.** En la prueba con el servidor real, el proxy contesta la sesión de administrador, porque `GET /sesion` todavía responde siempre 401.
 - **Pagos en espera** (`/operaciones`), pago familiar entre hermanos, "Ver los recibos" desde la bandeja, y el menú que deja activas solo P-14 y P-15 sin conexión.
 - **La prueba con el servidor real no corre en la integración continua**, porque necesita la base y el backend levantados. Cómo correrla está en `frontend/app/README.md`.

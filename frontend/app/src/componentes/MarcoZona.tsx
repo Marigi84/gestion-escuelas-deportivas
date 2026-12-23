@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { cerrarSesion, type ResultadoCierre } from '../sesion/cierre.ts';
 import { useSesion } from '../sesion/contexto.ts';
+import { AvisoDeError } from './AvisoDeError.tsx';
 import { IndicadorConexion } from './IndicadorConexion.tsx';
 
 /** Marco mínimo de cada zona con sesión. La barra superior y el menú reales llegan con #41. */
@@ -42,7 +43,8 @@ export function MarcoZona({ nombre }: { nombre: string }) {
           <NavLink to="/cobros/pendientes">Pagos pendientes</NavLink>
         </nav>
       )}
-      {cierre && !cierre.cerrada && (
+      {cierre?.cerrada === false && cierre.motivo === 'error' && <AvisoDeError error={cierre.error} />}
+      {cierre?.cerrada === false && cierre.motivo !== 'error' && (
         <div className="aviso aviso--error" role="alert">
           {cierre.motivo === 'pagos-sin-enviar' && (
             <p>
@@ -51,7 +53,6 @@ export function MarcoZona({ nombre }: { nombre: string }) {
             </p>
           )}
           {cierre.motivo === 'sin-conexion' && <p>No se puede cerrar la sesión sin conexión. Probá de nuevo cuando vuelva internet.</p>}
-          {cierre.motivo === 'error' && <p>No se pudo cerrar la sesión. Probá de nuevo.</p>}
         </div>
       )}
       <main className="marco__contenido">

@@ -30,19 +30,59 @@ export const esquemaDeParte = z.object({
 });
 
 /** Datos de `POST /pagos`. El `operacionId` lo genera el dispositivo (ADR-012, RNF-15). */
-export const esquemaDePago = z.object({
-  operacionId: z.uuid({ error: 'operacionId tiene que ser un uuid.' }),
-  formaPagoId: z.number().int().positive(),
-  fechaPago: fecha,
-  importe,
-  descripcion: z.string().trim().max(200).optional(),
-  sinConexion: z.boolean(),
-  /** Hora del dispositivo al cargar el pago sin conexión (ADR-012). Va a la auditoría. */
-  cargadoEn: z.iso.datetime({ offset: true, error: 'cargadoEn tiene que ser una fecha y hora ISO 8601.' }).optional(),
-  partes: z.array(esquemaDeParte).min(1, 'Falta al menos una parte.').max(50, 'Son demasiadas partes.'),
-});
+export const esquemaDePago = z
+  .object({
+    operacionId: z.uuid({ error: 'operacionId tiene que ser un uuid.' }),
+    formaPagoId: z.number().int().positive(),
+    fechaPago: fecha,
+    importe,
+    descripcion: z.string().trim().max(200).optional(),
+    sinConexion: z.boolean(),
+    /** Hora del dispositivo al cargar el pago sin conexión (ADR-012). Va a la auditoría. */
+    cargadoEn: z.iso.datetime({ offset: true, error: 'cargadoEn tiene que ser una fecha y hora ISO 8601.' }).optional(),
+    partes: z.array(esquemaDeParte).min(1, 'Falta al menos una parte.').max(50, 'Son demasiadas partes.'),
+  })
+  .meta({ id: 'PagoNuevo' });
 
 export type DatosDePago = z.output<typeof esquemaDePago>;
+
+const esquemaDeRecibo = z
+  .object({ id: z.string(), numero: z.number().int(), emitidoEn: z.string(), estado: z.string() })
+  .meta({ id: 'ReciboRegistrado' });
+
+const esquemaDePagoRegistrado = z
+  .object({
+    id: z.string(),
+    numeroParte: z.number().int(),
+    alumnoId: z.string(),
+    concepto: z.string(),
+    importe: z.string(),
+    estado: z.string(),
+    recibo: esquemaDeRecibo.nullable(),
+  })
+  .meta({ id: 'PagoRegistrado' });
+
+/** Lo que responde `POST /pagos`. */
+export const esquemaDeOperacionRegistrada = z
+  .object({
+    repetida: z.boolean().meta({
+      description: '`true` si el `operacionId` ya existía: se devuelve lo guardado y no se crea nada (RNF-15).',
+    }),
+    operacion: z.object({
+      id: z.string(),
+      formaPagoId: z.number().int(),
+      importe: z.string(),
+      fechaPago: z.string(),
+      registradaEn: z.string(),
+      descripcion: z.string().nullable(),
+      sinConexion: z.boolean(),
+      estado: z.string(),
+    }),
+    pagos: z.array(esquemaDePagoRegistrado),
+  })
+  .meta({ id: 'OperacionRegistrada' });
+
+export type OperacionRegistrada = z.infer<typeof esquemaDeOperacionRegistrada>;
 
 /** Pasa un importe en texto ("1250.5") a centavos enteros (125050n), sin decimales binarios. */
 export function centavos(importeEnTexto: string): bigint {

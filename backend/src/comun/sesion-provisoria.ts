@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { ContextoDeEscuela } from './base-de-datos.js';
 import type { Configuracion } from './configuracion.js';
 import { NoAutenticadoError } from './errores.js';
@@ -13,12 +14,18 @@ export function contextoProvisorio(configuracion: Configuracion): ContextoDeEscu
 }
 
 /** La sesión actual como la devuelve `GET /api/v1/sesion` (api.md). */
-export interface SesionActual {
-  usuario: string;
-  rol: 'admin' | 'tutor' | 'superadmin';
-  escuela: { codigo: string; nombre: string } | null;
-  debeCambiarContrasena: boolean;
-}
+export const esquemaDeSesion = z
+  .object({
+    usuario: z.string(),
+    rol: z.enum(['admin', 'tutor', 'superadmin']),
+    escuela: z.object({ codigo: z.string(), nombre: z.string() }).nullable().meta({
+      description: 'La escuela activa: la elegida por el administrador o la del portal por el que entró el tutor.',
+    }),
+    debeCambiarContrasena: z.boolean(),
+  })
+  .meta({ id: 'Sesion' });
+
+export type SesionActual = z.infer<typeof esquemaDeSesion>;
 
 /**
  * PROVISORIO hasta el inicio de sesión (#49): la sesión del administrador de la escuela de los datos ficticios

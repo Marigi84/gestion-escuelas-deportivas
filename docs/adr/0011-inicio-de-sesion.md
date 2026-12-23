@@ -22,7 +22,11 @@
 - En cada pedido, el backend busca la sesión, valida que siga vigente y fija la escuela activa y el usuario de la transacción.
 - Las sesiones se guardan en una tabla de PostgreSQL, creada con una migración como el resto del esquema (RNF-28). Al principio se iba a usar Spring Session; con el backend en NestJS la tabla es propia y las reglas no cambian (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)).
 - **Cookie:** HttpOnly, Secure y SameSite=Lax, solo por HTTPS.
-- **Protección CSRF:** además de SameSite, un token CSRF en un encabezado de los pedidos que modifican datos (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)).
+- **Protección CSRF:** además de SameSite, un token CSRF en un encabezado de los pedidos que modifican datos (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)). Cómo funciona (actualizado el 2026-12-22, #32):
+    - La aplicación pide el token con `GET /csrf`. El servidor lo guarda en la cookie `__Host-csrf` (HttpOnly, Secure, SameSite=Lax) y lo devuelve en la respuesta, porque la aplicación está en otro subdominio y no puede leer esa cookie. Solo las direcciones permitidas por CORS pueden leer la respuesta.
+    - Cada pedido que modifica datos lleva el token en `X-CSRF-Token`. Si no coincide con el de la cookie, se rechaza con 403 y el código `CSRF`.
+    - Vale para todos los endpoints, sin tener que acordarse de activarlo en cada uno.
+    - Al construir el inicio de sesión (#49), el token se renueva al iniciar y al cerrar la sesión.
 
 ### Vencimiento y cierre
 

@@ -1,43 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
-
-/** Lo que se cobra: los mismos conceptos que acepta `POST /pagos` (restricción ck_pago_concepto). */
-export type ConceptoDeDeuda = 'cuotas' | 'evento' | 'indumentaria';
-
-export interface DeudaCopia {
-  concepto: ConceptoDeDeuda;
-  /** Identifica la deuda dentro de la copia, por ejemplo "cuota-12" o "inscripcion-2". Solo sirve en el dispositivo. */
-  referenciaId: string;
-  descripcion: string;
-  /** Importe decimal como texto, por ejemplo "27000.00" (ADR-014). */
-  saldo: string;
-}
-
-export interface AlumnoCopia {
-  id: string;
-  nombre: string;
-  apellido: string;
-  /** Año de nacimiento (RN-35). */
-  categoria: string;
-  grupoFamiliarId: string | null;
-  /** `false` si se dio de baja: igual puede pagar lo que debe (RN-32). */
-  activo: boolean;
-  deuda: DeudaCopia[];
-}
-
-export interface FormaPagoCopia {
-  id: number;
-  nombre: string;
-}
-
-/** La copia de la escuela para usar sin conexión (ADR-012). NUNCA lleva datos de salud (RN-26). */
-export interface CopiaEscuela {
-  escuela: { codigo: string; nombre: string };
-  generadaEn: string;
-  alumnos: AlumnoCopia[];
-  formasPago: FormaPagoCopia[];
-}
+import type { ConceptoDeDeuda, CopiaEscuela, DeudaCopia, FormaPagoCopia } from './sincronizacion.esquemas.js';
 
 interface FilaEscuela {
   codigo: string;

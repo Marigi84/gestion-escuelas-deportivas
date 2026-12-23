@@ -52,6 +52,7 @@
 ### Documentación
 
 - La especificación **OpenAPI** se genera desde el código con `@nestjs/swagger` (actualizado el 2026-12-16, [ADR-016](0016-backend-nestjs-en-vercel.md)) y se publica como una página navegable donde se pueden probar los endpoints, solo en desarrollo.
+- **De la especificación sale el cliente de la aplicación web** (actualizado el 2026-12-22, #32). El backend la guarda en `backend/openapi.json` y la aplicación genera de ahí sus tipos. La integración continua falla si alguno de los dos queda viejo.
 - La [lista de endpoints por módulo](../05-arquitectura/api.md) es el diseño previo, y se mantiene al día con la especificación.
 
 ## Alternativas consideradas

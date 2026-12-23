@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { formatearFechaHora } from '../sin-conexion/fechas.ts';
+import { formatearFechaHora } from '../formato/fechas.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
 
 /** Estado de la conexión, fecha de la última actualización de la copia y pagos pendientes (RNF-26, P-15). */

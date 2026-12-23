@@ -9,6 +9,7 @@
 //   GET  /__control/estado                     { operaciones, pedidosDePago, cierresDeSesion }
 import { createServer } from 'node:http';
 
+const TOKEN_CSRF = 'token-csrf-de-la-prueba';
 const PUERTO = Number(process.env.PUERTO_API_SIMULADA ?? 4174);
 
 const SESION = { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, debeCambiarContrasena: false };
@@ -174,6 +175,12 @@ const servidor = createServer(async (req, res) => {
     if (ruta === 'POST /__control/uuid-de-otra-escuela') {
       estado.uuidsDeOtraEscuela.add((await leerCuerpo(req)).operacionId);
       return responder(res, 200, { ok: true });
+    }
+
+    if (ruta === 'GET /api/v1/csrf') return responder(res, 200, { token: TOKEN_CSRF });
+    // Como el backend real (ADR-011): los pedidos que modifican datos sin el token dan 403.
+    if (pathname.startsWith('/api/') && req.method !== 'GET' && req.headers['x-csrf-token'] !== TOKEN_CSRF) {
+      return problema(res, 403, 'Acceso denegado', 'Falta el token de seguridad del pedido o ya no es válido.', pathname, 'CSRF');
     }
 
     if (ruta === 'GET /api/v1/sesion') {

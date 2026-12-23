@@ -1,6 +1,13 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ConflictoError, NoAutenticadoError, NoEncontradoError, ReglaDeNegocioError } from './errores.js';
+import { z } from 'zod';
+import {
+  ConflictoError,
+  NoAutenticadoError,
+  NoEncontradoError,
+  ReglaDeNegocioError,
+  TokenCsrfError,
+} from './errores.js';
 
 const TITULOS: Record<number, string> = {
   400: 'Pedido inválido',
@@ -16,14 +23,19 @@ const TITULOS: Record<number, string> = {
   503: 'Servicio no disponible',
 };
 
-interface Problema {
-  type: string;
-  title: string;
-  status: number;
-  detail: string;
-  instance: string;
-  codigo?: string;
-}
+/** El cuerpo de todos los errores de la API: Problem Details (RFC 9457) más el código de la regla (ADR-014). */
+export const esquemaDeProblema = z
+  .object({
+    type: z.string(),
+    title: z.string(),
+    status: z.number().int(),
+    detail: z.string().meta({ description: 'Mensaje para mostrar a la persona.' }),
+    instance: z.string(),
+    codigo: z.string().optional().meta({ description: 'Regla que no se cumplió, por ejemplo RN-16.' }),
+  })
+  .meta({ id: 'Problema' });
+
+type Problema = z.infer<typeof esquemaDeProblema>;
 
 /**
  * Convierte todos los errores en Problem Details (RFC 9457, `application/problem+json`), con los
@@ -53,6 +65,9 @@ export class FiltroDeErrores implements ExceptionFilter {
 
     if (error instanceof ReglaDeNegocioError) {
       return { ...problema(422, error.message), codigo: error.codigo };
+    }
+    if (error instanceof TokenCsrfError) {
+      return { ...problema(403, error.message), codigo: error.codigo };
     }
     if (error instanceof NoAutenticadoError) {
       return problema(401, error.message);

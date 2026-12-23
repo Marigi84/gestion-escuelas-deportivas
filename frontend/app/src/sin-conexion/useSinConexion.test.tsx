@@ -3,6 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContextoSesion } from '../sesion/contexto.ts';
 import { cargarPago } from './bandeja.ts';
+import { olvidarTokenCsrf } from '../api/csrf.ts';
 import { reiniciarConectividad } from './conectividad.ts';
 import { pagoDeEjemplo, ServidorFalso, vaciarBaseLocal } from './servidor-falso.ts';
 import { ProveedorSinConexion, useSinConexion } from './useSinConexion.tsx';
@@ -49,15 +50,16 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
   await vaciarBaseLocal();
   reiniciarConectividad();
+  olvidarTokenCsrf();
   servidor = new ServidorFalso();
   servidor.instalar();
   const conServidor = globalThis.fetch;
   redCortada = false;
   pedidos = [];
-  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-    pedidos.push(`${init?.method ?? 'GET'} ${url}`);
+  vi.stubGlobal('fetch', async (pedido: Request) => {
+    pedidos.push(`${pedido.method} ${new URL(pedido.url).pathname}`);
     if (redCortada) throw new TypeError('Failed to fetch');
-    return conServidor(url, init);
+    return conServidor(pedido);
   });
 });
 
@@ -68,7 +70,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const pagosEnviados = () => pedidos.filter((p) => p === 'POST /api/v1/pagos').length;
+/** Con la red cortada, cada intento de envío falla en su primer pedido: el del token CSRF. */
+const intentosSinRed = () => pedidos.filter((p) => p === 'GET /api/v1/csrf').length;
 
 describe('indicador "En línea / Sin conexión" con navigator.onLine mentiroso', () => {
   it('pasa a "Sin conexión" si la copia falla por la red aunque el navegador diga que hay red, y vuelve cuando un pedido sale bien', async () => {
@@ -123,14 +126,14 @@ describe('envío de los pagos pendientes sin depender de navigator.onLine', () =
     montar();
     await avanzar(50);
     // Al abrir: la copia falla y el envío falla (1.er intento). Espera de 2 s antes del 2.º.
-    expect(pagosEnviados()).toBe(1);
+    expect(intentosSinRed()).toBe(1);
 
     await avanzar(2_100); // termina la espera del reintento programado: 2.º intento; ahora hay que esperar 4 s
-    expect(pagosEnviados()).toBe(2);
+    expect(intentosSinRed()).toBe(2);
     await avanzar(10_000); // el intervalo de 10 s ya pasó la espera de 4 s: 3.er intento (espera de 8 s)
-    expect(pagosEnviados()).toBe(3);
+    expect(intentosSinRed()).toBe(3);
     await avanzar(10_000);
-    expect(pagosEnviados()).toBe(4);
+    expect(intentosSinRed()).toBe(4);
 
     redCortada = false;
     await avanzar(30_000);
@@ -143,7 +146,6 @@ describe('envío de los pagos pendientes sin depender de navigator.onLine', () =
     await cargarPago('rojas-fc', SESION.usuario, pagoDeEjemplo('1000.00'), new Date(), true);
     montar();
     await avanzar(60_000);
-    expect(pagosEnviados()).toBe(0);
     expect(pedidos).toEqual([]);
   });
 });

@@ -25,9 +25,10 @@ export function sumar(importes: string[]): string {
   return deCentavos(importes.reduce((total, texto) => total + (aCentavos(texto) ?? 0), 0));
 }
 
-/** "12500.5" → "$ 12.500,50" */
+/** "12500.5" → "$ 12.500,50"; "-500.00" → "-$ 500,00" */
 export function formatearPesos(texto: string): string {
-  const centavos = aCentavos(texto) ?? 0;
+  const negativo = texto.trim().startsWith('-');
+  const centavos = aCentavos(texto.trim().replace(/^-/, '')) ?? 0;
   const [enteros, decimales] = deCentavos(centavos).split('.');
-  return `$ ${enteros.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${decimales}`;
+  return `${negativo && centavos > 0 ? '-' : ''}$ ${enteros.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${decimales}`;
 }

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cargarPago } from '../sin-conexion/bandeja.ts';
 import { descargarCopia, leerCopia } from '../sin-conexion/copia.ts';
-import { pagoDeEjemplo, ServidorFalso, vaciarBaseLocal } from '../sin-conexion/servidor-falso.ts';
+import { pagoDeEjemplo, problema, ServidorFalso, vaciarBaseLocal } from '../sin-conexion/servidor-falso.ts';
 import { cerrarSesion } from './cierre.ts';
 
 const USUARIO = 'Administración de prueba';
@@ -27,9 +27,9 @@ describe('cerrar sesión', () => {
 
   it('sin pendientes cierra: DELETE /sesion, borra la sesión guardada y la copia, pero no la bandeja', async () => {
     await descargarCopia('rojas-fc');
-    vi.mocked(fetch).mockImplementationOnce(async () => new Response(null, { status: 204 }));
     expect(await cerrarSesion(USUARIO)).toEqual({ cerrada: true });
-    expect(vi.mocked(fetch).mock.calls.at(-1)).toEqual(['/api/v1/sesion', { method: 'DELETE', credentials: 'include' }]);
+    const pedido = vi.mocked(fetch).mock.calls.at(-1)?.[0] as Request;
+    expect([pedido.method, new URL(pedido.url).pathname, pedido.credentials]).toEqual(['DELETE', '/api/v1/sesion', 'include']);
     expect(localStorage.getItem('sesion-guardada')).toBeNull();
     expect(await leerCopia('rojas-fc')).toBeUndefined();
   });
@@ -38,6 +38,13 @@ describe('cerrar sesión', () => {
     await descargarCopia('rojas-fc');
     vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'));
     expect(await cerrarSesion(USUARIO)).toEqual({ cerrada: false, motivo: 'sin-conexion' });
+    expect(await leerCopia('rojas-fc')).toBeTruthy();
+  });
+
+  it('si el servidor responde con un error no cierra, no borra nada y devuelve el error para mostrarlo', async () => {
+    await descargarCopia('rojas-fc');
+    servidor.responderCierreCon = () => problema(500, 'Ocurrió un error inesperado.');
+    expect(await cerrarSesion(USUARIO)).toMatchObject({ cerrada: false, motivo: 'error', error: { estado: 500, message: 'Ocurrió un error inesperado.' } });
     expect(await leerCopia('rojas-fc')).toBeTruthy();
   });
 });
