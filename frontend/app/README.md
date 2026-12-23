@@ -58,13 +58,26 @@ src/
 ├── rutas/                 Rutas por zona, porteros y reglas de redirección (con sus pruebas)
 ├── pantallas/             Pantallas con lógica propia (ingreso, no encontrada)
 ├── componentes/           Marco de cada zona, pantalla provisoria y simulador de sesión
-└── estilos/base.css       Base neutra provisoria
+│   └── ui/                Componentes de la guía de estilo: botones, campos, tablas, avisos, diálogos y estados
+└── estilos/               Base neutra (base.css), letra y colores derivados del de la escuela (tema.ts)
 public/
 ├── manifest.webmanifest   Manifiesto de la PWA
-├── iconos/                Íconos de la PWA (provisorios)
+├── iconos/                Íconos de la PWA
 ├── _headers, _redirects   Encabezados y ruteo para el servicio de sitios estáticos
 e2e/                       Pruebas de punta a punta, el servidor simulado del backend y el proxy con cortes para el backend real
 ```
+
+## Estilo
+
+La [guía de estilo](../../docs/07-pantallas/guia-de-estilo.md) se ve en `/guia-de-estilo`, con los colores de dos escuelas o de cualquier otro color. Las pantallas se arman con los componentes de `src/componentes/ui/`, sin colores escritos a mano:
+
+```tsx
+<Campo etiqueta="Motivo" error={error}>{(control) => <input {...control} name="motivo" />}</Campo>
+<Boton variante="principal" ocupado={guardando} textoOcupado="Guardando…">Guardar</Boton>
+<Aviso tipo="ok">Pago registrado.</Aviso>
+```
+
+`Marco` recibe el color de la escuela y calcula los demás (`src/estilos/tema.ts`). Hasta que la API devuelva el color y el escudo de la escuela, las zonas usan el turquesa de SportGestor y las iniciales.
 
 ## Llamar a la API
 
@@ -130,5 +143,5 @@ Variables: `BACKEND_URL` (por defecto `http://localhost:3000`) y `CONTENEDOR_BAS
 ## Qué todavía no hace
 
 - **Sin conexión, lo que falta:** repartir un pago entre hermanos y conceptos, el diálogo de posible duplicado al cargar con conexión y resolver los pagos *en espera* con `/operaciones`.
-- **Barra superior y menú:** #41. **Guía de estilo** (colores, tipografía e ícono definitivos): #43.
+- **Barra superior y menú completos,** con el desplegable del celular: #41. **Color y escudo de la escuela:** la API todavía no los devuelve.
 - **Publicación** en `app.sportgestor.com.ar`: con el despliegue del backend (#99).

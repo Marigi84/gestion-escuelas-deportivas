@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 import { MarcoAbierto, MarcoZona } from '../componentes/MarcoZona.tsx';
+import { Cargando } from '../componentes/ui/Estados.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
 import { Ingreso, IngresoPortal } from '../pantallas/Ingreso.tsx';
 import { NoEncontrada } from '../pantallas/NoEncontrada.tsx';
@@ -67,5 +68,7 @@ export const rutas: RouteObject[] = [
       },
     ],
   },
+  // Guía de estilo navegable (#43). Se descarga solo si se abre.
+  { path: '/guia-de-estilo', HydrateFallback: Cargando, lazy: async () => ({ Component: (await import('../pantallas/guia-de-estilo/GuiaDeEstilo.tsx')).GuiaDeEstilo }) },
   { path: '*', element: <NoEncontrada /> },
 ];

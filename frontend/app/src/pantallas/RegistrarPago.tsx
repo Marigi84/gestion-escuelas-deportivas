@@ -6,6 +6,10 @@ import { aCentavos, formatearPesos, sumar } from '../formato/importes.ts';
 import { hoyEnArgentina } from '../formato/fechas.ts';
 import type { AlumnoCopia, ParteDePago } from '../sin-conexion/tipos.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
+import { Aviso } from '../componentes/ui/Aviso.tsx';
+import { Boton } from '../componentes/ui/Boton.tsx';
+import { Campo } from '../componentes/ui/Campo.tsx';
+import { Tabla } from '../componentes/ui/Tabla.tsx';
 import { NOMBRE_DE_CONCEPTO, nombreCompleto } from './etiquetas.ts';
 
 /** Quita tildes y mayúsculas para que "perez" encuentre a "Pérez". */
@@ -93,59 +97,54 @@ export function RegistrarPago() {
         {actualizadaEn ? 'La deuda es la de la última actualización de la copia y no descuenta los pagos pendientes de envío.' : ''}
       </p>
 
-      <div className="campo">
-        <label htmlFor="busqueda">Buscar alumno</label>
-        <input id="busqueda" type="search" value={busqueda} autoComplete="off" onChange={(e) => setBusqueda(e.target.value)} />
-      </div>
+      <Campo etiqueta="Buscar alumno">
+        {(control) => (
+          <input {...control} type="search" value={busqueda} autoComplete="off" onChange={(e) => setBusqueda(e.target.value)} />
+        )}
+      </Campo>
       {busqueda.trim() !== '' && (
         <ul className="lista-resultados" aria-label="Alumnos encontrados">
           {coincidencias.length === 0 && <li>No hay alumnos con ese nombre.</li>}
           {coincidencias.map((a) => (
             <li key={a.id}>
-              <button type="button" className="boton" onClick={() => elegir(a)}>
+              <Boton onClick={() => elegir(a)}>
                 {nombreCompleto(a)} · {a.categoria}{a.activo ? '' : ' · dado de baja'}
-              </button>
+              </Boton>
             </li>
           ))}
         </ul>
       )}
 
       {alumno && (
-        <form onSubmit={(e) => void confirmar(e)} aria-label={`Cobro a ${nombreCompleto(alumno)}`}>
+        <form className="panel" onSubmit={(e) => void confirmar(e)} aria-label={`Cobro a ${nombreCompleto(alumno)}`}>
           <h2>{nombreCompleto(alumno)}</h2>
           {!alumno.activo && <p>Dado de baja: puede pagar lo que quedó debiendo (RN-32).</p>}
           {alumno.deuda.length === 0 ? (
             <p>No tiene deuda.</p>
           ) : (
-            <table className="tabla">
-              <caption>Deuda por concepto</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Concepto</th>
-                  <th scope="col">Detalle</th>
-                  <th scope="col">Saldo</th>
-                  <th scope="col">Importe a cobrar</th>
-                </tr>
-              </thead>
-              <tbody>
-                {alumno.deuda.map((d) => (
-                  <tr key={d.referenciaId}>
-                    <td>{NOMBRE_DE_CONCEPTO[d.concepto]}</td>
-                    <td>{d.descripcion}</td>
-                    <td>{formatearPesos(d.saldo)}</td>
-                    <td>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        aria-label={`Importe a cobrar de ${d.descripcion}`}
-                        value={importes[d.referenciaId] ?? ''}
-                        onChange={(e) => setImportes({ ...importes, [d.referenciaId]: e.target.value })}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Tabla
+              titulo="Deuda por concepto"
+              filas={alumno.deuda}
+              claveDe={(d) => d.referenciaId}
+              columnas={[
+                { titulo: 'Concepto', celda: (d) => NOMBRE_DE_CONCEPTO[d.concepto] },
+                { titulo: 'Detalle', celda: (d) => d.descripcion },
+                { titulo: 'Saldo', numero: true, celda: (d) => formatearPesos(d.saldo) },
+                {
+                  titulo: 'Importe a cobrar',
+                  numero: true,
+                  celda: (d) => (
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Importe a cobrar de ${d.descripcion}`}
+                      value={importes[d.referenciaId] ?? ''}
+                      onChange={(e) => setImportes({ ...importes, [d.referenciaId]: e.target.value })}
+                    />
+                  ),
+                },
+              ]}
+            />
           )}
 
           {pendientesDelAlumno.length > 0 && (
@@ -154,40 +153,38 @@ export function RegistrarPago() {
             </p>
           )}
 
-          <div className="campo">
-            <label htmlFor="forma-pago">Forma de pago</label>
-            <select id="forma-pago" value={formaPagoId} onChange={(e) => setFormaPagoId(e.target.value)}>
-              <option value="">Elegí una</option>
-              {copia.formasPago.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.nombre}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="campo">
-            <label htmlFor="fecha-pago">Fecha del pago</label>
-            <input id="fecha-pago" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-          </div>
+          <Campo etiqueta="Forma de pago">
+            {(control) => (
+              <select {...control} value={formaPagoId} onChange={(e) => setFormaPagoId(e.target.value)}>
+                <option value="">Elegí una</option>
+                {copia.formasPago.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.nombre}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Campo>
+          <Campo etiqueta="Fecha del pago">
+            {(control) => (
+              <input {...control} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+            )}
+          </Campo>
 
           <p>
             Total a cobrar:{' '}
-            <strong>{formatearPesos(sumar(alumno.deuda.map((d) => importes[d.referenciaId]?.trim().replace(',', '.') ?? '')))}</strong>
+            <strong className="importe">{formatearPesos(sumar(alumno.deuda.map((d) => importes[d.referenciaId]?.trim().replace(',', '.') ?? '')))}</strong>
           </p>
-          {error && (
-            <p className="aviso aviso--error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="boton boton--principal">
+          {error && <Aviso tipo="error">{error}</Aviso>}
+          <Boton type="submit" variante="principal">
             Registrar pago
-          </button>
+          </Boton>
         </form>
       )}
       {guardado && (
-        <p className="aviso aviso--ok" role="status">
+        <Aviso tipo="ok">
           {guardado} <Link to="/cobros/pendientes">Ver pagos pendientes</Link>
-        </p>
+        </Aviso>
       )}
     </section>
   );

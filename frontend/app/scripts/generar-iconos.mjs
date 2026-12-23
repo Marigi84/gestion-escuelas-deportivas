@@ -14,7 +14,7 @@ for (const lado of [192, 512]) {
 await sharp(svg).resize(180, 180).png().toFile(new URL('apple-touch-icon.png', destino).pathname);
 // Maskable: el sistema puede recortar los bordes, así que el dibujo va al 80 % sobre fondo lleno.
 const interior = await sharp(svg).resize(410, 410).png().toBuffer();
-await sharp({ create: { width: 512, height: 512, channels: 4, background: '#1f2933' } })
+await sharp({ create: { width: 512, height: 512, channels: 4, background: '#14181f' } })
   .composite([{ input: interior, gravity: 'center' }])
   .png()
   .toFile(new URL('icono-maskable-512.png', destino).pathname);
