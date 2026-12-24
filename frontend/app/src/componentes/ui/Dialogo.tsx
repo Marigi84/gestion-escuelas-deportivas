@@ -22,7 +22,20 @@ export function Dialogo({ abierto, titulo, alCerrar, children, acciones }: Props
   }, [abierto]);
 
   return (
-    <dialog ref={dialogo} aria-labelledby={id} onClose={alCerrar} className="dialogo">
+    <dialog
+      ref={dialogo}
+      aria-labelledby={id}
+      // Con Escape cierra React, no el navegador: el evento `close` llega después y, si en el medio
+      // se volvió a abrir, el diálogo quedaría cerrado con el estado en abierto.
+      onCancel={(e) => {
+        e.preventDefault();
+        alCerrar();
+      }}
+      onClose={(e) => {
+        if (!e.currentTarget.open) alCerrar();
+      }}
+      className="dialogo"
+    >
       {abierto && (
         <>
           <h2 id={id}>{titulo}</h2>

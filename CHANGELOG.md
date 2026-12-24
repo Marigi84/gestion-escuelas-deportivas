@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Corregido
+- Un diálogo que se cerraba con Escape y se volvía a abrir enseguida podía no aparecer.
 - La publicación con datos ficticios no podía aplicar migraciones nuevas, porque `V100` ya estaba aplicada y Flyway las rechazaba por su número.
 - Dos envíos a la vez del mismo pago podían responder un error en lugar de registrarlo una sola vez: el choque podía saltar en el segundo índice único de `operacion`.
 

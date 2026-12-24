@@ -69,6 +69,23 @@ test('el diálogo se usa solo con el teclado', async ({ page }) => {
   await expect(page.getByText('Pago anulado. Motivo: Se cargó dos veces')).toBeVisible();
 });
 
+test('el diálogo se puede volver a abrir apenas se cierra', async ({ page }) => {
+  await page.goto('/guia-de-estilo');
+  const abrir = page.getByRole('button', { name: 'Abrir un diálogo de ejemplo' });
+  const dialogo = page.getByRole('dialog', { name: '¿Anular este pago?' });
+  await abrir.click();
+  await expect(dialogo).toBeVisible();
+  // Lo mismo que hace el navegador con Escape, y el botón se aprieta antes de que llegue el evento `close`.
+  await abrir.evaluate(async (boton: HTMLButtonElement) => {
+    const d = document.querySelector<HTMLDialogElement>('dialog[open]')!;
+    if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
+    await Promise.resolve();
+    boton.click();
+    await new Promise((listo) => setTimeout(listo, 100));
+  });
+  await expect(dialogo.getByLabel('Motivo')).toBeVisible();
+});
+
 test('un panel que no cargó muestra el error y se puede reintentar', async ({ page }) => {
   await page.goto('/guia-de-estilo');
   await expect(page.getByText('Cargando el ejemplo…')).toBeAttached();
