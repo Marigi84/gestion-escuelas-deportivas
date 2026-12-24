@@ -31,6 +31,11 @@ correr() { # $1 = archivo de pruebas
   if [ "${mal:-1}" != "0" ]; then fallas=$((fallas + 1)); fi
 }
 
+preparar_restaurada() { # Lo que las comprobaciones de una base restaurada esperan de Flyway
+  PGUSER=gestion_owner PGPASSWORD="$CLAVE_OWNER" psql -q -d gestion_prueba -v ON_ERROR_STOP=1 \
+    -c "create table flyway_schema_history (success boolean not null)" -c "insert into flyway_schema_history values (true)"
+}
+
 echo "== Restricciones (base vacía) =="
 preparar no
 correr pruebas-restricciones.sql
@@ -40,6 +45,17 @@ for p in pruebas-seguridad.sql pruebas-anonimizacion.sql; do
   preparar si
   correr "$p"
 done
+
+# Tienen que servir con datos y también en producción recién publicada: sin escuelas y con el superadministrador.
+echo "== pruebas-restauracion.sql (con datos ficticios) =="
+preparar si
+preparar_restaurada
+correr pruebas-restauracion.sql
+echo "== pruebas-restauracion.sql (producción sin escuelas) =="
+preparar no
+preparar_restaurada
+psql -q -d gestion_prueba -v ON_ERROR_STOP=1 -c "insert into usuario (mail, mail_verificado, estado, es_superadmin, contrasena_hash, intentos_fallidos, debe_cambiar_contrasena) values ('super@ejemplo.test', true, 'activo', true, 'sin-contrasena', 0, false)"
+correr pruebas-restauracion.sql
 
 psql -q -d postgres -c "drop database if exists gestion_prueba" -c "drop role if exists gestion_app" -c "drop role if exists gestion_owner"
 if [ "$fallas" -ne 0 ]; then echo "Fallaron $fallas archivos de pruebas"; exit 1; fi
