@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirYEsperarServiceWorker, cargarImporte, cortarRed } from './ayudas-sin-conexion.ts';
+import { abrirYEsperarServiceWorker, cargarImporte, cortarRed, elegirEnElMenu, tocarCerrarSesion } from './ayudas-sin-conexion.ts';
 
 // Criterios de #39 (pagos sin conexión) con la aplicación compilada, su service worker y la red cortada de verdad.
 // El navegador pide TODO por el proxy de e2e/proxy-de-red.mjs (puerto 4175), que con la red cortada destruye el socket de cada
@@ -41,10 +41,10 @@ test('(a) con la red cortada la aplicación abre desde el service worker y muest
   await page.reload();
   await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
   await expect(page.getByText(fecha!)).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Menú de administración' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menú', exact: true })).toBeVisible();
 
   // Se puede navegar sin red, por el menú y entrando directo a una dirección.
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await elegirEnElMenu(page, 'Registrar pago');
   await expect(page.getByRole('heading', { name: 'Registrar pago' })).toBeVisible();
   await page.goto('/cobros/pendientes');
   await expect(page.getByRole('heading', { name: 'Pagos pendientes de envío' })).toBeVisible();
@@ -70,7 +70,7 @@ test('(b) sin conexión un pago queda Pendiente en la bandeja y la deuda mostrad
   await expect(page.getByRole('link', { name: '1 pago pendiente' })).toBeVisible();
 
   // La deuda de la copia no se descuenta; los pendientes se muestran aparte.
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await elegirEnElMenu(page, 'Registrar pago');
   await page.getByLabel('Buscar alumno').fill('Quiroga');
   await page.getByRole('button', { name: /Quiroga/ }).click();
   await expect(page.getByRole('row', { name: /Cuota diciembre 2026 \$ 15\.000,00/ })).toBeVisible();
@@ -140,7 +140,7 @@ test('(e) con un pago pendiente "Cerrar sesión" no cierra y avisa con un enlace
   await page.reload();
   await cargarCuota(page, 'Ruiz', '15000');
 
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await tocarCerrarSesion(page);
   const aviso = page.getByRole('alert');
   await expect(aviso).toContainText('No se puede cerrar la sesión: hay 1 pago sin enviar.');
   await aviso.getByRole('link', { name: 'Pagos pendientes de envío' }).click();
@@ -150,7 +150,7 @@ test('(e) con un pago pendiente "Cerrar sesión" no cierra y avisa con un enlace
   // Con conexión el pago se envía y recién entonces se puede cerrar la sesión.
   await expect(page.getByRole('list', { name: 'Últimos confirmados' })).toContainText('Ruiz, Valentina', { timeout: 20_000 });
   expect((await estadoDelServidor(request)).cierresDeSesion).toBe(0);
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await tocarCerrarSesion(page);
   await expect(page).toHaveURL(/\/ingreso$/);
   expect((await estadoDelServidor(request)).cierresDeSesion).toBe(1);
 });
@@ -159,7 +159,7 @@ test('(f) un alumno dado de baja puede pagar lo que debe sin conexión, sin volv
   await abrirYEsperarServiceWorker(page);
   await cortarRed(request, true);
   await page.reload();
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await elegirEnElMenu(page, 'Registrar pago');
   await page.getByLabel('Buscar alumno').fill('Ferreyra');
   await expect(page.getByRole('button', { name: /Ferreyra, Bautista · 2016 · dado de baja/ })).toBeVisible();
   await cargarCuota(page, 'Ferreyra', '15000');

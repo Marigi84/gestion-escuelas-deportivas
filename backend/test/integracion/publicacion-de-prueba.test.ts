@@ -8,8 +8,8 @@ import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
 import { encabezadosCsrf } from './csrf-de-prueba.js';
 
 // La API publicada en el entorno de prueba (#99): la aplicación web llama desde otro subdominio y, hasta el
-// inicio de sesión (#49), recibe la sesión de demostración. Estas rutas no tocan la base, así que no hace
-// falta levantarla: Prisma se conecta recién con la primera consulta.
+// inicio de sesión (#49), usa la sesión de demostración (auditoria-y-sesion.test.ts). Estas rutas no tocan la base,
+// así que no hace falta levantarla: Prisma se conecta recién con la primera consulta.
 const APP_WEB = 'https://app.sportgestor.com.ar';
 
 describe('API publicada en el entorno de prueba', () => {
@@ -32,10 +32,9 @@ describe('API publicada en el entorno de prueba', () => {
     process.env = anterior;
   });
 
-  it('responde la sesión de administrador de la escuela de demostración', async () => {
-    const respuesta = await request(app.getHttpServer()).get('/api/v1/sesion').set('Origin', APP_WEB);
+  it('la aplicación web puede leer las respuestas y mandar la cookie', async () => {
+    const respuesta = await request(app.getHttpServer()).get('/api/v1/csrf').set('Origin', APP_WEB);
     expect(respuesta.status).toBe(200);
-    expect(respuesta.body).toMatchObject({ rol: 'admin', escuela: { codigo: 'escuela-demo' } });
     expect(respuesta.headers['access-control-allow-origin']).toBe(APP_WEB);
     expect(respuesta.headers['access-control-allow-credentials']).toBe('true');
   });

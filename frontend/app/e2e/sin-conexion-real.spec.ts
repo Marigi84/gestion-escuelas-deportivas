@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import type { OperacionBandeja, RegistroCopia } from '../src/sin-conexion/tipos.ts';
-import { abrirYEsperarServiceWorker, cargarImporte } from './ayudas-sin-conexion.ts';
+import { abrirYEsperarServiceWorker, cargarImporte, elegirEnElMenu, tocarCerrarSesion } from './ayudas-sin-conexion.ts';
 
 // Criterios de #39 contra el backend REAL (datos ficticios V100, escuela 1) a través de e2e/proxy-con-cortes.mjs.
 // Requiere el backend y la base levantados: ver playwright.sin-conexion-real.config.ts.
@@ -78,7 +78,7 @@ test('(a) la copia real llega al dispositivo con los alumnos activos, los dados 
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await elegirEnElMenu(page, 'Registrar pago');
   await page.getByLabel('Buscar alumno').fill('Prueba');
   await page.getByRole('button', { name: /Prueba, Camila/ }).click();
   await expect(page.getByRole('row', { name: /Cuota febrero 2027 \$ 30\.000,00/ })).toBeVisible();
@@ -97,7 +97,7 @@ test('(b) sin conexión un pago queda Pendiente, no llega al servidor y la deuda
   await expect(pago).toContainText('Estado: Pendiente');
   expect((await estadoDelProxy(request)).pedidosDePago).toBe(0);
 
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await elegirEnElMenu(page, 'Registrar pago');
   await page.getByLabel('Buscar alumno').fill('Bruno');
   await page.getByRole('button', { name: /Muestra, Bruno/ }).click();
   await expect(page.getByRole('row', { name: /Cuota marzo 2027 \$ 27\.000,00/ })).toBeVisible();
@@ -176,14 +176,14 @@ test('(e) con un pago pendiente "Cerrar sesión" no cierra; con el pago confirma
   await page.reload();
   await cargarImporte(page, 'Ejemplo', 'Cuota marzo 2027', '777.77');
 
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await tocarCerrarSesion(page);
   await expect(page.getByRole('alert')).toContainText('No se puede cerrar la sesión: hay 1 pago sin enviar.');
   expect((await estadoDelProxy(request)).cierresDeSesion).toBe(0);
 
   await context.setOffline(false);
   await expect(page.getByRole('link', { name: '0 pagos pendientes' })).toBeVisible({ timeout: 30_000 });
   expect(sql("select count(*) from operacion where importe = 777.77 and sin_conexion")).toEqual([expect.stringMatching(/^[1-9]\d*$/)]);
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await tocarCerrarSesion(page);
   await expect(page).toHaveURL(/\/ingreso$/);
   expect((await estadoDelProxy(request)).cierresDeSesion).toBe(1);
 });

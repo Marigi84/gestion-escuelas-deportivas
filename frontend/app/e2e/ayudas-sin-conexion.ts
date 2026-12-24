@@ -54,11 +54,23 @@ export async function abrirYEsperarServiceWorker(page: Page): Promise<void> {
  * confirma. Con o sin conexión el pago pasa por la bandeja.
  */
 export async function cargarImporte(page: Page, busqueda: string, deuda: string, importe: string, forma = 'Efectivo'): Promise<void> {
-  await page.getByRole('link', { name: 'Registrar pago' }).click();
+  await elegirEnElMenu(page, 'Registrar pago');
   await page.getByLabel('Buscar alumno').fill(busqueda);
   await page.getByRole('button', { name: new RegExp(busqueda, 'i') }).first().click();
   await page.getByLabel(`Importe a cobrar de ${deuda}`).fill(importe);
   await page.getByLabel('Forma de pago').selectOption({ label: forma });
   await page.getByRole('button', { name: 'Registrar pago' }).click();
   await expect(page.getByText(/guardado en la bandeja/)).toBeVisible();
+}
+
+/** En el celular el menú está cerrado: lo abre y elige una opción. */
+export async function elegirEnElMenu(page: Page, opcion: string): Promise<void> {
+  await page.getByRole('button', { name: 'Menú', exact: true }).click();
+  await page.getByRole('navigation').getByRole('link', { name: opcion, exact: true }).click();
+}
+
+/** El cierre de sesión aparece al abrir el menú. */
+export async function tocarCerrarSesion(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Menú', exact: true }).click();
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
 }

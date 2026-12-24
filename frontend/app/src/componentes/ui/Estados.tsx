@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AvisoDeError } from '../AvisoDeError.tsx';
+import type { Pedido } from '../usePedido.ts';
 import { Boton } from './Boton.tsx';
 
 /** Carga: filas grises mientras llegan los datos. */
@@ -33,4 +34,20 @@ export function ErrorAlCargar({ error, alReintentar }: { error: unknown; alReint
       <Boton onClick={alReintentar}>Reintentar</Boton>
     </div>
   );
+}
+
+interface PropsContenidoDePedido<T> {
+  pedido: Pedido<T>;
+  /** Qué se está cargando: "Cargando alumnos…". */
+  cargando: string;
+  /** Qué mostrar si no hay datos, o `null` si hay. */
+  vacio: (datos: T) => ReactNode;
+  children: (datos: T) => ReactNode;
+}
+
+/** Un listado o un panel en todos sus estados: carga, error con reintento, vacío y con datos. */
+export function ContenidoDePedido<T>({ pedido, cargando, vacio, children }: PropsContenidoDePedido<T>) {
+  if (pedido.estado === 'cargando') return <Cargando texto={cargando} />;
+  if (pedido.estado === 'error') return <ErrorAlCargar error={pedido.error} alReintentar={pedido.reintentar} />;
+  return vacio(pedido.datos) || children(pedido.datos);
 }

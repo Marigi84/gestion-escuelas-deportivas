@@ -8,7 +8,7 @@ import { reiniciarConectividad } from './conectividad.ts';
 import { pagoDeEjemplo, ServidorFalso, vaciarBaseLocal } from './servidor-falso.ts';
 import { ProveedorSinConexion, useSinConexion } from './useSinConexion.tsx';
 
-const SESION = { usuario: 'Administración de prueba', rol: 'admin' as const, escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, debeCambiarContrasena: false };
+const SESION = { usuario: 'Administración de prueba', rol: 'admin' as const, escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false };
 
 function Indicador() {
   const { enLinea, pendientes } = useSinConexion();

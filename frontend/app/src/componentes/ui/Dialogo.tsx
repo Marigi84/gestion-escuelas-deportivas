@@ -6,8 +6,8 @@ interface PropsDialogo {
   titulo: string;
   alCerrar: () => void;
   children: ReactNode;
-  /** Los botones. Primero el que no cambia nada, que recibe el foco al abrir. */
-  acciones: ReactNode;
+  /** Los botones, si no van adentro de un formulario. Primero el que no cambia nada, que recibe el foco al abrir. */
+  acciones?: ReactNode;
 }
 
 /** Diálogo de confirmación. El elemento `dialog` retiene el foco, se cierra con Escape y devuelve el foco al cerrar. */
@@ -27,7 +27,7 @@ export function Dialogo({ abierto, titulo, alCerrar, children, acciones }: Props
         <>
           <h2 id={id}>{titulo}</h2>
           {children}
-          <div className="acciones">{acciones}</div>
+          {acciones && <div className="acciones">{acciones}</div>}
         </>
       )}
     </dialog>

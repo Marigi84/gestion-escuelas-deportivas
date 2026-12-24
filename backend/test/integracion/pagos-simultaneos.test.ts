@@ -7,6 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
+import { AuditoriaService } from '../../src/auditoria/auditoria.service.js';
 import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos.js';
 import { CONFIGURACION } from '../../src/comun/configuracion.js';
 import { ConflictoError } from '../../src/comun/errores.js';
@@ -42,7 +43,8 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
 
   const crearServicio = (tamanoDelGrupo?: number): { baseDeDatos: BaseDeDatos; servicio: PagosService } => {
     const bd = new BaseDeDatos({ entorno: 'prueba', urlBaseDeDatos: base.urlApp }, tamanoDelGrupo);
-    return { baseDeDatos: bd, servicio: new PagosService(bd, new RelojDeNegocio()) };
+    const reloj = new RelojDeNegocio();
+    return { baseDeDatos: bd, servicio: new PagosService(bd, reloj, new AuditoriaService(reloj)) };
   };
 
   const datos = (alumnoId: bigint, importe = '20000.00', operacionId: string = randomUUID()): DatosDePago => ({

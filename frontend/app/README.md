@@ -57,7 +57,7 @@ src/
 ├── sin-conexion/          Base local (IndexedDB), bandeja de pagos, copia de la escuela y envío
 ├── rutas/                 Rutas por zona, porteros y reglas de redirección (con sus pruebas)
 ├── pantallas/             Pantallas con lógica propia (ingreso, no encontrada)
-├── componentes/           Marco de cada zona, pantalla provisoria y simulador de sesión
+├── componentes/           Marco y menú de cada zona, componentes comunes (`ui/`) y simulador de sesión
 │   └── ui/                Componentes de la guía de estilo: botones, campos, tablas, avisos, diálogos y estados
 └── estilos/               Base neutra (base.css), letra y colores derivados del de la escuela (tema.ts)
 public/
@@ -77,7 +77,9 @@ La [guía de estilo](../../docs/07-pantallas/guia-de-estilo.md) se ve en `/guia-
 <Aviso tipo="ok">Pago registrado.</Aviso>
 ```
 
-`Marco` recibe el color de la escuela y calcula los demás (`src/estilos/tema.ts`). Hasta que la API devuelva el color y el escudo de la escuela, las zonas usan el turquesa de SportGestor y las iniciales.
+`Marco` recibe el color de la escuela y calcula los demás (`src/estilos/tema.ts`). El color sale de `GET /sesion`; una escuela sin color usa el turquesa de SportGestor. El escudo llega con #53: mientras tanto se ven las iniciales.
+
+El menú de cada rol está en `src/componentes/menus.ts`. Para lo que no se puede deshacer se usa `DialogoDeConfirmacion`, y para un listado o un panel, `usePedido` con `ContenidoDePedido`, que resuelven la carga, el vacío y el error con reintento.
 
 ## Llamar a la API
 
@@ -143,5 +145,5 @@ Variables: `BACKEND_URL` (por defecto `http://localhost:3000`) y `CONTENEDOR_BAS
 ## Qué todavía no hace
 
 - **Sin conexión, lo que falta:** repartir un pago entre hermanos y conceptos, el diálogo de posible duplicado al cargar con conexión y resolver los pagos *en espera* con `/operaciones`.
-- **Barra superior y menú completos,** con el desplegable del celular: #41. **Color y escudo de la escuela:** la API todavía no los devuelve.
+- **Escudo de la escuela:** #53. **Barra inferior del portal en el celular:** M3.
 - **Publicación** en `app.sportgestor.com.ar`: con el despliegue del backend (#99).

@@ -103,6 +103,10 @@ export interface components {
             escuela: {
                 codigo: string;
                 nombre: string;
+                /** @description Color principal, por ejemplo #3D982C. Nulo: la escuela no eligió el suyo. */
+                color: string | null;
+                /** @description Dirección de la imagen del escudo. Nulo: la escuela no lo cargó. */
+                escudo: string | null;
             } | null;
             debeCambiarContrasena: boolean;
         };

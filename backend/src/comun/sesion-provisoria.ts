@@ -18,9 +18,15 @@ export const esquemaDeSesion = z
   .object({
     usuario: z.string(),
     rol: z.enum(['admin', 'tutor', 'superadmin']),
-    escuela: z.object({ codigo: z.string(), nombre: z.string() }).nullable().meta({
-      description: 'La escuela activa: la elegida por el administrador o la del portal por el que entró el tutor.',
-    }),
+    escuela: z
+      .object({
+        codigo: z.string(),
+        nombre: z.string(),
+        color: z.string().nullable().meta({ description: 'Color principal, por ejemplo #3D982C. Nulo: la escuela no eligió el suyo.' }),
+        escudo: z.string().nullable().meta({ description: 'Dirección de la imagen del escudo. Nulo: la escuela no lo cargó.' }),
+      })
+      .nullable()
+      .meta({ description: 'La escuela activa: la elegida por el administrador o la del portal por el que entró el tutor.' }),
     debeCambiarContrasena: z.boolean(),
   })
   .meta({ id: 'Sesion' });
@@ -31,11 +37,11 @@ export type SesionActual = z.infer<typeof esquemaDeSesion>;
  * PROVISORIO hasta el inicio de sesión (#49): la sesión del administrador de la escuela de los datos ficticios
  * (V100), la misma que usa `contextoProvisorio`. Solo se responde con SESION_DE_DEMOSTRACION=si.
  */
-export function sesionDeDemostracion(): SesionActual {
+export function sesionDeDemostracion(escuela: NonNullable<SesionActual['escuela']>): SesionActual {
   return {
     usuario: 'Administración de prueba',
     rol: 'admin',
-    escuela: { codigo: 'escuela-demo', nombre: 'Escuela Deportiva Demo' },
+    escuela,
     debeCambiarContrasena: false,
   };
 }

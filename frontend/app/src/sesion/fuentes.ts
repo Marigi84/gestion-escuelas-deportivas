@@ -77,9 +77,9 @@ const CLAVE_SIMULADA = 'sesion-simulada';
 /** Sesiones de ejemplo para probar cada zona mientras no exista el backend (#29). Datos ficticios. */
 export const SESIONES_DE_EJEMPLO: Record<string, Sesion | null> = {
   'sin-sesion': null,
-  admin: { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, debeCambiarContrasena: false },
-  tutor: { usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, debeCambiarContrasena: false },
-  'tutor-otra-escuela': { usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'escuela-demo', nombre: 'Escuela Demo' }, debeCambiarContrasena: false },
+  admin: { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false },
+  tutor: { usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false },
+  'tutor-otra-escuela': { usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'escuela-demo', nombre: 'Escuela Demo', color: '#1F3FA8', escudo: null }, debeCambiarContrasena: false },
   superadmin: { usuario: 'Superadministración de prueba', rol: 'superadmin', escuela: null, debeCambiarContrasena: false },
 };
 
