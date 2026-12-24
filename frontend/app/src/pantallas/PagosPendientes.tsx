@@ -9,7 +9,7 @@ import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
 import { Aviso, Etiqueta } from '../componentes/ui/Aviso.tsx';
 import { Boton } from '../componentes/ui/Boton.tsx';
 import { Campo } from '../componentes/ui/Campo.tsx';
-import { Dialogo } from '../componentes/ui/Dialogo.tsx';
+import { DialogoDeConfirmacion } from '../componentes/ui/DialogoDeConfirmacion.tsx';
 import { NOMBRE_DE_ESTADO, TIPO_DE_ESTADO, nombreCompleto } from './etiquetas.ts';
 
 function alumnosDe(operacion: OperacionBandeja, copia: CopiaEscuela | undefined): string {
@@ -114,53 +114,22 @@ export function PagosPendientes() {
         </>
       )}
 
-      <DialogoDescartar
-        operacion={paraDescartar}
-        copia={copia}
+      <DialogoDeConfirmacion
+        abierto={paraDescartar !== null}
+        titulo="¿Descartar este pago?"
+        confirmar="Sí, descartar"
+        cancelar="No, conservarlo"
         alCerrar={() => setParaDescartar(null)}
-        alConfirmar={async (o) => {
-          setParaDescartar(null);
-          await ejecutar(() => descartar(o.id), 'Pago descartado.');
-        }}
-      />
+        alConfirmar={() => ejecutar(() => descartar(paraDescartar!.id), 'Pago descartado.')}
+      >
+        {paraDescartar && (
+          <p>
+            Es plata que la familia ya entregó: {alumnosDe(paraDescartar, copia)} · {formatearPesos(paraDescartar.pago.importe)}. Si lo descartás,
+            no se registra en el servidor y no se puede recuperar.
+          </p>
+        )}
+      </DialogoDeConfirmacion>
     </section>
-  );
-}
-
-function DialogoDescartar({
-  operacion,
-  copia,
-  alCerrar,
-  alConfirmar,
-}: {
-  operacion: OperacionBandeja | null;
-  copia: CopiaEscuela | undefined;
-  alCerrar: () => void;
-  alConfirmar: (o: OperacionBandeja) => void;
-}) {
-  return (
-    <Dialogo
-      abierto={operacion !== null}
-      titulo="¿Descartar este pago?"
-      alCerrar={alCerrar}
-      acciones={
-        <>
-          <Boton onClick={alCerrar} autoFocus>
-            No, conservarlo
-          </Boton>
-          <Boton variante="peligro" onClick={() => operacion && alConfirmar(operacion)}>
-            Sí, descartar
-          </Boton>
-        </>
-      }
-    >
-      {operacion && (
-        <p>
-          Es plata que la familia ya entregó: {alumnosDe(operacion, copia)} · {formatearPesos(operacion.pago.importe)}. Si lo descartás, no se
-          registra en el servidor y no se puede recuperar.
-        </p>
-      )}
-    </Dialogo>
   );
 }
 

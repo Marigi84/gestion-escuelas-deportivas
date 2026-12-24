@@ -38,8 +38,8 @@ Estimación de los paquetes de trabajo de la [EDT](edt.md). Es la estimación in
 | 1.2.6.1 | Respaldos y restauración de prueba | 2 | M2 |
 | 1.2.7.1 | Prueba de concepto de pagos sin conexión | 8 | M2 |
 | 1.2.7.2 | Prueba de concepto de pagos simultáneos | 5 | M2 |
-| 1.2.8.1 | Barra superior y menú | 3 | M2 |
-| 1.2.8.2 | Diálogos, errores y estados | 3 | M2 |
+| 1.2.8.1 | Barra superior y menú | 5 | M2 |
+| 1.2.8.2 | Diálogos, errores y estados | 2 | M2 |
 | 1.2.8.3 | Guía de estilo | 3 | M2 |
 
 ### 1.3 M1 Sitio público
@@ -132,13 +132,15 @@ Horas de Marina con el valor más probable (0,75 horas por punto):
 |---|---|---|---|---|---|
 | M0 | 5 | 4 | 0 | 4 | 0,3 |
 | M1 | 17 | 13 | 12 | 27 | 1,8 |
-| M2 | 198 | 148 | 11 | 176 | 11,7 |
+| M2 | 199 | 149 | 11 | 176 | 11,7 |
 | M3 | 21 | 16 | 6 | 24 | 1,6 |
-| **Total** | **241** | **181** | **29** | **231** | **15,4** |
+| **Total** | **242** | **182** | **29** | **231** | **15,4** |
 
 La v1.0 completa lleva unas **15 semanas**, unos 3,5 meses, sin contar vacaciones ni feriados. Con los extremos del rango, entre **11 semanas** (0,5 horas por punto) y **24 semanas** (1,25 horas por punto).
 
 El 08/12/2026 se sumó el paquete 1.5.13.1 (mensajes a los tutores, 8 puntos) en M3: el total pasó de 233 a 241 puntos.
+
+El 24/12/2026, al planificar el Sprint 3, la barra y el menú (1.2.8.1) pasaron de 3 a 5 puntos, porque se sumaron el color y el escudo de cada escuela, y los diálogos y estados (1.2.8.2) de 3 a 2, porque la guía de estilo ya resolvió una parte. El total pasó a 242 puntos.
 
 Como referencia, la misma v1.0 desarrollada a mano por una sola persona, a 2,5 horas por punto, llevaría unas 43 semanas. Esa equivalencia sale de comparar los puntos de los paquetes con estimación PERT con sus horas esperadas.
 

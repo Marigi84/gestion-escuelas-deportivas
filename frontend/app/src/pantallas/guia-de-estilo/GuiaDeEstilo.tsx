@@ -1,13 +1,14 @@
 import { IconCash } from '@tabler/icons-react';
-import { useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ErrorDeApi } from '../../api/errores.ts';
 import { Marco } from '../../componentes/Marco.tsx';
 import { Aviso, Etiqueta } from '../../componentes/ui/Aviso.tsx';
 import { Boton } from '../../componentes/ui/Boton.tsx';
 import { Campo, Opciones } from '../../componentes/ui/Campo.tsx';
-import { Dialogo } from '../../componentes/ui/Dialogo.tsx';
-import { Cargando, ErrorAlCargar, Vacio } from '../../componentes/ui/Estados.tsx';
+import { DialogoDeConfirmacion } from '../../componentes/ui/DialogoDeConfirmacion.tsx';
+import { Cargando, ContenidoDePedido, Vacio } from '../../componentes/ui/Estados.tsx';
 import { Tabla } from '../../componentes/ui/Tabla.tsx';
+import { usePedido } from '../../componentes/usePedido.ts';
 import { BLANCO, FONDO, MENU_ACTIVO, contraste, crearTema } from '../../estilos/tema.ts';
 import { formatearPesos } from '../../formato/importes.ts';
 import './GuiaDeEstilo.css';
@@ -52,9 +53,11 @@ export function GuiaDeEstilo() {
       subtitulo="Guía de estilo"
       menu={
         <nav className="menu" aria-label="Secciones de la guía">
-          {SECCIONES.map(([id, texto]) => (
-            <a key={id} href={`#${id}`}>{texto}</a>
-          ))}
+          <ul>
+            {SECCIONES.map(([id, texto]) => (
+              <li key={id}><a className="menu__opcion" href={`#${id}`}>{texto}</a></li>
+            ))}
+          </ul>
         </nav>
       }
       barra={
@@ -109,7 +112,7 @@ export function GuiaDeEstilo() {
             </div>
             <div className="panel">
               <h3>Error</h3>
-              <ErrorAlCargar error={new TypeError('Failed to fetch')} alReintentar={() => undefined} />
+              <EjemploDeError />
             </div>
           </div>
         </section>
@@ -257,20 +260,7 @@ function Avisos() {
 
 function Dialogos() {
   const [abierto, setAbierto] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [anulado, setAnulado] = useState(false);
-
-  function anular(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const motivo = evento.currentTarget.elements.namedItem('motivo') as HTMLInputElement;
-    if (motivo.value.trim() === '') {
-      setError('Escribí el motivo de la anulación.');
-      motivo.focus();
-      return;
-    }
-    setAbierto(false);
-    setAnulado(true);
-  }
+  const [resultado, setResultado] = useState<string | null>(null);
 
   return (
     <section id="dialogos">
@@ -279,31 +269,45 @@ function Dialogos() {
         <p>Dicen qué se va a afectar y piden el motivo si corresponde. Se cierran con Escape o con "Cancelar".</p>
         <Boton
           onClick={() => {
-            setError(null);
-            setAnulado(false);
+            setResultado(null);
             setAbierto(true);
           }}
         >
           Abrir un diálogo de ejemplo
         </Boton>
-        {anulado && <Aviso tipo="ok">Pago anulado.</Aviso>}
-        <Dialogo
+        {resultado && <Aviso tipo="ok">{resultado}</Aviso>}
+        <DialogoDeConfirmacion
           abierto={abierto}
           titulo="¿Anular este pago?"
+          confirmar="Anular pago"
+          textoOcupado="Anulando…"
+          conMotivo
           alCerrar={() => setAbierto(false)}
-          acciones={
-            <>
-              <Boton onClick={() => setAbierto(false)}>Cancelar</Boton>
-              <Boton variante="peligro" type="submit" form="anular">Anular pago</Boton>
-            </>
-          }
+          alConfirmar={(motivo) => setResultado(`Pago anulado. Motivo: ${motivo}`)}
         >
           <p>Bruno Ejemplo vuelve a deber {formatearPesos('35500.00')} y el recibo queda anulado.</p>
-          <form id="anular" onSubmit={anular} noValidate>
-            <Campo etiqueta="Motivo" error={error}>{(c) => <input {...c} name="motivo" autoComplete="off" required />}</Campo>
-          </form>
-        </Dialogo>
+        </DialogoDeConfirmacion>
       </div>
     </section>
+  );
+}
+
+/** Falla hasta que se toca "Reintentar", para ver el error y cómo se recupera. */
+function EjemploDeError() {
+  const debeFallar = useRef(true);
+  const pedir = useCallback(async () => {
+    await new Promise((listo) => setTimeout(listo, 400));
+    if (debeFallar.current) throw new TypeError('Failed to fetch');
+    return ['Bruno Ejemplo', 'Mateo Muestra'];
+  }, []);
+  const pedido = usePedido(pedir);
+  function reintentar() {
+    debeFallar.current = false;
+    pedido.reintentar();
+  }
+  return (
+    <ContenidoDePedido pedido={{ ...pedido, reintentar }} cargando="Cargando el ejemplo…" vacio={() => null}>
+      {(alumnos) => <ul aria-label="Alumnos de ejemplo">{alumnos.map((a) => <li key={a}>{a}</li>)}</ul>}
+    </ContenidoDePedido>
   );
 }

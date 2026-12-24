@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AuditoriaService } from '../auditoria/auditoria.service.js';
 import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos.js';
 import { ConflictoError, NoEncontradoError, ReglaDeNegocioError } from '../comun/errores.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
@@ -18,6 +19,7 @@ export class PagosService {
   constructor(
     private readonly baseDeDatos: BaseDeDatos,
     private readonly reloj: RelojDeNegocio,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   /**
@@ -115,22 +117,17 @@ export class PagosService {
       }
 
       // 4. Auditoría en la misma transacción (ADR-008, RNF-17).
-      await tx.auditoria.create({
-        data: {
-          fecha: emitidoEn,
-          usuario_id: contexto.usuarioId,
-          escuela_id: contexto.escuelaId,
-          entidad: 'operacion',
-          entidad_id: datos.operacionId,
-          accion: 'registrar_pago',
-          detalle: {
-            importe: datos.importe,
-            formaPagoId: datos.formaPagoId,
-            sinConexion: datos.sinConexion,
-            ...(datos.cargadoEn && { cargadoEn: datos.cargadoEn }),
-            pagos: cantidad,
-            recibos: { desde: primero, hasta: ultimo },
-          },
+      await this.auditoria.registrar(tx, contexto, {
+        entidad: 'operacion',
+        entidadId: datos.operacionId,
+        accion: 'registrar_pago',
+        detalle: {
+          importe: datos.importe,
+          formaPagoId: datos.formaPagoId,
+          sinConexion: datos.sinConexion,
+          ...(datos.cargadoEn && { cargadoEn: datos.cargadoEn }),
+          pagos: cantidad,
+          recibos: { desde: primero, hasta: ultimo },
         },
       });
 

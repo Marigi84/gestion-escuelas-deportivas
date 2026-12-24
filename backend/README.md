@@ -64,6 +64,7 @@ Si falta una variable o no es válida, la API no arranca y el error dice cuál e
 - **La escuela en cada transacción.** Las tablas con escuela se consultan solo con `baseDeDatos.enEscuela({ escuelaId, usuarioId }, (tx) => ...)`. Abre una transacción y fija la escuela y el usuario con `set_config(..., true)`, que dura solo esa transacción y funciona con el grupo de conexiones de Neon. Fuera de `enEscuela` la base no devuelve filas de esas tablas.
 - **Pagos.** `POST /api/v1/pagos` registra una operación con sus pagos y recibos en una sola transacción, y es idempotente por el `operacionId` que genera el dispositivo. Usa la sesión provisoria (ver más abajo). Los resultados de la prueba de concurrencia están en el [informe de pagos simultáneos](../docs/08-pruebas/informes/pagos-simultaneos.md).
 - **Copia de la escuela.** `GET /api/v1/copia-escuela` ([ADR-012](../docs/adr/0012-sincronizacion-sin-conexion.md)) devuelve lo mínimo para cobrar sin conexión: la escuela, los alumnos activos con su categoría y grupo familiar y su deuda con saldo por concepto (`cuotas`, `evento` o `indumentaria`, de la vista `v_deuda`), y las formas de pago habilitadas. Nunca lleva datos de salud ni otros datos personales. Lee todo en una transacción con `enEscuela` y con cuatro consultas fijas, no una por alumno (ADR-015). Los ids de los alumnos viajan como texto y los de las formas de pago como número, igual que los acepta `POST /pagos`.
+- **Auditoría.** Toda operación que cambia datos llama a `AuditoriaService.registrar(tx, autor, evento)` ([`auditoria/`](src/auditoria/auditoria.service.ts)) con la transacción de la operación: se guardan las dos o ninguna (ADR-008). El detalle no acepta credenciales, enlaces ni datos de salud. Las operaciones de la plataforma van con `escuelaId: null`.
 - **Sesión provisoria.** Hasta el inicio de sesión (ADR-011), `pagos` y `copia-escuela` usan `contextoProvisorio` ([`comun/sesion-provisoria.ts`](src/comun/sesion-provisoria.ts)): la escuela 1 y su administrador de los datos ficticios. Solo funciona fuera de producción; en producción responden 401.
 
 Para aplicar las migraciones en un servidor (por ejemplo, Neon) se usa la conexión directa, sin `-pooler`:
@@ -116,6 +117,7 @@ src/
   app.module.ts              módulo raíz
   configurar-aplicacion.ts   prefijo /api/v1 y filtro de errores
   comun/                     configuración, base de datos, reloj de negocio, errores y sesión provisoria
+  auditoria/                 quién hizo cada operación, cuándo y qué cambió
   pagos/                     registro de pagos (POST /pagos)
   sincronizacion/            copia de la escuela para uso sin conexión (GET /copia-escuela)
   salud/                     salud de la API

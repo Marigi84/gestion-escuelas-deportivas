@@ -13,6 +13,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Menú completo por rol y barra superior (#41): grupos desplegables, menú con botón en el celular, opciones apagadas sin conexión, y el color de la escuela, que ahora devuelve `GET /sesion`.
+- Diálogo de confirmación con motivo obligatorio y listados con sus estados de carga, vacío y error con reintento (#42).
+- Registro de auditoría común (#48): cada operación anota quién, cuándo, en qué escuela y qué hizo en su misma transacción, y rechaza credenciales y datos de salud en el detalle.
 - Respaldos de la base (#38): copia diaria cifrada fuera de Neon, con 30 días de retención, restauración de prueba mensual con acta y guía para recuperar la base.
 - Cliente de la API (#32): el backend publica su contrato OpenAPI (`backend/openapi.json`) y la aplicación genera de ahí los tipos de lo que envía y recibe. Los pedidos que modifican datos exigen un token CSRF. Los errores se muestran con el código de la regla, y los importes y las fechas con formato argentino.
 - Publicación de la API en Vercel (región San Pablo), la base en Neon y la aplicación web en Cloudflare Pages (#99): GitHub Actions aplica las migraciones con Flyway antes de publicar la API, la aplicación llama a la API en su subdominio con CORS, y un flujo manual crea los usuarios de la base y el proyecto de Vercel. Hasta el inicio de sesión es un entorno de prueba con datos ficticios y sesión de demostración.

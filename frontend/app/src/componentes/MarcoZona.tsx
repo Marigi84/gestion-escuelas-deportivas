@@ -1,23 +1,23 @@
-import { IconCash, IconClock, IconHome, IconLogout, IconUserCircle, IconUsers } from '@tabler/icons-react';
+import { IconLogout, IconUserCircle } from '@tabler/icons-react';
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, Outlet } from 'react-router';
 import { cerrarSesion, type ResultadoCierre } from '../sesion/cierre.ts';
 import { crearTema, variablesDelTema } from '../estilos/tema.ts';
 import { useSesion } from '../sesion/contexto.ts';
+import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
 import { AvisoDeError } from './AvisoDeError.tsx';
 import { IndicadorConexion } from './IndicadorConexion.tsx';
 import { Marco } from './Marco.tsx';
+import { Menu } from './Menu.tsx';
+import { menuDe } from './menus.ts';
 import { Aviso } from './ui/Aviso.tsx';
 import { Boton } from './ui/Boton.tsx';
 
-/**
- * Marco de cada zona con sesión, con el estilo de la guía (#43). El menú completo y el desplegable del celular
- * llegan con #41, y el color y el escudo de la escuela, cuando la API los devuelva: mientras tanto usa el de SportGestor.
- */
+/** Marco de cada zona con sesión: el menú del rol, la conexión y el usuario, con el color y el escudo de la escuela (#41). */
 export function MarcoZona({ nombre }: { nombre: string }) {
   const { sesion, recargar } = useSesion();
   const [cierre, setCierre] = useState<ResultadoCierre | null>(null);
-  const esAdmin = sesion?.rol === 'admin';
+  const { enLinea } = useSinConexion();
 
   async function alCerrarSesion() {
     if (!sesion) return;
@@ -26,28 +26,28 @@ export function MarcoZona({ nombre }: { nombre: string }) {
     if (resultado.cerrada) await recargar();
   }
 
-  const menu = esAdmin && (
-    <nav className="menu" aria-label="Menú de administración">
-      <NavLink to="/" end><IconHome aria-hidden="true" />Inicio</NavLink>
-      <NavLink to="/alumnos"><IconUsers aria-hidden="true" />Alumnos</NavLink>
-      <NavLink to="/cobros/nuevo"><IconCash aria-hidden="true" />Registrar pago</NavLink>
-      <NavLink to="/cobros/pendientes"><IconClock aria-hidden="true" />Pagos pendientes</NavLink>
-    </nav>
-  );
-  const barra = (
+  if (!sesion) return null;
+  const barra = sesion.rol === 'admin' && <IndicadorConexion />;
+  const usuario = (
     <>
-      {esAdmin && <IndicadorConexion />}
-      <span className="marco__sesion"><IconUserCircle aria-hidden="true" />{sesion?.usuario}</span>
-      {esAdmin && (
-        <Boton icono={<IconLogout aria-hidden="true" />} onClick={() => void alCerrarSesion()}>
-          Cerrar sesión
-        </Boton>
-      )}
+      <span className="marco__sesion"><IconUserCircle aria-hidden="true" />{sesion.usuario}</span>
+      <Boton icono={<IconLogout aria-hidden="true" />} onClick={() => void alCerrarSesion()}>
+        Cerrar sesión
+      </Boton>
     </>
   );
 
   return (
-    <Marco titulo={sesion?.escuela?.nombre ?? 'SportGestor'} subtitulo={nombre} menu={menu} barra={barra}>
+    <Marco
+      color={sesion.escuela?.color}
+      escudo={sesion.escuela?.escudo}
+      titulo={sesion.escuela?.nombre ?? 'SportGestor'}
+      subtitulo={nombre}
+      // El portal y la plataforma no funcionan sin conexión: ahí el menú no se apaga.
+      menu={<Menu menu={menuDe(sesion)} enLinea={enLinea || sesion.rol !== 'admin'} />}
+      barra={barra}
+      usuario={usuario}
+    >
       {cierre?.cerrada === false && cierre.motivo === 'error' && <AvisoDeError error={cierre.error} />}
       {cierre?.cerrada === false && cierre.motivo === 'pagos-sin-enviar' && (
         <Aviso tipo="error">

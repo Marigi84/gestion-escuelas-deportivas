@@ -22,7 +22,7 @@ test('(a, con setOffline) el navegador sin red abre desde el service worker y el
   await page.reload();
   await expect(page.getByText('Sin conexión', { exact: true })).toBeVisible();
   await expect(page.getByText(fecha!)).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Menú de administración' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menú', exact: true })).toBeVisible();
 
   // Al volver la red llega el evento online y el indicador vuelve a "En línea".
   await context.setOffline(false);

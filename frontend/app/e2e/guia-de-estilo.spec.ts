@@ -62,9 +62,18 @@ test('el diálogo se usa solo con el teclado', async ({ page }) => {
   await motivo.focus();
   await page.keyboard.press('Enter');
   await expect(motivo).toBeFocused();
-  await expect(motivo).toHaveAccessibleDescription(/Escribí el motivo de la anulación/);
+  await expect(motivo).toHaveAccessibleDescription(/Escribí el motivo/);
   await page.keyboard.type('Se cargó dos veces');
   await page.keyboard.press('Enter');
   await expect(dialogo).toBeHidden();
-  await expect(page.getByText('Pago anulado.')).toBeVisible();
+  await expect(page.getByText('Pago anulado. Motivo: Se cargó dos veces')).toBeVisible();
+});
+
+test('un panel que no cargó muestra el error y se puede reintentar', async ({ page }) => {
+  await page.goto('/guia-de-estilo');
+  await expect(page.getByText('Cargando el ejemplo…')).toBeAttached();
+  // Con el teclado: en desarrollo, el selector de sesión simulada puede quedar encima del botón.
+  await page.getByRole('button', { name: 'Reintentar' }).press('Enter');
+  await expect(page.getByRole('list', { name: 'Alumnos de ejemplo' })).toContainText('Bruno Ejemplo');
+  await expect(page.getByRole('button', { name: 'Reintentar' })).toHaveCount(0);
 });

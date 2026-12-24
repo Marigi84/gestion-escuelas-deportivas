@@ -10,7 +10,7 @@ Decisión del 23/12/2026. Se evaluaron tres estilos: encabezado con el color de 
 
 ![Estilo elegido: menú oscuro, en computadora y en celular, con los colores de dos escuelas](img/estilo-menu-oscuro.webp)
 
-*Boceto con datos ficticios. El menú completo se construye en #41 y el inicio en #80.*
+*Boceto con datos ficticios. El inicio se construye en #80.*
 
 - Menú casi negro a la izquierda, con el escudo y el nombre de la escuela arriba. En el celular pasa a ser una barra oscura con una línea del color de la escuela.
 - Fondo gris claro, con el contenido en paneles blancos sin sombra y con esquinas de 8 px.
@@ -68,10 +68,10 @@ Para el sitio público, el estilo, los colores de la base y la tipografía está
 | Componente | Uso |
 |---|---|
 | Barra superior | Escuela activa, usuario, estado de la conexión y pagos pendientes de envío ([inventario](inventario.md#elementos-comunes)). |
-| Menú | Lateral en computadora; en celular, un menú desplegable para el administrador y una barra inferior para el portal. |
+| Menú | Lateral en computadora. En celular se abre con un botón y se cierra al elegir una opción o con Escape. Las opciones de un mismo tema van en un grupo que se despliega; Cobros empieza abierto. Sin conexión se apagan las opciones que necesitan internet. La barra inferior del portal se construye en M3. |
 | Tabla o lista | En computadora, tabla con filtros y paginación. En celular, cada fila pasa a ser una tarjeta. |
 | Formulario | Una columna en celular. Cada campo con su etiqueta visible, el error debajo del campo y el foco en el primer error. |
-| Diálogo de confirmación | Título con la acción, qué se afecta, motivo si corresponde, y los botones "Cancelar" y la acción. |
+| Diálogo de confirmación | Título con la acción, qué se afecta, motivo si corresponde, y los botones "Cancelar" y la acción. Si el servidor rechaza la acción, queda abierto con el error y el motivo escrito. |
 | Aviso | Mensajes de éxito, error y sin conexión, cerca de la acción que los generó. |
 | Estados de carga, vacío y error | Según el [patrón de los wireframes](wireframes.md#estados-de-carga-vacio-y-error). |
 | Indicador de sin conexión | Siempre visible mientras no hay conexión, con la fecha de la última actualización de la copia (RNF-26). |

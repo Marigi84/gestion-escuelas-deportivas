@@ -310,11 +310,23 @@
               },
               "nombre": {
                 "type": "string"
+              },
+              "color": {
+                "nullable": true,
+                "description": "Color principal, por ejemplo #3D982C. Nulo: la escuela no eligió el suyo.",
+                "type": "string"
+              },
+              "escudo": {
+                "nullable": true,
+                "description": "Dirección de la imagen del escudo. Nulo: la escuela no lo cargó.",
+                "type": "string"
               }
             },
             "required": [
               "codigo",
-              "nombre"
+              "nombre",
+              "color",
+              "escudo"
             ],
             "additionalProperties": false
           },

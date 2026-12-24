@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 const TOKEN_CSRF = 'token-csrf-de-la-prueba';
 const PUERTO = Number(process.env.PUERTO_API_SIMULADA ?? 4174);
 
-const SESION = { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, debeCambiarContrasena: false };
+const SESION = { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false };
 
 // Los ids de los alumnos viajan como texto y los de las formas de pago como número, como en el backend real.
 const COPIA = {

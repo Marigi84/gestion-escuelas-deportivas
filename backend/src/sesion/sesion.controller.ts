@@ -2,8 +2,9 @@ import { Controller, Delete, Get, HttpCode, Inject } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
 import { NoAutenticadoError } from '../comun/errores.js';
-import { esquemaDeSesion, type SesionActual, sesionDeDemostracion } from '../comun/sesion-provisoria.js';
+import { contextoProvisorio, esquemaDeSesion, type SesionActual, sesionDeDemostracion } from '../comun/sesion-provisoria.js';
 import { ApiErrores } from '../contrato/api-errores.js';
+import { EscuelaDeLaSesionService } from './escuela-de-la-sesion.service.js';
 
 /**
  * Controlador provisorio: todavía no hay inicio de sesión (llega en el Sprint 3, ADR-011, #49), así que
@@ -14,14 +15,17 @@ import { ApiErrores } from '../contrato/api-errores.js';
  */
 @Controller('sesion')
 export class SesionController {
-  constructor(@Inject(CONFIGURACION) private readonly configuracion: Configuracion) {}
+  constructor(
+    @Inject(CONFIGURACION) private readonly configuracion: Configuracion,
+    private readonly escuelaDeLaSesion: EscuelaDeLaSesionService,
+  ) {}
 
   @Get()
   @ApiResponse({ status: 200, description: 'La sesión actual.', standardSchema: esquemaDeSesion })
   @ApiErrores(401)
-  consultar(): SesionActual {
+  async consultar(): Promise<SesionActual> {
     if (!this.configuracion.sesionDeDemostracion) throw new NoAutenticadoError();
-    return sesionDeDemostracion();
+    return sesionDeDemostracion(await this.escuelaDeLaSesion.leer(contextoProvisorio(this.configuracion)));
   }
 
   /** Cerrar sesión. Con la sesión de demostración no hay nada que cerrar: responde que salió bien. */
