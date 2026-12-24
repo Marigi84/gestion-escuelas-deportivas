@@ -25,15 +25,17 @@ exception
   when others then insert into resultado (prueba, ok) values (prueba || ' → ' || sqlerrm, false);
 end $$;
 
-select pg_temp.debe_dar('Hay al menos una escuela', $$select (count(*) > 0)::text from escuela$$, 'true');
+-- Hay uno desde la primera publicación, aunque todavía no haya escuelas
+select pg_temp.debe_dar('Hay al menos un superadministrador', $$select (count(*) > 0)::text from usuario where es_superadmin$$, 'true');
 select pg_temp.debe_dar('Migraciones con error', $$select count(*)::text from flyway_schema_history where not success$$, '0');
 select pg_temp.debe_dar('Restricciones sin validar', $$select count(*)::text from pg_constraint where not convalidated$$, '0');
 select pg_temp.debe_dar('Tablas que no son de gestion_owner',
   $$select count(*)::text from pg_tables where schemaname = 'public' and tableowner <> 'gestion_owner'$$, '0');
+-- Salvo sesion: se busca antes de saber la escuela (V10)
 select pg_temp.debe_dar('Tablas con escuela_id sin seguridad por filas',
-  $$select count(*)::text from pg_class c
+  $$select string_agg(c.relname, ', ' order by c.relname) from pg_class c
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity
-      and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'escuela_id' and not a.attisdropped)$$, '0');
+      and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'escuela_id' and not a.attisdropped)$$, 'sesion');
 select pg_temp.debe_dar('gestion_app no saltea la seguridad por filas',
   $$select (rolsuper or rolbypassrls)::text from pg_roles where rolname = 'gestion_app'$$, 'false');
 

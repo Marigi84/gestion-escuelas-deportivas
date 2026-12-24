@@ -43,9 +43,9 @@ Usa la extensión `pgcrypto` para generar las contraseñas.
 | `pruebas-restricciones.sql` | 34 casos válidos e inválidos de las restricciones. Se ejecuta sobre una base vacía con las migraciones y muestra cuáles pasaron. |
 | `pruebas-seguridad.sql` | 33 casos de aislamiento entre escuelas y permisos, con los datos ficticios de V100. Las consultas corren como `gestion_app`. |
 | `pruebas-anonimizacion.sql` | 20 casos de la anonimización y del borrado de preinscripciones rechazadas, con los datos ficticios de V100. |
-| `pruebas-restauracion.sql` | 12 comprobaciones de una base restaurada, que no dependen de los datos. La corre `backend/scripts/restaurar-base.sh`. |
+| `pruebas-restauracion.sql` | 12 comprobaciones de una base restaurada, que no dependen de los datos. La corren `backend/scripts/restaurar-base.sh` y `probar-base.sh`. |
 | `volumen-referencia.sql` | Datos ficticios con el volumen de referencia de los RNF, en 5 escuelas (500.000 cuotas). |
 
-`backend/scripts/probar-base.sh` crea una base desde cero como en producción y corre los tres archivos de pruebas; la integración continua lo ejecuta en cada PR que toca la base.
+`backend/scripts/probar-base.sh` crea una base desde cero como en producción y corre esas pruebas, salvo la de volumen; la integración continua lo ejecuta en cada PR que toca la base.
 
 `backend/scripts/medir-consultas.py` mide las consultas frecuentes con `EXPLAIN (ANALYZE, BUFFERS)` sobre esos datos.
