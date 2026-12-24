@@ -16,6 +16,7 @@ El esquema de PostgreSQL se crea solo con migraciones SQL, aplicadas con Flyway 
 | V8 | Anonimización de escuelas dadas de baja y borrado de preinscripciones rechazadas | Ídem, sección 3 |
 | V9 | Código de la escuela, enlaces para restablecer la contraseña y origen de cada preinscripción | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) y [API](../../docs/05-arquitectura/api.md) |
 | V10 | Sesiones abiertas y nombre de los administradores | [ADR-011](../../docs/adr/0011-inicio-de-sesion.md) y [modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
+| V11 | Distinguir los enlaces para restablecer la contraseña de las invitaciones | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 
 En los entornos con datos ficticios, V100 ya está aplicada cuando llega una versión nueva. Por eso `migrar.sh --con-datos-prueba` deja que Flyway aplique números menores (`outOfOrder`); en producción el orden es estricto.
 

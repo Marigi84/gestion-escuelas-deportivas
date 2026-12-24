@@ -15,6 +15,7 @@ describe('Arranque de la API', () => {
     base = await levantarBase();
     process.env.ENTORNO = 'prueba';
     process.env.DATABASE_URL = base.urlApp;
+    process.env.URL_APP = 'https://app.ejemplo.test';
     const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = modulo.createNestApplication({ logger: false });
     configurarAplicacion(app);

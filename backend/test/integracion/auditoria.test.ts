@@ -25,7 +25,7 @@ describe('auditoría (#48)', () => {
     await dueno.connect();
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(CONFIGURACION)
-      .useValue({ entorno: 'prueba', urlBaseDeDatos: base.urlApp })
+      .useValue({ entorno: 'prueba', urlBaseDeDatos: base.urlApp, urlDeLaApp: 'https://app.ejemplo.test' })
       .compile();
     app = modulo.createNestApplication({ logger: false });
     configurarAplicacion(app);

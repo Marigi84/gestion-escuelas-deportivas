@@ -28,7 +28,18 @@ flowchart LR
 
 Hasta pasar a producción, lo publicado es un **entorno de prueba**: la API corre con `ENTORNO=prueba` y la base tiene los **datos ficticios** de `V100` (escuela `escuela-demo`). Se entra con los usuarios de esos datos, que están en el [README de la base](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db). Como esas contraseñas son públicas, nunca se cargan datos reales en este entorno.
 
-**Pasar a producción** (#50): crear una base limpia en Neon (rama nueva o proyecto nuevo), correr de nuevo "Preparar la publicación de la API" y poner la variable de GitHub `ENTORNO_API=produccion`. Con ese valor Flyway no carga `V100`.
+## Pasar a producción
+
+Se hace una sola vez, con el inicio de sesión ya publicado (#50). La base de prueba no se toca: queda en su proyecto de Neon por si hace falta volver.
+
+1. **Base limpia.** En Neon, crear el proyecto `sportgestor-produccion` (PostgreSQL 16, AWS San Pablo) con la base `gestion` y el dueño `gestion_owner`.
+2. **Secretos y variables de GitHub.** Reemplazar `NEON_URL_ADMIN`, `DB_OWNER_PASSWORD` y `NEON_HOST` por los del proyecto nuevo, y `DB_APP_PASSWORD` por una contraseña nueva. Agregar `SUPERADMIN_MAIL`. Verificar que esté `RESEND_API_KEY`.
+3. **Usuarios de la base.** Correr a mano "Preparar la publicación de la API".
+4. **Cambiar el entorno.** Crear la variable `ENTORNO_API` con el valor `produccion` y correr a mano "Publicar la API". Flyway aplica solo las migraciones, sin `V100`. Después `backend/scripts/preparar-produccion.sh` comprueba que no haya datos ficticios y crea el superadministrador, sin contraseña.
+5. **Primera contraseña.** En `https://app.sportgestor.com.ar`, el superadministrador entra a "Olvidé mi contraseña", recibe el enlace por mail y elige la suya.
+6. **Respaldo.** Correr a mano "Respaldar la base" y después "Restauración de prueba": desde acá las copias son de la base de producción.
+
+Para volver a la base de prueba, restaurar los valores anteriores y borrar `ENTORNO_API`.
 
 ## Secretos y variables
 
@@ -40,11 +51,13 @@ Los secretos están solo en GitHub y en el proveedor, nunca en el repositorio. S
 | `DB_OWNER_PASSWORD` | Secreto | Contraseña de `gestion_owner` (Flyway). En Neon, la que muestra *Connect → Show password*. |
 | `DB_APP_PASSWORD` | Secreto | Contraseña de `gestion_app` (la API). Solo letras y números. |
 | `VERCEL_TOKEN` | Secreto | Token de la cuenta de Vercel. |
+| `RESEND_API_KEY` | Secreto | Clave de Resend, con permiso solo para enviar desde `sportgestor.com.ar`. Obligatoria en producción; sin ella, en prueba no se envían mails. |
+| `SUPERADMIN_MAIL` | Secreto | Mail del superadministrador. Solo se usa en producción. Es un secreto porque los registros de GitHub Actions son públicos. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Secretos | Los mismos que publican los sitios. |
 | `NEON_HOST` | Variable | Host directo de Neon, por ejemplo `ep-algo-123.sa-east-1.aws.neon.tech`. El del pooler se arma agregando `-pooler`. |
 | `ENTORNO_API` | Variable (opcional) | `prueba` (si no está) o `produccion`. |
 
-Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `SESION_DE_DEMOSTRACION`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
+Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
 
 ## Configuración inicial (una sola vez)
 
@@ -64,4 +77,5 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 
 - **Vercel Hobby** es de uso no comercial: se usa mientras SportGestor no cobre (R-18). Una función dura hasta 5 minutos por pedido (R-19).
 - **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más.
-- Correo (Resend), archivos (Backblaze B2) y tareas programadas se configuran con los issues que los usan (#49, #56, #38, #57, #65 y #71).
+- **Resend gratis** envía hasta 100 mails por día. A las direcciones ficticias (`.test`, `example.com`) no se envía nada, porque los rebotes perjudican la reputación del dominio.
+- Los archivos (Backblaze B2) y las tareas programadas se configuran con los issues que los usan (#53, #57, #65 y #71).

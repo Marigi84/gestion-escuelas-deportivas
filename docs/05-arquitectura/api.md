@@ -45,7 +45,7 @@ Reglas que valen para todos los endpoints:
 | POST | `/tutores/{id}/restablecimiento-contrasena` | Restablece la contraseña del tutor a su DNI, con cambio obligatorio, y cierra sus sesiones. | Admin | RN-47, ADR-011 |
 | POST | `/tutores/{id}/envio-acceso` | Envía por mail los datos de acceso al portal, para el tutor sin WhatsApp. | Admin | CU-05, RN-44 |
 | POST | `/publico/verificaciones-mail` | Confirma el mail del administrador con el código recibido. | Público | RN-41 |
-| POST | `/publico/restablecimientos-contrasena` | Envía al mail del administrador un enlace para restablecer la contraseña, que vence en 1 hora. Responde lo mismo aunque el mail no exista. | Público | RN-47 |
+| POST | `/publico/restablecimientos-contrasena` | Envía al mail del administrador un enlace para restablecer la contraseña, que vence en 1 hora. Responde lo mismo aunque el mail no exista, con una demora mínima fija. Envía 3 enlaces por hora como máximo a cada cuenta. | Público | RN-47 |
 | PUT | `/publico/restablecimientos-contrasena/{token}` | Fija la contraseña nueva con el enlace, que sirve una sola vez, y cierra las sesiones del administrador. Lo usan también las invitaciones de administradores nuevos. | Público | RN-47, ADR-011 |
 | GET | `/administradores` | Lista los administradores de la escuela. | Admin | CU-21, RN-37, RN-38 |
 | POST | `/administradores` | Da de alta a otro administrador de la escuela y le envía una invitación por mail, que vence en 48 horas. | Admin | CU-21, RN-38 |
@@ -225,8 +225,9 @@ Decididas el 2026-12-04, al revisar esta lista:
 
 - **Código de la escuela.** Cada escuela tiene un código corto y único, por ejemplo `rojas-fc`, que va en la dirección de su portal y de su sitio público (`escuela.codigo`, V9). `POST /sesion` del tutor lo recibe en el cuerpo.
 - **Excepciones de la zona pública.** El autorregistro, la verificación de mail y el restablecimiento de contraseña no llevan `{escuela}`, porque no dependen de una escuela.
-- **Contraseña olvidada del administrador.** Un enlace por mail que vence en 1 hora y sirve una sola vez (`restablecimiento_contrasena`, V9, RN-47).
-- **Contraseña de un administrador nuevo.** Recibe una invitación por mail con el mismo mecanismo, que vence en 48 horas (RN-38). Hasta usarla, su contraseña guardada es un valor al azar que no sirve para ingresar.
+- **Contraseña olvidada del administrador.** Un enlace por mail que vence en 1 hora y sirve una sola vez (`restablecimiento_contrasena`, V9, RN-47). En la base queda solo su hash. Al usarlo se anulan los otros enlaces, se cierran las sesiones y se quita el bloqueo por intentos.
+- **Cambio de contraseña.** `PUT /sesion/contrasena` pide la actual, y los intentos fallidos cuentan para el bloqueo de RN-46. La nueva tiene 8 caracteres como mínimo y 72 bytes como máximo, el límite de BCrypt. Con cambio obligatorio pendiente, los demás endpoints responden 403 con el código `RN-47`.
+- **Contraseña de un administrador nuevo.** Recibe una invitación por mail con el mismo mecanismo, que vence en 48 horas (RN-38; columna `tipo`, V11). Hasta usarla, su contraseña guardada es un valor al azar que no sirve para ingresar.
 - **Modo soporte.** Es de solo lectura (RN-43): con la sesión de soporte, el backend rechaza los pedidos que modifican datos.
 - **Exportación al dar de baja una escuela.** El superadministrador genera un archivo con una planilla por tema, en el hito M3 (RN-42).
 - **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda la fila de la planilla de la que salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9).

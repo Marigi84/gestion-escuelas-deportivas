@@ -4,12 +4,16 @@ import { AuditoriaService } from './auditoria/auditoria.service.js';
 import { BaseDeDatos } from './comun/base-de-datos.js';
 import { CONFIGURACION, leerConfiguracion } from './comun/configuracion.js';
 import { RelojDeNegocio } from './comun/reloj-de-negocio.js';
+import { ContrasenaPropiaController, RestablecimientosController } from './contrasena/contrasena.controller.js';
+import { ContrasenasService, DEMORA_MINIMA } from './contrasena/contrasenas.service.js';
+import { CorreoService } from './correo/correo.service.js';
 import { CsrfController } from './csrf/csrf.controller.js';
 import { GuardiaCsrf } from './csrf/csrf.guardia.js';
 import { PagosController } from './pagos/pagos.controller.js';
 import { PagosService } from './pagos/pagos.service.js';
 import { SaludController } from './salud/salud.controller.js';
 import { IngresoService } from './sesion/ingreso.service.js';
+import { IntentosService } from './sesion/intentos.service.js';
 import { SesionController } from './sesion/sesion.controller.js';
 import { GuardiaDeSesion } from './sesion/sesion.guardia.js';
 import { SesionesService } from './sesion/sesiones.service.js';
@@ -18,16 +22,20 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
 
 // El código se organiza por módulo de negocio (salud, sesion, pagos, sincronizacion, y después alumnos, cuotas...).
 @Module({
-  controllers: [SaludController, CsrfController, SesionController, PagosController, SincronizacionController],
+  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, PagosController, SincronizacionController],
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
+    { provide: DEMORA_MINIMA, useValue: 1500 },
     // Valen para todos los endpoints: ninguno queda sin protección por olvido. Primero CSRF, después la sesión.
     { provide: APP_GUARD, useClass: GuardiaCsrf },
     { provide: APP_GUARD, useClass: GuardiaDeSesion },
     BaseDeDatos,
     AuditoriaService,
+    ContrasenasService,
+    CorreoService,
     IngresoService,
+    IntentosService,
     PagosService,
     SesionesService,
     SincronizacionService,

@@ -19,7 +19,7 @@ export function ElegirEscuela() {
   const { cargando, sesion } = useSesion();
   if (cargando) return <p className="cargando" role="status">Cargando…</p>;
   if (!sesion) return <Navigate to={ingresoDe('admin')} replace />;
-  if (sesion.rol !== 'admin') return <Navigate to={inicioDe(sesion)} replace />;
+  if (sesion.rol !== 'admin' || sesion.debeCambiarContrasena) return <Navigate to={inicioDe(sesion)} replace />;
   return <Eleccion sesion={sesion} />;
 }
 

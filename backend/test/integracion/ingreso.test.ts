@@ -41,7 +41,7 @@ describe('inicio de sesión (#49)', () => {
       insert into usuario_escuela values (6, 1, 'activo', '2027-01-05'), (6, 2, 'activo', '2027-01-05'), (6, 3, 'activo', '2027-01-05');`);
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(CONFIGURACION)
-      .useValue({ entorno: 'produccion', urlBaseDeDatos: base.urlApp })
+      .useValue({ entorno: 'produccion', urlBaseDeDatos: base.urlApp, urlDeLaApp: 'https://app.ejemplo.test' })
       .overrideProvider(RelojDeNegocio)
       .useValue(new RelojDeNegocio(() => new Date(Date.now() + adelanto)))
       .compile();

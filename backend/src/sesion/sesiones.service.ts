@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { BaseDeDatos, type Transaccion } from '../comun/base-de-datos.js';
-import { crearToken } from '../comun/cookies.js';
+import { crearToken, hashDeToken } from '../comun/cookies.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
 
 const MINUTO = 60_000;
@@ -21,10 +20,9 @@ export interface Sesion {
   /** Nula en el superadministrador y en el administrador que todavía no eligió la escuela. */
   escuelaId: bigint | null;
   venceEn: Date;
+  /** Hasta cambiarla no puede usar nada más (RN-47). */
+  debeCambiarContrasena: boolean;
 }
-
-/** El identificador viaja en la cookie; en la base queda solo su hash, que no sirve para entrar. */
-const hashDe = (token: string): string => createHash('sha256').update(token).digest('hex');
 
 /** Las sesiones guardadas en la base (ADR-011): crear, buscar y cerrar. */
 @Injectable()
@@ -47,7 +45,7 @@ export class SesionesService {
     const token = crearToken();
     await tx.sesion.create({
       data: {
-        token_hash: hashDe(token),
+        token_hash: hashDeToken(token),
         usuario_id: datos.usuarioId,
         rol: datos.rol,
         escuela_id: datos.escuelaId,
@@ -64,13 +62,14 @@ export class SesionesService {
     const ahora = this.reloj.ahora();
     const fila = await this.baseDeDatos.sesion.findFirst({
       where: {
-        token_hash: hashDe(token),
+        token_hash: hashDeToken(token),
         vence_en: { gt: ahora },
         ultima_actividad: { gt: this.limiteDeInactividad(ahora) },
         // Si se da de baja al usuario o a la escuela, la sesión deja de servir en el momento.
         usuario: { estado: 'activo' },
         OR: [{ escuela_id: null }, { escuela: { estado: 'activa' } }],
       },
+      include: { usuario: { select: { debe_cambiar_contrasena: true } } },
     });
     if (!fila) return null;
     if (ahora.getTime() - fila.ultima_actividad.getTime() >= ANOTAR_CADA) {
@@ -82,12 +81,18 @@ export class SesionesService {
       rol: fila.rol as Rol,
       escuelaId: fila.escuela_id,
       venceEn: fila.vence_en,
+      debeCambiarContrasena: fila.usuario.debe_cambiar_contrasena,
     };
   }
 
   /** Cierra una sesión. Si ya no existe, no hace nada. */
   async cerrar(tx: Transaccion, token: string): Promise<void> {
-    await tx.sesion.deleteMany({ where: { token_hash: hashDe(token) } });
+    await tx.sesion.deleteMany({ where: { token_hash: hashDeToken(token) } });
+  }
+
+  /** Cierra todas las sesiones del usuario, menos la indicada (ADR-011). */
+  async cerrarTodas(tx: Transaccion, usuarioId: bigint, menosEsta?: string): Promise<void> {
+    await tx.sesion.deleteMany({ where: { usuario_id: usuarioId, ...(menosEsta === undefined ? {} : { token_hash: { not: menosEsta } }) } });
   }
 
   private limiteDeInactividad(ahora: Date): Date {

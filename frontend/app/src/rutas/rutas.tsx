@@ -2,13 +2,16 @@ import type { RouteObject } from 'react-router';
 import { MarcoAbierto, MarcoZona } from '../componentes/MarcoZona.tsx';
 import { Cargando } from '../componentes/ui/Estados.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
+import { CambiarContrasena } from '../pantallas/CambiarContrasena.tsx';
+import { ContrasenaOlvidada } from '../pantallas/ContrasenaOlvidada.tsx';
 import { ElegirEscuela } from '../pantallas/ElegirEscuela.tsx';
 import { Ingreso, IngresoPortal } from '../pantallas/Ingreso.tsx';
 import { NoEncontrada } from '../pantallas/NoEncontrada.tsx';
+import { NuevaContrasena } from '../pantallas/NuevaContrasena.tsx';
 import { PagosPendientes } from '../pantallas/PagosPendientes.tsx';
 import { RegistrarPago } from '../pantallas/RegistrarPago.tsx';
 import { RutaProtegida } from './RutaProtegida.tsx';
-import { ELEGIR_ESCUELA } from './zonas.ts';
+import { CAMBIAR_CONTRASENA, ELEGIR_ESCUELA } from './zonas.ts';
 
 /**
  * Rutas de la aplicación por zona (mapa de navegación, docs/07-pantallas/navegacion.md).
@@ -21,8 +24,9 @@ export const rutas: RouteObject[] = [
     children: [
       { path: '/ingreso', element: <Ingreso /> },
       { path: ELEGIR_ESCUELA, element: <ElegirEscuela /> },
-      { path: '/contrasena-olvidada', element: <PantallaProvisoria id="P-31" titulo="Contraseña olvidada" issue={50} /> },
-      { path: '/nueva-contrasena/:token', element: <PantallaProvisoria id="P-32" titulo="Nueva contraseña" issue={50} /> },
+      { path: CAMBIAR_CONTRASENA, element: <CambiarContrasena /> },
+      { path: '/contrasena-olvidada', element: <ContrasenaOlvidada /> },
+      { path: '/nueva-contrasena/:token', element: <NuevaContrasena /> },
       { path: '/registro', element: <PantallaProvisoria id="P-33" titulo="Registro de escuela" issue={56} /> },
       { path: '/verificacion', element: <PantallaProvisoria id="P-34" titulo="Verificación de mail" issue={56} /> },
       { path: '/:escuela/portal/ingreso', element: <IngresoPortal /> },

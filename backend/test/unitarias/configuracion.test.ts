@@ -11,6 +11,7 @@ describe('leerConfiguracion', () => {
       entorno: 'local',
       urlBaseDeDatos: 'postgresql://gestion_app:clave@localhost:5432/gestion',
       origenesPermitidos: [],
+      urlDeLaApp: 'http://localhost:5173',
     });
   });
 
@@ -18,6 +19,7 @@ describe('leerConfiguracion', () => {
     const configuracion = leerConfiguracion({
       ENTORNO: 'prueba',
       DATABASE_URL: 'postgresql://x@y/z',
+      URL_APP: 'https://app.sportgestor.com.ar',
       ORIGENES_PERMITIDOS: 'https://app.sportgestor.com.ar, http://localhost:5173',
     });
     expect(configuracion.origenesPermitidos).toEqual(['https://app.sportgestor.com.ar', 'http://localhost:5173']);
@@ -31,6 +33,24 @@ describe('leerConfiguracion', () => {
 
   it('no arranca si falta la base y dice qué falta', () => {
     expect(() => leerConfiguracion({ ENTORNO: 'local' })).toThrow(/Falta DATABASE_URL/);
+  });
+
+  const PRODUCCION = { ENTORNO: 'produccion', DATABASE_URL: 'postgresql://x@y/z', URL_APP: 'https://app.sportgestor.com.ar' };
+
+  it('lee la clave del correo, sin los espacios que hayan quedado al pegarla', () => {
+    expect(leerConfiguracion({ ...PRODUCCION, RESEND_API_KEY: ' re_clave\n' }).correo).toEqual({
+      clave: 're_clave',
+      remitente: 'SportGestor <no-responder@sportgestor.com.ar>',
+    });
+  });
+
+  it('en producción no arranca sin correo; en prueba sí, y no envía', () => {
+    expect(() => leerConfiguracion(PRODUCCION)).toThrow(/Falta RESEND_API_KEY/);
+    expect(leerConfiguracion({ ...PRODUCCION, ENTORNO: 'prueba', RESEND_API_KEY: '' }).correo).toBeUndefined();
+  });
+
+  it('fuera de desarrollo no arranca sin la dirección de la aplicación', () => {
+    expect(() => leerConfiguracion({ ...PRODUCCION, URL_APP: undefined, RESEND_API_KEY: 'x' })).toThrow(/Falta URL_APP/);
   });
 
   it('no arranca sin entorno', () => {

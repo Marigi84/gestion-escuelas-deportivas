@@ -34,6 +34,14 @@ describe('destinoSiNoPuede', () => {
     expect(inicioDe(S['admin-sin-escuela']!)).toBe('/elegir-escuela');
   });
 
+  it('con cambio de contraseña obligatorio lleva a cambiarla, aunque falte elegir la escuela', () => {
+    for (const sesion of [S.admin!, S['admin-sin-escuela']!, S.superadmin!]) {
+      const obligada = { ...sesion, debeCambiarContrasena: true };
+      expect(inicioDe(obligada)).toBe('/cambiar-contrasena');
+      expect(destinoSiNoPuede(obligada, sesion.rol === 'admin' ? 'admin' : 'plataforma')).toBe('/cambiar-contrasena');
+    }
+  });
+
   it('no mezcla escuelas: el tutor de otra escuela va al ingreso del portal de esta', () => {
     expect(destinoSiNoPuede(S['tutor-otra-escuela'], 'portal', 'rojas-fc')).toBe('/rojas-fc/portal/ingreso');
   });

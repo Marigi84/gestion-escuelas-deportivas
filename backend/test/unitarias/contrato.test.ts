@@ -14,7 +14,7 @@ describe('Contrato OpenAPI', () => {
   beforeAll(async () => {
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(CONFIGURACION)
-      .useValue({ entorno: 'prueba', urlBaseDeDatos: 'postgresql://sin-base' })
+      .useValue({ entorno: 'prueba', urlBaseDeDatos: 'postgresql://sin-base', urlDeLaApp: 'https://app.ejemplo.test' })
       .compile();
     app = modulo.createNestApplication({ logger: false });
     configurarAplicacion(app);
