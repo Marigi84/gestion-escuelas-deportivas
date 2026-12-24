@@ -9,6 +9,7 @@ import { crearContrato } from './contrato.js';
 // consulta, así que alcanza con una configuración cualquiera.
 process.env.ENTORNO = 'prueba';
 process.env.DATABASE_URL = 'postgresql://sin-base';
+process.env.URL_APP = 'https://sin-app.example';
 
 const app = await NestFactory.create(AppModule, { logger: ['error', 'warn'] });
 configurarAplicacion(app);

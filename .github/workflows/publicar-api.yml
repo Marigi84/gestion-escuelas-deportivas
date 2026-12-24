@@ -72,6 +72,18 @@ jobs:
             backend/scripts/migrar.sh --con-datos-prueba
           fi
 
+      # Antes de publicar: sin datos ficticios y con el superadministrador creado.
+      - name: Preparar la base de producción
+        if: steps.config.outputs.configurado == 'true' && env.ENTORNO_API == 'produccion'
+        env:
+          PGHOST: ${{ vars.NEON_HOST }}
+          PGDATABASE: gestion
+          PGUSER: gestion_owner
+          PGPASSWORD: ${{ secrets.DB_OWNER_PASSWORD }}
+          PGSSLMODE: require
+          SUPERADMIN_MAIL: ${{ secrets.SUPERADMIN_MAIL }}
+        run: backend/scripts/preparar-produccion.sh
+
   publicar:
     name: API en Vercel
     needs: migrar
@@ -110,14 +122,18 @@ jobs:
         env:
           DB_APP_PASSWORD: ${{ secrets.DB_APP_PASSWORD }}
           NEON_HOST: ${{ vars.NEON_HOST }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           host_pooler="${NEON_HOST/./-pooler.}"
           jq -n \
             --arg entorno "$ENTORNO_API" \
             --arg url "postgresql://gestion_app:${DB_APP_PASSWORD}@${host_pooler}/gestion?sslmode=verify-full" \
             --arg origenes "$ORIGEN_APP" \
+            --arg correo "$RESEND_API_KEY" \
             '[{key:"ENTORNO",value:$entorno},{key:"DATABASE_URL",value:$url},
-              {key:"ORIGENES_PERMITIDOS",value:$origenes}]
+              {key:"ORIGENES_PERMITIDOS",value:$origenes},
+              {key:"URL_APP",value:$origenes}]
+             + (if $correo == "" then [] else [{key:"RESEND_API_KEY",value:$correo}] end)
              | map(. + {type:"encrypted",target:["production"]})' > /tmp/variables.json
           curl -sf -o /dev/null -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
             --data @/tmp/variables.json "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/env?upsert=true&$EQUIPO"

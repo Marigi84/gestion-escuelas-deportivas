@@ -5,7 +5,7 @@ import { cerrarSesion, type ResultadoCierre } from '../sesion/cierre.ts';
 import { crearTema, variablesDelTema } from '../estilos/tema.ts';
 import { useSesion } from '../sesion/contexto.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
-import { ELEGIR_ESCUELA } from '../rutas/zonas.ts';
+import { CAMBIAR_CONTRASENA, ELEGIR_ESCUELA } from '../rutas/zonas.ts';
 import { AvisoSinCerrar } from './AvisoSinCerrar.tsx';
 import { IndicadorConexion } from './IndicadorConexion.tsx';
 import { Marco } from './Marco.tsx';
@@ -32,6 +32,7 @@ export function MarcoZona({ nombre }: { nombre: string }) {
     <>
       <span className="marco__sesion"><IconUserCircle aria-hidden="true" />{sesion.usuario}</span>
       {sesion.rol === 'admin' && sesion.puedeCambiarDeEscuela && <Link to={ELEGIR_ESCUELA}>Cambiar de escuela</Link>}
+      {sesion.rol !== 'tutor' && <Link to={CAMBIAR_CONTRASENA}>Cambiar contraseña</Link>}
       <Boton icono={<IconLogout aria-hidden="true" />} onClick={() => void alCerrarSesion()}>
         Cerrar sesión
       </Boton>

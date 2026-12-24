@@ -12,7 +12,7 @@ export class Navegador {
 
   constructor(private readonly app: INestApplication<App>) {}
 
-  async pedir(metodo: 'get' | 'post' | 'delete', ruta: string, cuerpo?: object): Promise<request.Response> {
+  async pedir(metodo: 'get' | 'post' | 'put' | 'delete', ruta: string, cuerpo?: object): Promise<request.Response> {
     const pedido = request(this.app.getHttpServer())[metodo](`/api/v1${ruta}`);
     if (metodo !== 'get') pedido.set('X-CSRF-Token', await this.tokenCsrf());
     if (this.cookies.size > 0) pedido.set('Cookie', this.encabezadoCookie());

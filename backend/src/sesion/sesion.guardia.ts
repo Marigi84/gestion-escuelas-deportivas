@@ -50,6 +50,7 @@ export class GuardiaDeSesion implements CanActivate {
     pedido.sesion = sesion;
 
     if (acceso === 'cualquier-sesion') return true;
+    if (sesion.debeCambiarContrasena) throw new AccesoDenegadoError('Antes de seguir, cambiá tu contraseña.', 'RN-47');
     if (sesion.rol !== acceso) throw new AccesoDenegadoError();
     if (acceso === 'admin' && sesion.escuelaId === null) throw new AccesoDenegadoError('Falta elegir la escuela.');
     return true;

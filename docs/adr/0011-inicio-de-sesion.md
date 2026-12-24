@@ -31,7 +31,7 @@
 ### Vencimiento y cierre
 
 - La sesión se cierra tras **30 minutos sin actividad** y dura como **máximo 8 horas**, aunque esté en uso.
-- Al dar de baja a un usuario, restablecer o cambiar su contraseña, o anonimizar su escuela, se cierran todas sus sesiones.
+- Al dar de baja a un usuario, restablecer o cambiar su contraseña, o anonimizar su escuela, se cierran todas sus sesiones. Precisado el 2026-12-24 (#50): al cambiarla la propia persona, sigue abierta la sesión donde la cambió.
 - Cerrar sesión borra la sesión del servidor y la copia de datos del dispositivo. Con pagos pendientes de sincronizar no se puede cerrar sesión hasta enviarlos ([ADR-012](0012-sincronizacion-sin-conexion.md)).
 
 ### Escuela activa
@@ -44,6 +44,7 @@
 
 - **BCrypt** con un factor de costo de al menos 10, el mismo formato que usan los datos de demostración.
 - 5 intentos fallidos bloquean el ingreso por 15 minutos (`usuario.intentos_fallidos` y `bloqueado_hasta`). El mensaje es siempre el mismo, también durante el bloqueo, para no revelar qué mails tienen cuenta (#49).
+- La contraseña nueva tiene al menos 8 caracteres, sin exigir mayúsculas ni símbolos. El enlace para restablecerla se envía 3 veces por hora como máximo a cada cuenta (#50).
 - La contraseña inicial del tutor es su DNI, con cambio obligatorio en el primer ingreso (RN-45, RN-47).
 
 ### Uso sin conexión

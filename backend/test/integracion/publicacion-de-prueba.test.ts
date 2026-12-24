@@ -19,6 +19,7 @@ describe('API publicada en el entorno de prueba', () => {
     process.env.ENTORNO = 'prueba';
     process.env.DATABASE_URL = 'postgresql://gestion_app:x@localhost:1/gestion';
     process.env.ORIGENES_PERMITIDOS = APP_WEB;
+    process.env.URL_APP = APP_WEB;
     const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = modulo.createNestApplication({ logger: false });
     configurarAplicacion(app);

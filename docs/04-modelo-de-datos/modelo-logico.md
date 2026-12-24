@@ -171,6 +171,7 @@ Enlaces para que un administrador restablezca su contraseña (RN-47) o fije la p
 |---|---|---|---|---|
 | id | bigint | No | PK | |
 | usuario_id | bigint | No | FK → usuario | |
+| tipo | varchar(20) | No | | `restablecimiento` o `invitacion` (V11) |
 | token_hash | varchar(64) | No | UK | Solo el hash del enlace, nunca el enlace |
 | creado_en | timestamptz | No | | |
 | vence_en | timestamptz | No | | 1 hora después de creado, o 48 horas si es una invitación |
@@ -682,6 +683,7 @@ erDiagram
     restablecimiento_contrasena {
         bigint id PK
         bigint usuario_id FK
+        varchar tipo
         varchar token_hash UK
         timestamptz creado_en
         timestamptz vence_en
@@ -1056,6 +1058,8 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V4 | Las [vistas](indices-vistas-transacciones.md#3-vistas). |
 | V5 a V8 | Lo que depende de la operación del sistema, en el [modelo físico](modelo-fisico.md). |
 | V9 | El código de la escuela, los enlaces para restablecer la contraseña y el origen de cada preinscripción, que pidió el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)). |
+| V10 | Las sesiones abiertas y el nombre de los administradores (#49). |
+| V11 | El tipo de cada enlace para la contraseña: restablecimiento o invitación (#50). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

@@ -216,6 +216,177 @@
         ]
       }
     },
+    "/api/v1/sesion/contrasena": {
+      "put": {
+        "operationId": "ContrasenaPropia_cambiar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioDeContrasena"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "La contraseña quedó cambiada."
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ContrasenaPropia"
+        ]
+      }
+    },
+    "/api/v1/publico/restablecimientos-contrasena": {
+      "post": {
+        "operationId": "Restablecimientos_pedir",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeEnlace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Si el mail tiene una cuenta, se le envió un enlace que vence en 1 hora."
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Restablecimientos"
+        ]
+      }
+    },
+    "/api/v1/publico/restablecimientos-contrasena/{token}": {
+      "put": {
+        "operationId": "Restablecimientos_usar",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContrasenaNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "La contraseña quedó cambiada y el enlace ya no sirve."
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Restablecimientos"
+        ]
+      }
+    },
     "/api/v1/pagos": {
       "post": {
         "operationId": "Pagos_registrar",
@@ -527,6 +698,52 @@
         },
         "required": [
           "escuelas"
+        ],
+        "additionalProperties": false
+      },
+      "CambioDeContrasena": {
+        "type": "object",
+        "properties": {
+          "actual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "nueva": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "actual",
+          "nueva"
+        ],
+        "additionalProperties": false
+      },
+      "PedidoDeEnlace": {
+        "type": "object",
+        "properties": {
+          "mail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "mail"
+        ],
+        "additionalProperties": false
+      },
+      "ContrasenaNueva": {
+        "type": "object",
+        "properties": {
+          "contrasena": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "contrasena"
         ],
         "additionalProperties": false
       },

@@ -11,7 +11,7 @@ describe('Acceso a la base como gestion_app', () => {
 
   beforeAll(async () => {
     base = await levantarBase();
-    baseDeDatos = new BaseDeDatos({ entorno: 'prueba', urlBaseDeDatos: base.urlApp });
+    baseDeDatos = new BaseDeDatos({ entorno: 'prueba', urlBaseDeDatos: base.urlApp, urlDeLaApp: 'https://app.ejemplo.test' });
   });
 
   afterAll(async () => {

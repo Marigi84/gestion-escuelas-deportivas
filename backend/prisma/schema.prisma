@@ -554,6 +554,7 @@ model restablecimiento_contrasena {
   creado_en  DateTime  @default(now()) @db.Timestamptz(6)
   vence_en   DateTime  @db.Timestamptz(6)
   usado_en   DateTime? @db.Timestamptz(6)
+  tipo       String    @db.VarChar(20)
   usuario    usuario   @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([usuario_id], map: "restablecimiento_usuario_ix")

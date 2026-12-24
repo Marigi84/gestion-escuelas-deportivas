@@ -41,7 +41,7 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
   let alumnosEscuela2: bigint[];
 
   const crearServicio = (tamanoDelGrupo?: number): { baseDeDatos: BaseDeDatos; servicio: PagosService } => {
-    const bd = new BaseDeDatos({ entorno: 'prueba', urlBaseDeDatos: base.urlApp }, tamanoDelGrupo);
+    const bd = new BaseDeDatos({ entorno: 'prueba', urlBaseDeDatos: base.urlApp, urlDeLaApp: 'https://app.ejemplo.test' }, tamanoDelGrupo);
     const reloj = new RelojDeNegocio();
     return { baseDeDatos: bd, servicio: new PagosService(bd, reloj, new AuditoriaService(reloj)) };
   };
@@ -316,6 +316,7 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
     beforeAll(async () => {
       process.env.ENTORNO = 'prueba';
       process.env.DATABASE_URL = base.urlApp;
+      process.env.URL_APP = 'https://app.ejemplo.test';
       const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
       app = modulo.createNestApplication({ logger: false });
       configurarAplicacion(app);

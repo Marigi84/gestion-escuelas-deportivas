@@ -3,13 +3,9 @@ import { compare } from 'bcryptjs';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
 import { BaseDeDatos, type Transaccion } from '../comun/base-de-datos.js';
 import { AccesoDenegadoError, NoAutenticadoError, NoEncontradoError } from '../comun/errores.js';
-import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
+import { IntentosService } from './intentos.service.js';
 import type { SesionActual } from './sesion.esquemas.js';
 import { type Rol, type Sesion, SesionesService } from './sesiones.service.js';
-
-/** RN-46: 5 intentos fallidos bloquean el ingreso por 15 minutos. */
-const INTENTOS_MAXIMOS = 5;
-const BLOQUEO = 15 * 60_000;
 
 /**
  * El mismo mensaje si el mail no existe, si la contraseña está mal o si el ingreso está bloqueado: así no se puede
@@ -38,7 +34,7 @@ export class IngresoService {
     private readonly baseDeDatos: BaseDeDatos,
     private readonly sesiones: SesionesService,
     private readonly auditoria: AuditoriaService,
-    private readonly reloj: RelojDeNegocio,
+    private readonly intentos: IntentosService,
   ) {}
 
   /**
@@ -52,10 +48,10 @@ export class IngresoService {
     const coincide = await compare(contrasena, usuario?.contrasena_hash ?? HASH_SIN_USUARIO);
     if (!usuario) throw new NoAutenticadoError(INGRESO_RECHAZADO);
     if (!coincide) {
-      await this.anotarIntentoFallido(usuario.id);
+      await this.intentos.anotarFallido(usuario.id);
       throw new NoAutenticadoError(INGRESO_RECHAZADO);
     }
-    const cuenta = await this.ponerEnCeroLosIntentos(usuario.id);
+    const cuenta = await this.intentos.ponerEnCero(usuario.id);
     if (!cuenta) throw new NoAutenticadoError(INGRESO_RECHAZADO);
 
     // Desde acá ya demostró que la cuenta es suya, así que se le puede decir qué pasa.
@@ -155,36 +151,5 @@ export class IngresoService {
       orderBy: { escuela: { nombre: 'asc' } },
     });
     return vinculos.map((vinculo) => vinculo.escuela);
-  }
-
-  /** En una sola sentencia, para que dos intentos a la vez se cuenten los dos. Con el ingreso bloqueado no suma. */
-  private async anotarIntentoFallido(usuarioId: bigint): Promise<void> {
-    const ahora = this.reloj.ahora();
-    const hasta = new Date(ahora.getTime() + BLOQUEO);
-    await this.baseDeDatos.$transaction(async (tx) => {
-      // Un bloqueo que ya terminó deja `bloqueado_hasta` en el pasado: la cuenta empieza de nuevo.
-      const [fila] = await tx.$queryRaw<{ bloqueado: boolean }[]>`
-        update usuario u set intentos_fallidos = n.intentos,
-          bloqueado_hasta = case when n.intentos >= ${INTENTOS_MAXIMOS} then ${hasta}::timestamptz end
-        from (select id, case when bloqueado_hasta is null then intentos_fallidos + 1 else 1 end as intentos
-              from usuario where id = ${usuarioId} and (bloqueado_hasta is null or bloqueado_hasta <= ${ahora}::timestamptz)
-              for update) n
-        where u.id = n.id
-        returning u.bloqueado_hasta is not null as bloqueado`;
-      if (fila?.bloqueado) {
-        await this.auditoria.registrar(tx, { usuarioId, escuelaId: null }, { entidad: 'usuario', entidadId: usuarioId, accion: 'bloquear_ingreso' });
-      }
-    });
-  }
-
-  /** Con la contraseña correcta el contador vuelve a cero, salvo que el ingreso esté bloqueado: ahí no devuelve nada. */
-  private async ponerEnCeroLosIntentos(
-    usuarioId: bigint,
-  ): Promise<{ estado: string; mail_verificado: boolean; es_superadmin: boolean } | undefined> {
-    const [cuenta] = await this.baseDeDatos.$queryRaw<{ estado: string; mail_verificado: boolean; es_superadmin: boolean }[]>`
-      update usuario set intentos_fallidos = 0, bloqueado_hasta = null
-      where id = ${usuarioId} and (bloqueado_hasta is null or bloqueado_hasta <= ${this.reloj.ahora()}::timestamptz)
-      returning estado, mail_verificado, es_superadmin`;
-    return cuenta;
   }
 }
