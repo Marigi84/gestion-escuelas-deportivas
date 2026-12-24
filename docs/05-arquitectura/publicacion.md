@@ -33,13 +33,13 @@ Hasta pasar a producción, lo publicado es un **entorno de prueba**: la API corr
 Se hace una sola vez, con el inicio de sesión ya publicado (#50). La base de prueba no se toca: queda en su proyecto de Neon por si hace falta volver.
 
 1. **Base limpia.** En Neon, crear el proyecto `sportgestor-produccion` (PostgreSQL 16, AWS San Pablo) con la base `gestion` y el dueño `gestion_owner`.
-2. **Secretos y variables de GitHub.** Reemplazar `NEON_URL_ADMIN`, `DB_OWNER_PASSWORD` y `NEON_HOST` por los del proyecto nuevo, y `DB_APP_PASSWORD` por una contraseña nueva. Agregar `SUPERADMIN_MAIL`. Verificar que esté `RESEND_API_KEY`.
-3. **Usuarios de la base.** Correr a mano "Preparar la publicación de la API".
-4. **Cambiar el entorno.** Crear la variable `ENTORNO_API` con el valor `produccion` y correr a mano "Publicar la API". Flyway aplica solo las migraciones, sin `V100`. Después `backend/scripts/preparar-produccion.sh` comprueba que no haya datos ficticios y crea el superadministrador, sin contraseña.
+2. **Cambiar el entorno, antes que los secretos.** Crear la variable de GitHub `ENTORNO_API` con el valor `produccion`. En el orden inverso, una publicación automática cargaría los datos ficticios en la base nueva.
+3. **Secretos y variables de GitHub.** Reemplazar `NEON_URL_ADMIN`, `DB_OWNER_PASSWORD` y `NEON_HOST` por los del proyecto nuevo, y `DB_APP_PASSWORD` por una contraseña nueva. Agregar `SUPERADMIN_MAIL`. Verificar que esté `RESEND_API_KEY`. Después, correr a mano "Preparar la publicación de la API", que crea los usuarios de la base.
+4. **Publicar.** Correr a mano "Publicar la API". Flyway aplica solo las migraciones, sin `V100`. Después `backend/scripts/preparar-produccion.sh` comprueba que no haya datos ficticios y crea el superadministrador, sin contraseña.
 5. **Primera contraseña.** En `https://app.sportgestor.com.ar`, el superadministrador entra a "Olvidé mi contraseña", recibe el enlace por mail y elige la suya.
 6. **Respaldo.** Correr a mano "Respaldar la base" y después "Restauración de prueba": desde acá las copias son de la base de producción.
 
-Para volver a la base de prueba, restaurar los valores anteriores y borrar `ENTORNO_API`.
+Para volver a la base de prueba, restaurar primero los valores anteriores y recién después borrar `ENTORNO_API`.
 
 ## Secretos y variables
 
