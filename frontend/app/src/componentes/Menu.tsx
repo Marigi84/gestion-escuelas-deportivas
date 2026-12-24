@@ -9,6 +9,10 @@ interface PropsMenu {
   enLinea: boolean;
 }
 
+/** Opciones que siguen marcadas en las pantallas de adentro: las pestañas de la configuración. */
+const CON_SUBPANTALLAS = ['/configuracion'];
+const esLaActual = (ruta: string, pathname: string) => pathname === ruta || (CON_SUBPANTALLAS.includes(ruta) && pathname.startsWith(`${ruta}/`));
+
 export function Menu({ menu, enLinea }: PropsMenu) {
   return (
     <nav className="menu" aria-label={menu.nombre}>
@@ -31,7 +35,7 @@ export function Menu({ menu, enLinea }: PropsMenu) {
 function Opcion({ opcion, enLinea, icono }: { opcion: OpcionDeMenu; enLinea: boolean; icono?: ReactNode }) {
   if (!enLinea && !opcion.sinConexion) return <Apagada icono={icono}>{opcion.texto}</Apagada>;
   return (
-    <NavLink to={opcion.ruta} end className="menu__opcion">
+    <NavLink to={opcion.ruta} end={!CON_SUBPANTALLAS.includes(opcion.ruta)} className="menu__opcion">
       {icono}
       {opcion.texto}
     </NavLink>
@@ -53,7 +57,7 @@ function Grupo({ grupo, enLinea }: { grupo: GrupoDeMenu; enLinea: boolean }) {
   const { pathname } = useLocation();
   const id = useId();
   const [elegido, setElegido] = useState<boolean | null>(null);
-  const contieneLaActual = grupo.opciones.some((o) => o.ruta === pathname);
+  const contieneLaActual = grupo.opciones.some((o) => esLaActual(o.ruta, pathname));
   const abierto = elegido ?? (contieneLaActual || grupo.texto === 'Cobros');
   const icono = <grupo.icono aria-hidden="true" />;
 

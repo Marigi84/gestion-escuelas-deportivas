@@ -11,11 +11,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Dos envíos a la vez del mismo pago podían responder un error en lugar de registrarlo una sola vez: el choque podía saltar en el segundo índice único de `operacion`.
 
 ### Cambiado
+- El logo de la escuela se guarda en un depósito privado, lo sirve la API y admite hasta 2 MB (ADR-013). Las reglas de cobro se guardan juntas en `PUT /escuela/cobro`, que reemplaza a `PUT /escuela/recargos`.
 - El esqueleto del backend pasa de Spring Boot a NestJS con Prisma: salud de la API, errores en Problem Details, hora de Argentina y acceso a la base con la escuela fijada en cada transacción. Las migraciones se mudan a `backend/db` y se aplican con Flyway por línea de comandos; el esquema de Prisma se lee de la base y la integración continua verifica que coincida. Docker Compose ya no corre el backend, y el check `Backend - imagen sin privilegios` se reemplaza por `Backend - migraciones, esquema de Prisma y dependencias`.
 - El backend pasa de Spring Boot a NestJS con Prisma, desplegado en Vercel (ADR-016). Se mantienen las sesiones en el servidor, la seguridad por filas y las migraciones SQL con Flyway. Se actualizan la arquitectura, los proveedores, el plan de pruebas, los riesgos (R-13 cerrado, R-18 y R-19 nuevos), la EDT y las estimaciones.
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Alta de escuelas desde la plataforma (#55): listado con filtro por estado, escuela nueva con su primer administrador, que recibe una invitación de 48 horas, edición, baja con cierre de sesiones y reactivación dentro de los 6 meses.
+- Reglas de cobro, disciplinas y formas de pago de cada escuela (#54), con los catálogos de la plataforma cargados por una migración repetible.
+- Datos, colores y escudo de la escuela (#53): la aplicación toma el color y el escudo apenas se guardan.
 - Contraseña olvidada y cambio de contraseña (#50): enlace por mail que vence en 1 hora y sirve una sola vez, cambio voluntario y obligatorio, cierre de las otras sesiones y límite de 3 envíos por hora. Los mails salen con Resend. La publicación en producción exige una base sin datos ficticios y crea el superadministrador, que elige su contraseña con el enlace.
 - Inicio de sesión de administradores y superadministradores (#49): ingreso con mail y contraseña, bloqueo de 15 minutos tras 5 intentos fallidos, elección y cambio de escuela, sesión en el servidor que vence a los 30 minutos sin actividad y a las 8 horas, y control de acceso en todos los endpoints. Se elimina la sesión de demostración.
 - Menú completo por rol y barra superior (#41): grupos desplegables, menú con botón en el celular, opciones apagadas sin conexión, y el color de la escuela, que ahora devuelve `GET /sesion`.

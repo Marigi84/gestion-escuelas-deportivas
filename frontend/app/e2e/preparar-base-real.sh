@@ -37,7 +37,7 @@ docker exec "$CONTENEDOR" psql -q -v ON_ERROR_STOP=1 -U postgres -d gestion \
   -v base=gestion -v clave_owner="$CLAVE_OWNER" -v clave_app="$CLAVE_APP" -f /tmp/crear-usuarios.sql
 
 archivos="$(cd "$BACKEND/db/migraciones" && ls V*.sql | sort -V | sed "s|^|$BACKEND/db/migraciones/|")"
-archivos="$archivos"$'\n'"$BACKEND/db/datos-prueba/V100__datos_ficticios.sql"
+archivos="$archivos"$'\n'"$BACKEND/db/datos-prueba/V100__datos_ficticios.sql"$'\n'"$(ls "$BACKEND"/db/migraciones/R__*.sql)"
 for archivo in $archivos; do
   docker cp "$archivo" "$CONTENEDOR:/tmp/migracion.sql"
   docker exec -e PGPASSWORD="$CLAVE_OWNER" "$CONTENEDOR" psql -q -v ON_ERROR_STOP=1 --single-transaction \

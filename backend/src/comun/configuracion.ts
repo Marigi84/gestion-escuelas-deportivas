@@ -3,6 +3,9 @@ import { z } from 'zod';
 /** Token de inyección de la configuración. */
 export const CONFIGURACION = Symbol('CONFIGURACION');
 
+/** Un valor vacío, como el de un secreto sin cargar en GitHub, es lo mismo que no tenerlo. */
+const opcional = z.string().optional().transform((texto) => texto?.trim() || undefined);
+
 const esquema = z.object({
   ENTORNO: z.enum(['local', 'prueba', 'produccion'], {
     error: 'ENTORNO tiene que ser local, prueba o produccion.',
@@ -16,13 +19,27 @@ const esquema = z.object({
     .transform((texto) => (texto ?? '').split(',').map((origen) => origen.trim()).filter((origen) => origen !== ''))
     .pipe(z.array(z.url({ error: 'ORIGENES_PERMITIDOS tiene que ser una lista de direcciones separadas por comas.' }))),
   URL_APP: z.url({ error: 'URL_APP tiene que ser la dirección de la aplicación web, por ejemplo https://app.sportgestor.com.ar.' }).optional(),
-  RESEND_API_KEY: z.string().optional().transform((clave) => clave?.trim() || undefined),
+  RESEND_API_KEY: opcional,
   CORREO_REMITENTE: z.string().default('SportGestor <no-responder@sportgestor.com.ar>'),
+  ARCHIVOS_ENDPOINT: opcional.pipe(z.url({ error: 'ARCHIVOS_ENDPOINT tiene que ser una dirección, con https://.' }).optional()),
+  ARCHIVOS_DEPOSITO: opcional,
+  ARCHIVOS_CLAVE_ID: opcional,
+  ARCHIVOS_CLAVE: opcional,
 }).refine((datos) => datos.ENTORNO === 'local' || datos.URL_APP !== undefined, {
   error: 'Falta URL_APP: la dirección de la aplicación web, para los enlaces de los mails.',
 }).refine((datos) => datos.ENTORNO !== 'produccion' || datos.RESEND_API_KEY !== undefined, {
   error: 'Falta RESEND_API_KEY: en producción hay que poder enviar los enlaces para la contraseña.',
+}).refine((datos) => new Set([datos.ARCHIVOS_ENDPOINT, datos.ARCHIVOS_DEPOSITO, datos.ARCHIVOS_CLAVE_ID, datos.ARCHIVOS_CLAVE].map((dato) => dato === undefined)).size === 1, {
+  error: 'ARCHIVOS_ENDPOINT, ARCHIVOS_DEPOSITO, ARCHIVOS_CLAVE_ID y ARCHIVOS_CLAVE van las cuatro o ninguna.',
 });
+
+/** Almacenamiento de archivos compatible con S3 (ADR-013): Backblaze B2, o SeaweedFS en desarrollo. */
+export interface ConfiguracionDeArchivos {
+  endpoint: string;
+  deposito: string;
+  claveId: string;
+  clave: string;
+}
 
 export interface Configuracion {
   entorno: 'local' | 'prueba' | 'produccion';
@@ -37,6 +54,8 @@ export interface Configuracion {
   urlDeLaApp: string;
   /** Servicio de correo (Resend). Sin esto no se envía nada; en desarrollo, el mail se muestra en la consola. */
   correo?: { clave: string; remitente: string };
+  /** Sin esto no se pueden cargar archivos; el resto funciona igual. */
+  archivos?: ConfiguracionDeArchivos;
 }
 
 /**
@@ -56,5 +75,8 @@ export function leerConfiguracion(entorno: NodeJS.ProcessEnv): Configuracion {
     origenesPermitidos: datos.ORIGENES_PERMITIDOS,
     urlDeLaApp: datos.URL_APP ?? 'http://localhost:5173',
     ...(datos.RESEND_API_KEY === undefined ? {} : { correo: { clave: datos.RESEND_API_KEY, remitente: datos.CORREO_REMITENTE } }),
+    ...(datos.ARCHIVOS_ENDPOINT && datos.ARCHIVOS_DEPOSITO && datos.ARCHIVOS_CLAVE_ID && datos.ARCHIVOS_CLAVE
+      ? { archivos: { endpoint: datos.ARCHIVOS_ENDPOINT, deposito: datos.ARCHIVOS_DEPOSITO, claveId: datos.ARCHIVOS_CLAVE_ID, clave: datos.ARCHIVOS_CLAVE } }
+      : {}),
   };
 }

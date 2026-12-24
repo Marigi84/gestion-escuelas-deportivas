@@ -3,12 +3,18 @@ import { MarcoAbierto, MarcoZona } from '../componentes/MarcoZona.tsx';
 import { Cargando } from '../componentes/ui/Estados.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
 import { CambiarContrasena } from '../pantallas/CambiarContrasena.tsx';
+import { Cobro } from '../pantallas/configuracion/Cobro.tsx';
+import { Configuracion } from '../pantallas/configuracion/Configuracion.tsx';
+import { DatosDeEscuela } from '../pantallas/configuracion/DatosDeEscuela.tsx';
+import { Disciplinas } from '../pantallas/configuracion/Disciplinas.tsx';
 import { ContrasenaOlvidada } from '../pantallas/ContrasenaOlvidada.tsx';
 import { ElegirEscuela } from '../pantallas/ElegirEscuela.tsx';
 import { Ingreso, IngresoPortal } from '../pantallas/Ingreso.tsx';
 import { NoEncontrada } from '../pantallas/NoEncontrada.tsx';
 import { NuevaContrasena } from '../pantallas/NuevaContrasena.tsx';
 import { PagosPendientes } from '../pantallas/PagosPendientes.tsx';
+import { DetalleDeEscuela } from '../pantallas/plataforma/DetalleDeEscuela.tsx';
+import { Escuelas } from '../pantallas/plataforma/Escuelas.tsx';
 import { RegistrarPago } from '../pantallas/RegistrarPago.tsx';
 import { RutaProtegida } from './RutaProtegida.tsx';
 import { CAMBIAR_CONTRASENA, ELEGIR_ESCUELA } from './zonas.ts';
@@ -53,7 +59,15 @@ export const rutas: RouteObject[] = [
           { path: '/cobros/recibos', element: <PantallaProvisoria id="P-17" titulo="Recibos" issue={74} /> },
           { path: '/cobros/devoluciones', element: <PantallaProvisoria id="P-18" titulo="Devoluciones" issue={76} /> },
           { path: '/reportes', element: <PantallaProvisoria id="P-19" titulo="Reportes" issue={81} /> },
-          { path: '/configuracion', element: <PantallaProvisoria id="P-20" titulo="Configuración de la escuela" issue={53} /> },
+          {
+            path: '/configuracion',
+            element: <Configuracion />,
+            children: [
+              { index: true, element: <DatosDeEscuela /> },
+              { path: 'cobro', element: <Cobro /> },
+              { path: 'disciplinas', element: <Disciplinas /> },
+            ],
+          },
           { path: '/administradores', element: <PantallaProvisoria id="P-21" titulo="Administradores" issue={51} /> },
         ],
       },
@@ -82,7 +96,8 @@ export const rutas: RouteObject[] = [
       {
         element: <MarcoZona nombre="Superadministración" />,
         children: [
-          { index: true, element: <PantallaProvisoria id="P-27" titulo="Escuelas" issue={55} /> },
+          { index: true, element: <Escuelas /> },
+          { path: 'escuelas/:id', element: <DetalleDeEscuela /> },
           { path: 'accesos-soporte', element: <PantallaProvisoria id="P-29" titulo="Accesos en modo soporte" issue={52} /> },
         ],
       },

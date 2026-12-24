@@ -43,9 +43,12 @@ export async function levantarBase(): Promise<BaseDePrueba> {
     `postgresql://${usuario}:${clave}@${contenedor.getHost()}:${contenedor.getPort()}/gestion`;
   const urlDueno = url('gestion_owner', CLAVE_DUENO);
 
+  const migraciones = readdirSync(join(DB, 'migraciones'));
   const archivos = [
-    ...readdirSync(join(DB, 'migraciones')).sort(porVersion).map((f) => join(DB, 'migraciones', f)),
+    ...migraciones.filter((f) => f.startsWith('V')).sort(porVersion).map((f) => join(DB, 'migraciones', f)),
     join(DB, 'datos-prueba', 'V100__datos_ficticios.sql'),
+    // Las repetibles van al final, como en Flyway.
+    ...migraciones.filter((f) => f.startsWith('R')).sort().map((f) => join(DB, 'migraciones', f)),
   ];
   const dueno = new Client({ connectionString: urlDueno });
   await dueno.connect();

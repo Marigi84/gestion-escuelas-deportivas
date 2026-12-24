@@ -16,9 +16,9 @@ Reglas que valen para todos los endpoints:
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
 | GET | `/escuela` | Devuelve los datos y la configuración de la escuela activa: nombre, colores, contacto, día de vencimiento sugerido y descuento por hermanos. | Admin | CU-21, RN-05, RN-06 |
-| PUT | `/escuela` | Modifica los datos y la configuración de la escuela activa. | Admin | CU-21, RN-05, RN-06, RN-40 |
-| PUT | `/escuela/logo` | Sube o reemplaza el logo (multipart, hasta 5 MB). | Admin | CU-21, ADR-013 |
-| PUT | `/escuela/recargos` | Define los escalones de recargo sugeridos (uno o dos, con porcentaje y fecha de aplicación). | Admin | CU-21, RN-08, RN-09 |
+| PUT | `/escuela` | Modifica el nombre, los colores y el contacto de la escuela activa. | Admin | CU-21, RN-40 |
+| PUT | `/escuela/logo` | Sube o reemplaza el escudo (multipart, campo `archivo`, JPG o PNG de hasta 2 MB). | Admin | CU-21, ADR-013 |
+| PUT | `/escuela/cobro` | Define juntas las reglas de cobro sugeridas: día de vencimiento, descuento por hermanos y los escalones de recargo (uno o dos, con porcentaje y fecha de aplicación). | Admin | CU-21, RN-05, RN-06, RN-08, RN-09 |
 | GET | `/disciplinas` | Lista el catálogo de disciplinas de la plataforma. | Admin | CU-21, ADR-004 |
 | PUT | `/escuela/disciplinas` | Define las disciplinas que ofrece la escuela. | Admin | CU-21, ADR-004 |
 | GET | `/formas-pago` | Lista las formas de pago de la escuela, con su estado habilitada o no. | Admin | CU-21, RN-11 |
@@ -201,10 +201,11 @@ No tiene endpoints en la v1.0. Los demás módulos escriben en la auditoría com
 
 ## 12. Sitio público
 
-El contenido del sitio (categorías y horarios, galería, novedades, actividades especiales) se edita aparte de la gestión y no usa estos endpoints. La zona pública ofrece solo los datos básicos de la escuela. El logo se sirve por su propia dirección, sin sesión (ADR-013).
+El contenido del sitio (categorías y horarios, galería, novedades, actividades especiales) se edita aparte de la gestión y no usa estos endpoints. La zona pública ofrece solo los datos básicos de la escuela. El escudo se sirve por su propia dirección, sin sesión (ADR-013).
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
+| GET | `/publico/escudos/{escuela}/{archivo}` | Devuelve la imagen del escudo de una escuela. La dirección cambia con cada escudo nuevo, así que el navegador puede guardarla. | Público | ADR-013 |
 | GET | `/publico/{escuela}` | Devuelve los datos públicos de la escuela: nombre, logo, colores, contacto y disciplinas. | Público | RFP-01, RFP-04 |
 
 ## 13. Mensajes
@@ -260,7 +261,7 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-18 | Compartir un recibo por WhatsApp | `GET /recibos/{id}/pdf` (el chat lo abre la aplicación) |
 | CU-19 | Ver el dashboard | `GET /dashboard`, `GET /reportes/deudores`, `GET /reportes/recaudacion` |
 | CU-20 | Sacar listados y reportes | `GET /reportes/alumnos-por-categoria`, `GET /reportes/deudores`, `GET /reportes/recaudacion`, `GET /reportes/altas-y-bajas`, `GET /categorias` |
-| CU-21 | Gestionar otros administradores y la configuración de la escuela | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/invitacion`, `POST /administradores/{id}/baja`, `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/recargos`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` |
+| CU-21 | Gestionar otros administradores y la configuración de la escuela | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/invitacion`, `POST /administradores/{id}/baja`, `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/cobro`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` |
 | CU-22 | Registrar o crear una escuela | `POST /publico/escuelas`, `POST /publico/verificaciones-mail`, `POST /plataforma/escuelas/{id}/exportacion`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
 | CU-23 | Entrar a una escuela en modo soporte | `POST /plataforma/escuelas/{id}/soporte`, `DELETE /plataforma/escuelas/{id}/soporte`, `GET /plataforma/accesos-soporte` |
 | CU-24 | Aplicar recargos al vencer una cuota | Sin endpoint: tarea programada |

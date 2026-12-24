@@ -7,6 +7,7 @@ import {
   NoAutenticadoError,
   NoEncontradoError,
   ReglaDeNegocioError,
+  ServicioNoDisponibleError,
   TokenCsrfError,
 } from './errores.js';
 
@@ -18,6 +19,7 @@ const TITULOS: Record<number, string> = {
   405: 'Método no permitido',
   406: 'Formato no aceptable',
   409: 'Conflicto',
+  413: 'Archivo demasiado grande',
   415: 'Tipo de contenido no soportado',
   422: 'Regla de negocio no cumplida',
   500: 'Error interno',
@@ -81,6 +83,9 @@ export class FiltroDeErrores implements ExceptionFilter {
     }
     if (error instanceof NoEncontradoError) {
       return problema(404, error.message);
+    }
+    if (error instanceof ServicioNoDisponibleError) {
+      return problema(503, error.message);
     }
     if (error instanceof HttpException) {
       const status = error.getStatus();

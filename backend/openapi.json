@@ -17,7 +17,7 @@
             }
           },
           "503": {
-            "description": "La base de datos no responde.",
+            "description": "La base de datos u otro servicio no responde.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -387,6 +387,1001 @@
         ]
       }
     },
+    "/api/v1/escuela": {
+      "get": {
+        "operationId": "Escuela_consultar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Los datos y la configuración de la escuela activa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Escuela"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      },
+      "put": {
+        "operationId": "Escuela_modificarDatos",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatosDeEscuela"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La escuela con los cambios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Escuela"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/escuela/cobro": {
+      "put": {
+        "operationId": "Escuela_modificarCobro",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReglasDeCobro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La escuela con los cambios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Escuela"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/escuela/logo": {
+      "put": {
+        "operationId": "Escuela_cambiarEscudo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "archivo"
+                ],
+                "properties": {
+                  "archivo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La dirección del escudo nuevo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Escudo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El archivo es demasiado grande.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "La base de datos u otro servicio no responde.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/disciplinas": {
+      "get": {
+        "operationId": "Escuela_disciplinas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "El catálogo de la plataforma, con las que ofrece la escuela.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disciplinas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/escuela/disciplinas": {
+      "put": {
+        "operationId": "Escuela_elegirDisciplinas",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisciplinasElegidas"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El catálogo con los cambios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disciplinas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/formas-pago": {
+      "get": {
+        "operationId": "Escuela_formasDePago",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "El catálogo de la plataforma, con las que acepta la escuela.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormasDePago"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/formas-pago/{id}": {
+      "put": {
+        "operationId": "Escuela_habilitarFormaDePago",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Habilitacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Las formas de pago con los cambios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormasDePago"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuela"
+        ]
+      }
+    },
+    "/api/v1/publico/escudos/{escuela}/{archivo}": {
+      "get": {
+        "operationId": "Escudos_ver",
+        "parameters": [
+          {
+            "name": "escuela",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archivo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La imagen.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escudos"
+        ]
+      }
+    },
+    "/api/v1/plataforma/escuelas": {
+      "get": {
+        "operationId": "Escuelas_listar",
+        "parameters": [
+          {
+            "name": "pagina",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "tamano",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "estado",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "activa",
+                "baja"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Las escuelas, por nombre.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListadoDeEscuelas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuelas"
+        ]
+      },
+      "post": {
+        "operationId": "Escuelas_crear",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscuelaNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "La escuela creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscuelaCreada"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuelas"
+        ]
+      }
+    },
+    "/api/v1/plataforma/escuelas/{id}": {
+      "get": {
+        "operationId": "Escuelas_consultar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los datos de la escuela.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalleDeEscuela"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuelas"
+        ]
+      },
+      "put": {
+        "operationId": "Escuelas_modificar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiosDeEscuela"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La escuela con los cambios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalleDeEscuela"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuelas"
+        ]
+      }
+    },
+    "/api/v1/plataforma/escuelas/{id}/baja": {
+      "post": {
+        "operationId": "Escuelas_darDeBaja",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La escuela dada de baja, con la fecha límite para reactivarla.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalleDeEscuela"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuelas"
+        ]
+      }
+    },
+    "/api/v1/plataforma/escuelas/{id}/reactivacion": {
+      "post": {
+        "operationId": "Escuelas_reactivar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La escuela activa otra vez, con sus datos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalleDeEscuela"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Escuelas"
+        ]
+      }
+    },
     "/api/v1/pagos": {
       "post": {
         "operationId": "Pagos_registrar",
@@ -643,7 +1638,7 @@
               },
               "escudo": {
                 "nullable": true,
-                "description": "Dirección de la imagen del escudo. Nulo: la escuela no lo cargó.",
+                "description": "Dirección de la imagen del escudo, dentro de la API. Nulo: la escuela no lo cargó.",
                 "type": "string"
               }
             },
@@ -744,6 +1739,533 @@
         },
         "required": [
           "contrasena"
+        ],
+        "additionalProperties": false
+      },
+      "Escuela": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "description": "Va en la dirección del portal y del sitio. No cambia."
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "telefono": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "direccion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "colorPrimario": {
+            "nullable": true,
+            "type": "string"
+          },
+          "colorSecundario": {
+            "nullable": true,
+            "type": "string"
+          },
+          "escudo": {
+            "nullable": true,
+            "description": "Dirección de la imagen, dentro de la API.",
+            "type": "string"
+          },
+          "diaVencimiento": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "descuentoHermanos": {
+            "type": "number"
+          },
+          "recargos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "porcentaje": {
+                  "type": "number"
+                },
+                "dia": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "porcentaje",
+                "dia"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "telefono",
+          "mail",
+          "direccion",
+          "colorPrimario",
+          "colorSecundario",
+          "escudo",
+          "diaVencimiento",
+          "descuentoHermanos",
+          "recargos"
+        ],
+        "additionalProperties": false
+      },
+      "DatosDeEscuela": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "telefono": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "mail": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 120
+          },
+          "direccion": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "colorPrimario": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "colorSecundario": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        },
+        "required": [
+          "nombre",
+          "telefono",
+          "mail",
+          "direccion",
+          "colorPrimario",
+          "colorSecundario"
+        ],
+        "additionalProperties": false
+      },
+      "ReglasDeCobro": {
+        "type": "object",
+        "properties": {
+          "diaVencimiento": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "descuentoHermanos": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 0.01
+          },
+          "recargos": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "porcentaje": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 100,
+                  "multipleOf": 0.01
+                },
+                "dia": {
+                  "nullable": true,
+                  "description": "Desde qué día del mes se aplica. Nulo: al vencer, el día siguiente al vencimiento.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                }
+              },
+              "required": [
+                "porcentaje",
+                "dia"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Uno o dos escalones, en orden."
+          }
+        },
+        "required": [
+          "diaVencimiento",
+          "descuentoHermanos",
+          "recargos"
+        ],
+        "additionalProperties": false
+      },
+      "Escudo": {
+        "type": "object",
+        "properties": {
+          "escudo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "escudo"
+        ],
+        "additionalProperties": false
+      },
+      "Disciplinas": {
+        "type": "object",
+        "properties": {
+          "disciplinas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "ofrecida": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "nombre",
+                "ofrecida"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "disciplinas"
+        ],
+        "additionalProperties": false
+      },
+      "DisciplinasElegidas": {
+        "type": "object",
+        "properties": {
+          "disciplinas": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "disciplinas"
+        ],
+        "additionalProperties": false
+      },
+      "FormasDePago": {
+        "type": "object",
+        "properties": {
+          "formasPago": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "habilitada": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "nombre",
+                "habilitada"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "formasPago"
+        ],
+        "additionalProperties": false
+      },
+      "Habilitacion": {
+        "type": "object",
+        "properties": {
+          "habilitada": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "habilitada"
+        ],
+        "additionalProperties": false
+      },
+      "ListadoDeEscuelas": {
+        "type": "object",
+        "properties": {
+          "datos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "codigo": {
+                  "type": "string"
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "activa",
+                    "baja"
+                  ]
+                },
+                "fechaAlta": {
+                  "type": "string",
+                  "description": "AAAA-MM-DD."
+                },
+                "fechaBaja": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "fechaLimite": {
+                  "nullable": true,
+                  "description": "Dada de baja, el día en que termina el plazo de 6 meses para reactivarla (RN-42).",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "codigo",
+                "nombre",
+                "estado",
+                "fechaAlta",
+                "fechaBaja",
+                "fechaLimite"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "tamano": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "datos",
+          "pagina",
+          "tamano",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "EscuelaNueva": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "codigo": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Va en la dirección del portal y del sitio de la escuela. No se puede cambiar después."
+          },
+          "administrador": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "apellido": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "mail": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "nombre",
+              "apellido",
+              "mail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "nombre",
+          "codigo",
+          "administrador"
+        ],
+        "additionalProperties": false
+      },
+      "EscuelaCreada": {
+        "type": "object",
+        "properties": {
+          "escuela": {
+            "$ref": "#/components/schemas/DetalleDeEscuela"
+          },
+          "mailEnviado": {
+            "type": "boolean",
+            "description": "Falso: la escuela se creó, pero no se pudo enviar el mail a su administrador."
+          }
+        },
+        "required": [
+          "escuela",
+          "mailEnviado"
+        ],
+        "additionalProperties": false
+      },
+      "DetalleDeEscuela": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activa",
+              "baja"
+            ]
+          },
+          "fechaAlta": {
+            "type": "string",
+            "description": "AAAA-MM-DD."
+          },
+          "fechaBaja": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fechaLimite": {
+            "nullable": true,
+            "description": "Dada de baja, el día en que termina el plazo de 6 meses para reactivarla (RN-42).",
+            "type": "string"
+          },
+          "telefono": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "direccion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "puedeReactivarse": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "codigo",
+          "nombre",
+          "estado",
+          "fechaAlta",
+          "fechaBaja",
+          "fechaLimite",
+          "telefono",
+          "mail",
+          "direccion",
+          "puedeReactivarse"
+        ],
+        "additionalProperties": false
+      },
+      "CambiosDeEscuela": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "telefono": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "mail": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 120
+          },
+          "direccion": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "nombre",
+          "telefono",
+          "mail",
+          "direccion"
         ],
         "additionalProperties": false
       },

@@ -6,6 +6,9 @@ import { encabezadosCsrf } from './csrf-de-prueba.js';
 /** El administrador de los datos ficticios (V100). */
 export const ADMIN_DE_PRUEBA = { mail: 'admin@escuela-demo.test', contrasena: 'demo1234' };
 
+/** El superadministrador de los datos ficticios (V100). */
+export const SUPERADMIN_DE_PRUEBA = { mail: 'soporte@plataforma-demo.test', contrasena: 'demo1234' };
+
 /** Un navegador de prueba: guarda las cookies y manda el token CSRF, como la aplicación web. */
 export class Navegador {
   private readonly cookies = new Map<string, string>();
@@ -19,6 +22,15 @@ export class Navegador {
     const respuesta = await (cuerpo ? pedido.send(cuerpo) : pedido);
     this.guardarCookies(respuesta);
     return respuesta;
+  }
+
+  /** Manda un archivo como un formulario, en el campo `archivo`. */
+  async subir(ruta: string, contenido: Buffer, nombre: string): Promise<request.Response> {
+    return request(this.app.getHttpServer())
+      .put(`/api/v1${ruta}`)
+      .set('X-CSRF-Token', await this.tokenCsrf())
+      .set('Cookie', this.encabezadoCookie())
+      .attach('archivo', contenido, nombre);
   }
 
   /** Inicia sesión y, si se indica, elige la escuela. */

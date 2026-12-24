@@ -44,6 +44,14 @@ export class NoEncontradoError extends Error {
   }
 }
 
+/** Un servicio externo no responde o no está configurado. Se responde 503. */
+export class ServicioNoDisponibleError extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'ServicioNoDisponibleError';
+  }
+}
+
 /** Un pedido que modifica datos llegó sin el token CSRF, o con uno que no corresponde (ADR-011). Se responde 403. */
 export class TokenCsrfError extends Error {
   /** La aplicación web lo usa para distinguirlo de una falta de permiso: pide otro token y reintenta. */
