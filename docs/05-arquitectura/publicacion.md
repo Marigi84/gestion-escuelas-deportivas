@@ -24,16 +24,11 @@ flowchart LR
 - **La API se conecta como `gestion_app` por el pooler de Neon** (la dirección con `-pooler`). Flyway usa la conexión directa como `gestion_owner`.
 - **La aplicación llama a la API en su subdominio.** La API solo acepta pedidos con cookie desde `https://app.sportgestor.com.ar` (CORS, variable `ORIGENES_PERMITIDOS`). Las dos comparten el dominio `sportgestor.com.ar`, así que la cookie de sesión con `SameSite=Lax` viaja entre ellas (ADR-011, ADR-013).
 
-## Entorno de prueba hasta el inicio de sesión
+## Entorno de prueba
 
-Mientras no exista el inicio de sesión (#49), lo publicado es un **entorno de prueba**:
+Hasta pasar a producción, lo publicado es un **entorno de prueba**: la API corre con `ENTORNO=prueba` y la base tiene los **datos ficticios** de `V100` (escuela `escuela-demo`). Se entra con los usuarios de esos datos, que están en el [README de la base](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db). Como esas contraseñas son públicas, nunca se cargan datos reales en este entorno.
 
-- la base tiene los **datos ficticios** de `V100` (escuela `escuela-demo`, sin datos reales);
-- la API corre con `ENTORNO=prueba` y `SESION_DE_DEMOSTRACION=si`: `GET /api/v1/sesion` responde una sesión de administrador de esa escuela, así se puede usar la aplicación publicada (por ejemplo, para probar los pagos sin conexión en un celular).
-
-Cualquiera que abra la aplicación entra como ese administrador ficticio. Por eso nunca se cargan datos reales en este entorno.
-
-**Pasar a producción**, cuando llegue el #49: crear una base limpia en Neon (rama nueva o proyecto nuevo), correr de nuevo "Preparar la publicación de la API", y poner la variable de GitHub `ENTORNO_API=produccion`. Con ese valor Flyway no carga `V100` y la API no responde la sesión de demostración (no arranca si alguien la pide en producción).
+**Pasar a producción** (#50): crear una base limpia en Neon (rama nueva o proyecto nuevo), correr de nuevo "Preparar la publicación de la API" y poner la variable de GitHub `ENTORNO_API=produccion`. Con ese valor Flyway no carga `V100`.
 
 ## Secretos y variables
 
@@ -63,7 +58,7 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 ## Verificar
 
 - `https://api.sportgestor.com.ar/api/v1/salud` responde `{"estado":"UP"}` (también lo prueba `publicar-api.yml` al final).
-- `https://app.sportgestor.com.ar` abre la zona de administración de la escuela de demostración.
+- `https://app.sportgestor.com.ar` muestra el ingreso, y con el administrador de los datos ficticios abre su escuela.
 
 ## Límites a tener en cuenta
 

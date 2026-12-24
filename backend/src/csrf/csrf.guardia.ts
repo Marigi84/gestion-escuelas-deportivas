@@ -2,7 +2,8 @@ import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@ne
 import type { Request } from 'express';
 import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
 import { TokenCsrfError } from '../comun/errores.js';
-import { coinciden, cookieCsrf, ENCABEZADO_CSRF, leerCookieCsrf } from './csrf.js';
+import { leerTokenDeCookie } from '../comun/cookies.js';
+import { coinciden, cookieCsrf, ENCABEZADO_CSRF } from './csrf.js';
 
 const SOLO_LECTURA = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -19,7 +20,7 @@ export class GuardiaCsrf implements CanActivate {
     const pedido = contexto.switchToHttp().getRequest<Request>();
     if (SOLO_LECTURA.has(pedido.method)) return true;
 
-    const cookie = leerCookieCsrf(pedido, cookieCsrf(this.configuracion).nombre);
+    const cookie = leerTokenDeCookie(pedido, cookieCsrf(this.configuracion).nombre);
     const encabezado = pedido.get(ENCABEZADO_CSRF);
     if (!cookie || !encabezado || !coinciden(cookie, encabezado)) throw new TokenCsrfError();
     return true;

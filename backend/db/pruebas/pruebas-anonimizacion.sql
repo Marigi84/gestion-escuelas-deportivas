@@ -41,6 +41,9 @@ create temp table antes as
          (select count(*) from recibo where escuela_id = 1) as recibos,
          (select string_agg(numero::text, ',' order by numero) from recibo where escuela_id = 1) as numeros;
 grant select on antes to gestion_app;
+-- Sesiones abiertas: el administrador en cada escuela, Martín (que queda de baja) y Laura en la escuela 2
+insert into sesion select h, u, r, e, now(), now(), now() + interval '8 hours'
+  from (values ('a1', 2, 'admin', 1), ('a2', 2, 'admin', 2), ('m1', 4, 'tutor', 1), ('l2', 3, 'tutor', 2)) as s (h, u, r, e);
 -- La escuela 1 se dio de baja hace 4 meses
 update escuela set fecha_alta = date '2025-01-01', estado = 'baja', fecha_baja = current_date - interval '4 months' where id = 1;
 reset role;
@@ -65,6 +68,7 @@ select pg_temp.debe_dar('Tutores anonimizados (Martín y Sofía)', $$select stri
 select pg_temp.debe_dar('Laura conserva sus datos (tiene un hijo en la escuela 2)', $$select nombre || ' ' || dni from tutor where id = 1$$, 'Laura 20111111');
 select pg_temp.debe_dar('Usuarios de tutores anonimizados, de baja', $$select string_agg(id::text, ',' order by id) from usuario where estado = 'baja'$$, '4,5');
 select pg_temp.debe_dar('El administrador de las dos escuelas sigue activo', $$select estado from usuario where id = 2$$, 'activo');
+select pg_temp.debe_dar('Se cierran las sesiones de la escuela 1 y siguen las de la 2', $$select string_agg(token_hash, ',' order by token_hash) from sesion$$, 'a2,l2');
 select pg_temp.debe_dar('El hijo de Laura en la escuela 2 no cambia', $$select nombre from alumno where id = 7$$, 'Pablo');
 select pg_temp.debe_dar('Preinscripción pendiente borrada', $$select count(*)::text from preinscripcion where escuela_id = 1$$, '0');
 select pg_temp.debe_dar('Descripciones de operaciones vacías', $$select count(*)::text from operacion where escuela_id = 1 and descripcion is not null$$, '0');

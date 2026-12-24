@@ -158,6 +158,8 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 | intentos_fallidos | smallint | No | | RN-46, RNF-09 |
 | bloqueado_hasta | timestamptz | Sí | | RN-46 |
 | debe_cambiar_contrasena | boolean | No | | Primer ingreso del tutor (RN-47) |
+| nombre | varchar(60) | Sí | | De administradores y superadministradores (V10). El de los tutores está en `tutor`; sin nombre se muestra el mail. |
+| apellido | varchar(60) | Sí | | Ídem |
 
 Las columnas de contraseña y bloqueo se agregan en este paso porque el DER las dejó afuera por ser mecanismos de acceso.
 
@@ -173,6 +175,20 @@ Enlaces para que un administrador restablezca su contraseña (RN-47) o fije la p
 | creado_en | timestamptz | No | | |
 | vence_en | timestamptz | No | | 1 hora después de creado, o 48 horas si es una invitación |
 | usado_en | timestamptz | Sí | | Sirve una sola vez |
+
+#### sesion
+
+Sesiones abiertas en el servidor ([ADR-011](../adr/0011-inicio-de-sesion.md)). Es una tabla técnica, agregada en V10. Cerrar una sesión es borrar su fila.
+
+| Columna | Tipo | Nulo | Clave | Observación |
+|---|---|---|---|---|
+| token_hash | varchar(64) | No | PK | Solo el hash del identificador que va en la cookie |
+| usuario_id | bigint | No | FK → usuario | |
+| rol | varchar(20) | No | | `admin`, `tutor`, `superadmin` |
+| escuela_id | bigint | Sí | FK → escuela | La escuela activa. Nula en el superadministrador y en el administrador de varias que todavía no eligió. |
+| creada_en | timestamptz | No | | |
+| ultima_actividad | timestamptz | No | | Vence a los 30 minutos sin actividad |
+| vence_en | timestamptz | No | | 8 horas desde el ingreso. Cambiar de escuela no lo alarga. |
 
 #### usuario_escuela
 
@@ -561,10 +577,10 @@ Se agregaron el 08/12/2026, después del DER, para los mensajes a los tutores (R
 | Relaciones 1:N y 1:1 | Clave foránea en la tabla del lado N, o del lado con participación total |
 | Operaciones del administrador 1:N | Columnas `*_por` y `*_en` en la tabla afectada |
 | Atributos derivados | No se guardan; se calculan |
-| Numerador, auditoría y restablecimiento de contraseña (fuera del DER) | `numerador_recibo`, `auditoria`, `restablecimiento_contrasena` |
+| Numerador, auditoría, restablecimiento de contraseña y sesiones (fuera del DER) | `numerador_recibo`, `auditoria`, `restablecimiento_contrasena`, `sesion` |
 | Mensajes a los tutores (fuera del DER, 08/12/2026) | `mensaje`, `mensaje_alumno`, `mensaje_tutor` |
 
-En total son **35 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 3 técnicas. La tercera tabla técnica, `restablecimiento_contrasena`, se agregó en V9. Con las 3 tablas de mensajes (sección 2.7) serán **38** cuando se agregue su migración.
+En total son **36 tablas**: 24 de entidades, 6 de vínculos o atributos multivaluados, 2 de operaciones repetibles y 4 técnicas. `restablecimiento_contrasena` se agregó en V9 y `sesion` en V10. Con las 3 tablas de mensajes (sección 2.7) serán **39** cuando se agregue su migración.
 
 
 ## 4. Diagrama relacional
@@ -590,6 +606,8 @@ erDiagram
     escuela ||--o{ numerador_recibo : ""
     usuario ||--o{ auditoria : ""
     usuario ||--o{ restablecimiento_contrasena : ""
+    usuario ||--o{ sesion : ""
+    escuela ||--o{ sesion : ""
     escuela ||--o{ auditoria : ""
     escuela {
         bigint id PK
@@ -649,6 +667,17 @@ erDiagram
         smallint intentos_fallidos
         timestamptz bloqueado_hasta
         boolean debe_cambiar_contrasena
+        varchar nombre
+        varchar apellido
+    }
+    sesion {
+        varchar token_hash PK
+        bigint usuario_id FK
+        varchar rol
+        bigint escuela_id FK
+        timestamptz creada_en
+        timestamptz ultima_actividad
+        timestamptz vence_en
     }
     restablecimiento_contrasena {
         bigint id PK

@@ -217,6 +217,7 @@ model escuela {
   monto_cuota        monto_cuota[]
   numerador_recibo   numerador_recibo?
   preinscripcion     preinscripcion[]
+  sesion             sesion[]
   usuario_escuela    usuario_escuela[]
 }
 
@@ -256,21 +257,6 @@ model evento {
   inscripcion_evento inscripcion_evento[]
 
   @@unique([escuela_id, id])
-}
-
-model flyway_schema_history {
-  installed_rank Int      @id(map: "flyway_schema_history_pk")
-  version        String?  @db.VarChar(50)
-  description    String   @db.VarChar(200)
-  type           String   @db.VarChar(20)
-  script         String   @db.VarChar(1000)
-  checksum       Int?
-  installed_by   String   @db.VarChar(100)
-  installed_on   DateTime @default(now()) @db.Timestamp(6)
-  execution_time Int
-  success        Boolean
-
-  @@index([success], map: "flyway_schema_history_s_idx")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -600,6 +586,8 @@ model usuario {
   intentos_fallidos                             Int                           @db.SmallInt
   bloqueado_hasta                               DateTime?                     @db.Timestamptz(6)
   debe_cambiar_contrasena                       Boolean
+  nombre                                        String?                       @db.VarChar(60)
+  apellido                                      String?                       @db.VarChar(60)
   acceso_soporte                                acceso_soporte[]
   ajuste                                        ajuste[]
   auditoria                                     auditoria[]
@@ -619,6 +607,7 @@ model usuario {
   recargo                                       recargo[]
   recibo                                        recibo[]
   restablecimiento_contrasena                   restablecimiento_contrasena[]
+  sesion                                        sesion[]
   tutor                                         tutor?
   usuario_escuela                               usuario_escuela[]
 }
@@ -634,4 +623,36 @@ model usuario_escuela {
   usuario    usuario  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([usuario_id, escuela_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sesion {
+  token_hash       String   @id @db.VarChar(64)
+  usuario_id       BigInt
+  rol              String   @db.VarChar(20)
+  escuela_id       BigInt?
+  creada_en        DateTime @db.Timestamptz(6)
+  ultima_actividad DateTime @db.Timestamptz(6)
+  vence_en         DateTime @db.Timestamptz(6)
+  escuela          escuela? @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario          usuario  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([escuela_id], map: "ix_sesion_escuela")
+  @@index([usuario_id], map: "ix_sesion_usuario")
+  @@index([vence_en], map: "ix_sesion_vence")
+}
+
+model flyway_schema_history {
+  installed_rank Int      @id(map: "flyway_schema_history_pk")
+  version        String?  @db.VarChar(50)
+  description    String   @db.VarChar(200)
+  type           String   @db.VarChar(20)
+  script         String   @db.VarChar(1000)
+  checksum       Int?
+  installed_by   String   @db.VarChar(100)
+  installed_on   DateTime @default(now()) @db.Timestamp(6)
+  execution_time Int
+  success        Boolean
+
+  @@index([success], map: "flyway_schema_history_s_idx")
 }

@@ -75,6 +75,8 @@ Que el tutor vea solo a sus hijos dentro de la escuela lo controla el backend, q
 
 `escuela`, `usuario`, `disciplina` y `forma_pago` son globales y no tienen datos de una escuela en particular.
 
+`sesion` (V10) tiene `escuela_id` pero **no tiene seguridad por filas**: se busca con el hash de la cookie antes de saber la escuela, y de ella sale la escuela activa que usan las demás. Es la única excepción.
+
 ### 1.5 Funciones que cruzan escuelas
 
 Algunas operaciones necesitan mirar fuera de la escuela activa. Se hacen con funciones que corren con los permisos del dueño de las tablas (`security definer`). Cada una valida sus condiciones y devuelve solo lo necesario.
@@ -102,11 +104,11 @@ Los dos se crean una vez por servidor con [`crear-usuarios.sql`](https://github.
 
 ### 2.2 Qué no puede hacer `gestion_app`
 
-- **Borrar**, salvo en cinco tablas de vínculos donde quitar algo es una operación normal: `escuela_disciplina`, `escuela_forma_pago`, `alumno_tutor`, `configuracion_recargo` (el segundo escalón es opcional) y `grupo_familiar` (un grupo que quedó vacío). Lo contable nunca se borra ([ADR-008](../adr/0008-historial-y-auditoria.md)).
+- **Borrar**, salvo `sesion`, porque cerrar una sesión es borrarla (V10), y cinco tablas de vínculos donde quitar algo es una operación normal: `escuela_disciplina`, `escuela_forma_pago`, `alumno_tutor`, `configuracion_recargo` (el segundo escalón es opcional) y `grupo_familiar` (un grupo que quedó vacío). Lo contable nunca se borra ([ADR-008](../adr/0008-historial-y-auditoria.md)).
 - **Modificar o borrar la auditoría.** Solo puede registrar y leer.
 - **Crear, cambiar o vaciar tablas**, ni desactivar la seguridad por filas.
 
-Las tablas que se creen en migraciones futuras reciben los mismos permisos básicos (leer, insertar y modificar). Una prueba falla si una tabla con `escuela_id` queda sin seguridad por filas.
+Las tablas que se creen en migraciones futuras reciben los mismos permisos básicos (leer, insertar y modificar). Una prueba falla si una tabla con `escuela_id` queda sin seguridad por filas, salvo `sesion` (ver 1.4).
 
 ### 2.3 Límites
 
@@ -126,7 +128,8 @@ Seis meses después de la baja de una escuela, una tarea programada del backend 
 | Alumnos | Nombre y apellido "Anonimizado"; sin domicilio, colegio ni observaciones. El DNI se reemplaza por un número que no puede ser real y sigue siendo único (`00000123`). De la fecha de nacimiento queda solo el año, que alcanza para las estadísticas por categoría. |
 | Datos de salud | Se vacían. |
 | Tutores | Se anonimizan **solo si no tienen hijos en otra escuela activa**, y su usuario queda de baja. Un tutor con un hijo en otra escuela conserva sus datos y su acceso a ese portal. |
-| Administradores | Los que solo administraban esa escuela quedan sin mail y de baja. El superadministrador no se toca. |
+| Administradores | Los que solo administraban esa escuela quedan sin nombre ni mail y de baja. El superadministrador no se toca. |
+| Sesiones | Se cierran las de esa escuela y las de los usuarios que quedan de baja (V10). |
 | Preinscripciones | Las pendientes se borran; las demás quedan sin datos. |
 | Textos libres | Motivos de anulaciones, ajustes y bajas, descripciones de operaciones y pedidos: se reemplazan, porque pueden nombrar personas. |
 | Auditoría | Se conservan la fecha, el usuario, la entidad y la acción; se quita el detalle. La anonimización queda registrada. |
@@ -163,9 +166,9 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 
 | Archivo | Casos | Resultado |
 |---|---|---|
-| [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-seguridad.sql) | 33 | Pasan los 33 |
-| [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-anonimizacion.sql) | 20 | Pasan los 20 |
-| [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-restricciones.sql), con V5 a V8 aplicadas | 34 | Pasan los 34 |
+| [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-seguridad.sql) | 36 | Pasan los 36 |
+| [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-anonimizacion.sql) | 21 | Pasan los 21 |
+| [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-restricciones.sql), con V5 a V10 aplicadas | 34 | Pasan los 34 |
 
 | Grupo | Casos |
 |---|---|
@@ -173,7 +176,7 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 | Sin escuela activa | Alumnos, tutores y deuda devuelven cero filas. |
 | Aislamiento | La escuela 2 no ve cuotas, pagos ni tutores de la 1; no inserta, modifica ni vincula alumnos de la 1; no registra auditoría de la 1. |
 | Tutores y portal | Vincular un tutor que ya existe en otra escuela; en cada portal, Laura ve solo sus hijos de esa escuela; un tutor sin hijos en la escuela no entra. |
-| Inicio de sesión | Un administrador de dos escuelas ve solo sus vínculos. |
+| Inicio de sesión | Un administrador de dos escuelas ve solo sus vínculos. Abrir y cerrar una sesión: permitido; una sesión de tutor sin escuela: rechazada. |
 | Permisos | Borrar un pago o una cuota, vaciar, crear o cambiar una tabla, desactivar la seguridad por filas, modificar o borrar la auditoría: permiso denegado. Registrar auditoría y quitar una disciplina: permitido. |
 | Formas de pago | Quitar una forma con pagos: rechazado. Deshabilitarla: permitido, y los pagos anteriores la conservan. |
 | Anonimización | Antes de los 6 meses o sobre una escuela activa: rechazada. Alumnos, salud, tutores y usuarios anonimizados; Laura y el administrador de dos escuelas conservan sus datos; importes, recibos y numeración sin cambios; registro en la auditoría. |

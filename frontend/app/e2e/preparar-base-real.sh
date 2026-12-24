@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Levanta una base PostgreSQL 16 para las pruebas de punta a punta contra el backend REAL (#39):
-# crea los usuarios, aplica las migraciones V1 a V9 y los datos ficticios V100, como gestion_owner.
+# crea los usuarios, aplica las migraciones y los datos ficticios V100, como gestion_owner.
 # Es lo mismo que hace `docker compose up -d` (compose.yaml), pero sin Flyway ni SeaweedFS y en otro
 # puerto, para no pisar el entorno de desarrollo.
 #

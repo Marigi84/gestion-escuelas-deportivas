@@ -6,8 +6,8 @@ name: Publicar la API
 #   3. recién entonces se compila y publica la API en api.sportgestor.com.ar.
 # La publicación automática propia de Vercel está apagada (backend/vercel.json) para que el orden sea siempre este.
 #
-# Mientras no exista el inicio de sesión (#49) es un entorno de PRUEBA: base con los datos ficticios (V100) y
-# sesión de demostración. Para producción: variable ENTORNO_API=produccion y una base limpia.
+# Hasta pasar a producción es un entorno de PRUEBA, con los datos ficticios (V100). Para producción: variable
+# ENTORNO_API=produccion y una base limpia.
 # Ver docs/05-arquitectura/publicacion.md.
 on:
   workflow_run:
@@ -112,14 +112,12 @@ jobs:
           NEON_HOST: ${{ vars.NEON_HOST }}
         run: |
           host_pooler="${NEON_HOST/./-pooler.}"
-          demostracion=$([ "$ENTORNO_API" = "produccion" ] && echo no || echo si)
           jq -n \
             --arg entorno "$ENTORNO_API" \
             --arg url "postgresql://gestion_app:${DB_APP_PASSWORD}@${host_pooler}/gestion?sslmode=verify-full" \
             --arg origenes "$ORIGEN_APP" \
-            --arg demostracion "$demostracion" \
             '[{key:"ENTORNO",value:$entorno},{key:"DATABASE_URL",value:$url},
-              {key:"ORIGENES_PERMITIDOS",value:$origenes},{key:"SESION_DE_DEMOSTRACION",value:$demostracion}]
+              {key:"ORIGENES_PERMITIDOS",value:$origenes}]
              | map(. + {type:"encrypted",target:["production"]})' > /tmp/variables.json
           curl -sf -o /dev/null -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
             --data @/tmp/variables.json "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/env?upsert=true&$EQUIPO"

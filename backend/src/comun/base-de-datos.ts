@@ -53,6 +53,17 @@ export class BaseDeDatos extends PrismaClient implements OnModuleDestroy {
     });
   }
 
+  /**
+   * Como `enEscuela`, pero antes de tener una escuela activa: solo se ven los vínculos del propio usuario con sus
+   * escuelas (al iniciar sesión, ADR-006). Las tablas de cada escuela no devuelven ninguna fila.
+   */
+  comoUsuario<T>(usuarioId: bigint, trabajo: (tx: Transaccion) => Promise<T>): Promise<T> {
+    return this.$transaction(async (tx) => {
+      await tx.$queryRaw`select set_config('app.escuela_id', '', true), set_config('app.usuario_id', ${usuarioId.toString()}, true)`;
+      return trabajo(tx);
+    });
+  }
+
   async onModuleDestroy(): Promise<void> {
     await this.$disconnect();
   }

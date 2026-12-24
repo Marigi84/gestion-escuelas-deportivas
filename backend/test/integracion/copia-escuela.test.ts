@@ -6,15 +6,15 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos.js';
-import { CONFIGURACION } from '../../src/comun/configuracion.js';
 import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
 import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
 import { type CopiaEscuela, esquemaDeCopiaEscuela } from '../../src/sincronizacion/sincronizacion.esquemas.js';
 import { SincronizacionService } from '../../src/sincronizacion/sincronizacion.service.js';
 import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
+import { ADMIN_DE_PRUEBA, Navegador } from './sesion-de-prueba.js';
 
 // PRUEBA DE CONCEPTO de pagos sin conexión (issue #39): la copia de la escuela de ADR-012.
-// La escuela 1 de los datos ficticios (V100) es la de la sesión provisoria; el usuario 2 es su administrador.
+// La escuela 1 de los datos ficticios (V100) es la de la sesión; el usuario 2 es su administrador.
 
 /** Cuenta cada consulta que el servicio le hace a la transacción (raw o de modelo), sin importar cómo la escriba. */
 function contarConsultas(baseDeDatos: BaseDeDatos): { base: BaseDeDatos; consultas: () => number } {
@@ -43,11 +43,11 @@ describe('Copia de la escuela para uso sin conexión (ADR-012)', () => {
   let base: BaseDePrueba;
   let baseDeDatos: BaseDeDatos;
   let app: INestApplication<App>;
-  let appProduccion: INestApplication<App>;
+  let navegador: Navegador;
   let escuela2: ContextoDeEscuela;
 
   const pedirCopia = async (): Promise<CopiaEscuela> => {
-    const respuesta = await request(app.getHttpServer()).get('/api/v1/copia-escuela');
+    const respuesta = await navegador.pedir('get', '/copia-escuela');
     expect(respuesta.status).toBe(200);
     // La copia es la que promete el contrato: ni le falta ni le sobra ningún campo.
     expect(esquemaDeCopiaEscuela.parse(respuesta.body)).toEqual(respuesta.body);
@@ -100,14 +100,6 @@ describe('Copia de la escuela para uso sin conexión (ADR-012)', () => {
     await app.init();
     baseDeDatos = app.get(BaseDeDatos);
 
-    const moduloProduccion = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(CONFIGURACION)
-      .useValue({ entorno: 'produccion', urlBaseDeDatos: base.urlApp })
-      .compile();
-    appProduccion = moduloProduccion.createNestApplication({ logger: false });
-    configurarAplicacion(appProduccion);
-    await appProduccion.init();
-
     // Segunda escuela, con sus propios alumnos y deuda: no tiene que aparecer en la copia de la escuela 1.
     await comoDueno(async (dueno) => {
       const { rows } = await dueno.query<{ id: string }>(
@@ -126,11 +118,12 @@ describe('Copia de la escuela para uso sin conexión (ADR-012)', () => {
       escuela2 = { escuelaId: BigInt(id), usuarioId: 2n };
     });
     await agregarAlumnosAEscuela2(1, 3);
+    navegador = new Navegador(app);
+    await navegador.ingresar(ADMIN_DE_PRUEBA, 'escuela-demo');
   });
 
   afterAll(async () => {
     await app?.close();
-    await appProduccion?.close();
     await base?.contenedor.stop();
   });
 
@@ -255,8 +248,8 @@ describe('Copia de la escuela para uso sin conexión (ADR-012)', () => {
     expect(copia.alumnos.every((a) => a.apellido.startsWith('Dos'))).toBe(true);
   });
 
-  it('en producción responde 401 mientras no haya inicio de sesión', async () => {
-    const respuesta = await request(appProduccion.getHttpServer()).get('/api/v1/copia-escuela');
+  it('sin sesión responde 401', async () => {
+    const respuesta = await request(app.getHttpServer()).get('/api/v1/copia-escuela');
     expect(respuesta.status).toBe(401);
   });
 });

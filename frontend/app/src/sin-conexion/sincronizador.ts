@@ -55,14 +55,14 @@ export interface OpcionesEnvio {
 let enCurso: Promise<ResultadoEnvio> | null = null;
 
 /**
- * Envía los pagos pendientes del usuario DE A UNO y en el orden en que se cargaron (ADR-012).
+ * Envía los pagos pendientes del usuario en la escuela activa DE A UNO y en el orden en que se cargaron (ADR-012).
  * - Una sola ejecución a la vez: si ya hay una en esta pestaña devuelve esa misma; si hay otra pestaña
  *   enviando (Web Locks), no hace nada.
  * - Con `forzar` ignora la espera entre reintentos (es el botón "Enviar ahora").
  */
-export function enviarBandeja(usuario: string, opciones: OpcionesEnvio = {}): Promise<ResultadoEnvio> {
+export function enviarBandeja(escuela: string, usuario: string, opciones: OpcionesEnvio = {}): Promise<ResultadoEnvio> {
   if (enCurso) return enCurso;
-  const ejecucion = conCerrojo(() => enviar(usuario, opciones)).finally(() => {
+  const ejecucion = conCerrojo(() => enviar(escuela, usuario, opciones)).finally(() => {
     enCurso = null;
     marcarEnviando(null);
   });
@@ -81,9 +81,9 @@ async function conCerrojo(tarea: () => Promise<ResultadoEnvio>): Promise<Resulta
   return tarea();
 }
 
-async function enviar(usuario: string, opciones: OpcionesEnvio): Promise<ResultadoEnvio> {
+async function enviar(escuela: string, usuario: string, opciones: OpcionesEnvio): Promise<ResultadoEnvio> {
   const ahora = opciones.ahora ?? Date.now;
-  const pendientes = await pendientesDeEnvio(usuario);
+  const pendientes = await pendientesDeEnvio(escuela, usuario);
   if (pendientes.length === 0) return { tipo: 'completo', enviados: 0 };
 
   if (!opciones.forzar) {
@@ -109,7 +109,7 @@ async function enviar(usuario: string, opciones: OpcionesEnvio): Promise<Resulta
   // Después de enviar todo se baja la copia de nuevo, con la deuda ya actualizada (ADR-012).
   if (enviados > 0) {
     try {
-      await descargarCopia(pendientes[0].escuela);
+      await descargarCopia(escuela);
     } catch {
       // Queda la copia anterior; se vuelve a intentar en la próxima apertura.
     }

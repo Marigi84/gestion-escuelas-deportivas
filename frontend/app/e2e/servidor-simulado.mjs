@@ -6,13 +6,16 @@
 //   POST /__control/cortar-proxima-respuesta   la próxima respuesta de POST /pagos se pierde DESPUÉS de guardar el pago
 //   POST /__control/deshabilitar-forma-pago    cuerpo { formaPagoId }: esa forma de pago deja de estar habilitada (los pagos con ella dan 422 RN-11)
 //   POST /__control/uuid-de-otra-escuela       cuerpo { operacionId }: ese uuid ya lo usó otra escuela (el pago da 409)
+//   POST /__control/vencer-sesion              la sesión deja de estar vigente, como tras 30 minutos sin actividad
 //   GET  /__control/estado                     { operaciones, pedidosDePago, cierresDeSesion }
 import { createServer } from 'node:http';
 
 const TOKEN_CSRF = 'token-csrf-de-la-prueba';
 const PUERTO = Number(process.env.PUERTO_API_SIMULADA ?? 4174);
 
-const SESION = { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false };
+/** La contraseña que acepta el ingreso. */
+const CONTRASENA = 'demo1234';
+const SESION = { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false };
 
 // Los ids de los alumnos viajan como texto y los de las formas de pago como número, como en el backend real.
 const COPIA = {
@@ -177,6 +180,11 @@ const servidor = createServer(async (req, res) => {
       return responder(res, 200, { ok: true });
     }
 
+    if (ruta === 'POST /__control/vencer-sesion') {
+      estado.sesionActiva = false;
+      return responder(res, 200, { ok: true });
+    }
+
     if (ruta === 'GET /api/v1/csrf') return responder(res, 200, { token: TOKEN_CSRF });
     // Como el backend real (ADR-011): los pedidos que modifican datos sin el token dan 403.
     if (pathname.startsWith('/api/') && req.method !== 'GET' && req.headers['x-csrf-token'] !== TOKEN_CSRF) {
@@ -185,6 +193,13 @@ const servidor = createServer(async (req, res) => {
 
     if (ruta === 'GET /api/v1/sesion') {
       return estado.sesionActiva ? responder(res, 200, SESION) : responder(res, 401, { status: 401, title: 'Sin sesión' }, 'application/problem+json');
+    }
+    if (ruta === 'POST /api/v1/sesion') {
+      if ((await leerCuerpo(req)).contrasena !== CONTRASENA) {
+        return problema(res, 401, 'Sesión no iniciada', 'El mail o la contraseña no son correctos.', pathname);
+      }
+      estado.sesionActiva = true;
+      return responder(res, 201, SESION);
     }
     if (ruta === 'DELETE /api/v1/sesion') {
       estado.sesionActiva = false;

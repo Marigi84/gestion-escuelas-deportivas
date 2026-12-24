@@ -26,7 +26,7 @@
     - La aplicación pide el token con `GET /csrf`. El servidor lo guarda en la cookie `__Host-csrf` (HttpOnly, Secure, SameSite=Lax) y lo devuelve en la respuesta, porque la aplicación está en otro subdominio y no puede leer esa cookie. Solo las direcciones permitidas por CORS pueden leer la respuesta.
     - Cada pedido que modifica datos lleva el token en `X-CSRF-Token`. Si no coincide con el de la cookie, se rechaza con 403 y el código `CSRF`.
     - Vale para todos los endpoints, sin tener que acordarse de activarlo en cada uno.
-    - Al construir el inicio de sesión (#49), el token se renueva al iniciar y al cerrar la sesión.
+    - El token se renueva al iniciar y al cerrar la sesión, y al cambiar de escuela (#49).
 
 ### Vencimiento y cierre
 
@@ -36,14 +36,14 @@
 
 ### Escuela activa
 
-- Un administrador de varias escuelas elige una al iniciar sesión. Para cambiar de escuela pide una sesión nueva, que el servidor valida contra `usuario_escuela`. Con pagos pendientes de sincronizar no puede cambiar de escuela, igual que no puede cerrar sesión ([ADR-012](0012-sincronizacion-sin-conexion.md)).
+- Un administrador de varias escuelas elige una al iniciar sesión. Para cambiar de escuela pide una sesión nueva, que el servidor valida contra `usuario_escuela`. Con pagos pendientes de sincronizar no puede cambiar de escuela, igual que no puede cerrar sesión ([ADR-012](0012-sincronizacion-sin-conexion.md)). Precisado el 2026-12-24 (#49): cuentan los de la escuela activa; si quedaron pagos de otra, puede pasar a esa para enviarlos. La sesión nueva conserva el vencimiento de 8 horas de la anterior.
 - El tutor tiene como escuela activa la del portal por el que entró (RN-45).
 - El modo soporte del superadministrador fija la escuela a la que entra y registra el acceso en `acceso_soporte` (RN-43).
 
 ### Contraseñas e intentos
 
 - **BCrypt** con un factor de costo de al menos 10, el mismo formato que usan los datos de demostración.
-- 5 intentos fallidos bloquean el ingreso por 15 minutos (`usuario.intentos_fallidos` y `bloqueado_hasta`).
+- 5 intentos fallidos bloquean el ingreso por 15 minutos (`usuario.intentos_fallidos` y `bloqueado_hasta`). El mensaje es siempre el mismo, también durante el bloqueo, para no revelar qué mails tienen cuenta (#49).
 - La contraseña inicial del tutor es su DNI, con cambio obligatorio en el primer ingreso (RN-45, RN-47).
 
 ### Uso sin conexión

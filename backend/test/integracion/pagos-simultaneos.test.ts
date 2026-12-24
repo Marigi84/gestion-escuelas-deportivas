@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { AuditoriaService } from '../../src/auditoria/auditoria.service.js';
 import { BaseDeDatos, type ContextoDeEscuela } from '../../src/comun/base-de-datos.js';
-import { CONFIGURACION } from '../../src/comun/configuracion.js';
 import { ConflictoError } from '../../src/comun/errores.js';
 import { RelojDeNegocio } from '../../src/comun/reloj-de-negocio.js';
 import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
@@ -20,7 +19,7 @@ import {
 } from '../../src/pagos/pagos.esquemas.js';
 import { PagosService } from '../../src/pagos/pagos.service.js';
 import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
-import { encabezadosCsrf } from './csrf-de-prueba.js';
+import { ADMIN_DE_PRUEBA, Navegador } from './sesion-de-prueba.js';
 
 // PRUEBA DE CONCEPTO de pagos simultáneos (issue #40): ADR-009, RNF-13 y RNF-15.
 // Escuela 1 de los datos ficticios (V100); el usuario 2 es su administrador.
@@ -299,7 +298,7 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
 
   describe('8. por HTTP: POST /api/v1/pagos', () => {
     let app: INestApplication<App>;
-    let appProduccion: INestApplication<App>;
+    let navegador: Navegador;
 
     const cuerpo = (alumnoId: bigint, operacionId: string = randomUUID()): Record<string, unknown> => ({
       operacionId,
@@ -322,22 +321,15 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
       configurarAplicacion(app);
       await app.init();
 
-      const moduloProduccion = await Test.createTestingModule({ imports: [AppModule] })
-        .overrideProvider(CONFIGURACION)
-        .useValue({ entorno: 'produccion', urlBaseDeDatos: base.urlApp })
-        .compile();
-      appProduccion = moduloProduccion.createNestApplication({ logger: false });
-      configurarAplicacion(appProduccion);
-      await appProduccion.init();
+      navegador = new Navegador(app);
+      await navegador.ingresar(ADMIN_DE_PRUEBA, 'escuela-demo');
     });
 
     afterAll(async () => {
       await app?.close();
-      await appProduccion?.close();
     });
 
-    const registrar = async (pedido: object, destino = app): Promise<request.Response> =>
-      request(destino.getHttpServer()).post('/api/v1/pagos').set(await encabezadosCsrf(destino)).send(pedido);
+    const registrar = (pedido: object): Promise<request.Response> => navegador.pedir('post', '/pagos', pedido);
 
     it('responde 201 la primera vez y 200 al reenviar, con la misma operación', async () => {
       const pedido = cuerpo(alumnosEscuela1[0] ?? 1n);
@@ -380,9 +372,8 @@ describe('Pagos simultáneos (ADR-009, RNF-13, RNF-15)', () => {
       expect(conToken.body).toMatchObject({ repetida: false });
     });
 
-    it('en producción responde 401 mientras no haya inicio de sesión', async () => {
-      const respuesta = await registrar(cuerpo(alumnosEscuela1[0] ?? 1n), appProduccion);
-      expect(respuesta.status).toBe(401);
+    it('sin sesión responde 401', async () => {
+      expect((await new Navegador(app).pedir('post', '/pagos', cuerpo(alumnosEscuela1[0] ?? 1n))).status).toBe(401);
     });
   });
 });

@@ -26,7 +26,7 @@ export interface EstadoSinConexion {
   copia: CopiaEscuela | undefined;
   /** Cuándo se descargó la copia, en ISO. */
   actualizadaEn: string | undefined;
-  /** Todos los pagos del usuario en la bandeja, en orden de carga. */
+  /** Los pagos del usuario en la escuela activa, en orden de carga. */
   bandeja: OperacionBandeja[];
   /** Cuántos faltan enviar o resolver (pendientes, rechazados y a confirmar). */
   pendientes: number;
@@ -68,27 +68,28 @@ function useEnLinea(): { enLinea: boolean; puedeIntentar: boolean } {
  */
 export function ProveedorSinConexion({ children, sinServidor = false }: { children: ReactNode; sinServidor?: boolean }) {
   const { sesion } = useSesion();
-  const usuario = sesion?.rol === 'admin' ? sesion.usuario : null;
   const escuela = sesion?.rol === 'admin' ? (sesion.escuela?.codigo ?? null) : null;
+  // Los pagos quedan a nombre de quien los cargó: por su identificador, que no cambia aunque cambie su nombre.
+  const usuario = sesion && escuela ? sesion.usuarioId : null;
   const { enLinea, puedeIntentar } = useEnLinea();
   const enviando = useSyncExternalStore(suscribirEnvio, operacionEnviando);
   const [ultimoEnvio, setUltimoEnvio] = useState<ResultadoEnvio | null>(null);
   const [reintento, setReintento] = useState<{ enMs: number } | null>(null);
 
   const registro = useLiveQuery(() => (escuela ? baseLocal.copia.get(escuela) : undefined), [escuela]);
-  const bandeja = useLiveQuery(() => (usuario ? listar(usuario) : SIN_PAGOS), [usuario]) ?? SIN_PAGOS;
+  const bandeja = useLiveQuery(() => (usuario && escuela ? listar(usuario, escuela) : SIN_PAGOS), [usuario, escuela]) ?? SIN_PAGOS;
   const pendientes = bandeja.filter((o) => o.estado === 'pendiente' || o.estado === 'rechazado' || o.estado === 'requiere_confirmacion').length;
   const hayParaEnviar = bandeja.some((o) => o.estado === 'pendiente');
 
   const enviar = useCallback(
     async (forzar: boolean) => {
-      if (!usuario || sinServidor) return;
-      const resultado = await enviarBandeja(usuario, { forzar });
+      if (!usuario || !escuela || sinServidor) return;
+      const resultado = await enviarBandeja(escuela, usuario, { forzar });
       setUltimoEnvio(resultado);
       // Si se cortó, se vuelve a intentar apenas termina la espera (en vez de esperar los 30 segundos).
       setReintento(resultado.tipo === 'cortado' ? { enMs: resultado.reintentarEnMs } : null);
     },
-    [usuario, sinServidor],
+    [usuario, escuela, sinServidor],
   );
 
   // Al abrir con conexión: borra la copia vencida, descarga la copia nueva (si falla queda la guardada) y envía.

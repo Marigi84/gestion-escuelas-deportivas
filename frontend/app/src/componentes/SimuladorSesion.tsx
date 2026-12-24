@@ -4,6 +4,7 @@ import { guardarSesionSimulada, leerSesionSimulada } from '../sesion/fuentes.ts'
 const OPCIONES: [string, string][] = [
   ['sin-sesion', 'Sin sesión'],
   ['admin', 'Administrador de Rojas FC'],
+  ['admin-sin-escuela', 'Administrador sin escuela elegida'],
   ['tutor', 'Tutor de Rojas FC'],
   ['tutor-otra-escuela', 'Tutor de otra escuela'],
   ['superadmin', 'Superadministrador'],

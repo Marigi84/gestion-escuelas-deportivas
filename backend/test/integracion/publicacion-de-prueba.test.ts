@@ -7,9 +7,8 @@ import { AppModule } from '../../src/app.module.js';
 import { configurarAplicacion } from '../../src/configurar-aplicacion.js';
 import { encabezadosCsrf } from './csrf-de-prueba.js';
 
-// La API publicada en el entorno de prueba (#99): la aplicación web llama desde otro subdominio y, hasta el
-// inicio de sesión (#49), usa la sesión de demostración (auditoria-y-sesion.test.ts). Estas rutas no tocan la base,
-// así que no hace falta levantarla: Prisma se conecta recién con la primera consulta.
+// La API publicada (#99): la aplicación web llama desde otro subdominio. Estas rutas no tocan la base, así que no
+// hace falta levantarla: Prisma se conecta recién con la primera consulta.
 const APP_WEB = 'https://app.sportgestor.com.ar';
 
 describe('API publicada en el entorno de prueba', () => {
@@ -20,7 +19,6 @@ describe('API publicada en el entorno de prueba', () => {
     process.env.ENTORNO = 'prueba';
     process.env.DATABASE_URL = 'postgresql://gestion_app:x@localhost:1/gestion';
     process.env.ORIGENES_PERMITIDOS = APP_WEB;
-    process.env.SESION_DE_DEMOSTRACION = 'si';
     const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = modulo.createNestApplication({ logger: false });
     configurarAplicacion(app);
@@ -37,14 +35,6 @@ describe('API publicada en el entorno de prueba', () => {
     expect(respuesta.status).toBe(200);
     expect(respuesta.headers['access-control-allow-origin']).toBe(APP_WEB);
     expect(respuesta.headers['access-control-allow-credentials']).toBe('true');
-  });
-
-  it('cerrar la sesión de demostración responde 204', async () => {
-    const respuesta = await request(app.getHttpServer())
-      .delete('/api/v1/sesion')
-      .set('Origin', APP_WEB)
-      .set(await encabezadosCsrf(app));
-    expect(respuesta.status).toBe(204);
   });
 
   it('permite el pedido previo (CORS) de un pago desde la aplicación web', async () => {
