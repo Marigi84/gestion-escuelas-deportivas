@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Corregido
+- La publicación con datos ficticios no podía aplicar migraciones nuevas, porque `V100` ya estaba aplicada y Flyway las rechazaba por su número.
 - Dos envíos a la vez del mismo pago podían responder un error en lugar de registrarlo una sola vez: el choque podía saltar en el segundo índice único de `operacion`.
 
 ### Cambiado
@@ -13,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Inicio de sesión de administradores y superadministradores (#49): ingreso con mail y contraseña, bloqueo de 15 minutos tras 5 intentos fallidos, elección y cambio de escuela, sesión en el servidor que vence a los 30 minutos sin actividad y a las 8 horas, y control de acceso en todos los endpoints. Se elimina la sesión de demostración.
 - Menú completo por rol y barra superior (#41): grupos desplegables, menú con botón en el celular, opciones apagadas sin conexión, y el color de la escuela, que ahora devuelve `GET /sesion`.
 - Diálogo de confirmación con motivo obligatorio y listados con sus estados de carga, vacío y error con reintento (#42).
 - Registro de auditoría común (#48): cada operación anota quién, cuándo, en qué escuela y qué hizo en su misma transacción, y rechaza credenciales y datos de salud en el detalle.

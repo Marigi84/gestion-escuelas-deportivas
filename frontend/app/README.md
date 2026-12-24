@@ -14,7 +14,7 @@ npm install
 npm run dev        # abre en http://localhost:5173
 ```
 
-Mientras no exista el backend (#29), en modo desarrollo la sesión es **simulada**: abajo a la derecha hay un selector para elegir "Sin sesión", administrador, tutor de Rojas FC, tutor de otra escuela o superadministrador, con datos ficticios. Para usar el backend real en desarrollo: `VITE_USAR_BACKEND=si npm run dev`. En la versión compilada siempre se usa el backend (`GET /api/v1/sesion`).
+En modo desarrollo la sesión es **simulada**, para recorrer las zonas sin backend: abajo a la derecha hay un selector para elegir "Sin sesión", administrador, administrador sin escuela elegida, tutor de Rojas FC, tutor de otra escuela o superadministrador, con datos ficticios. Para usar el backend real en desarrollo: `VITE_USAR_BACKEND=si npm run dev`. En la versión compilada siempre se usa el backend (`GET /api/v1/sesion`).
 
 | Comando | Qué hace |
 |---|---|
@@ -104,8 +104,8 @@ Prueba de concepto de #39 ([ADR-011](../../docs/adr/0011-inicio-de-sesion.md), [
 - **Service worker** (`vite-plugin-pwa` con Workbox, solo en la versión compilada): guarda el "cascarón" de la aplicación para que abra sin red. No guarda nada de `/api`.
 - **IndexedDB** (Dexie, base `sportgestor`, en `src/sin-conexion/`):
   - `copia`: la copia de la escuela (alumnos, deuda por concepto y formas de pago, nunca datos de salud) que baja `GET /api/v1/copia-escuela` cada vez que se abre la aplicación con conexión y después de cada envío. Se borra a los 7 días sin actualizarse y al cerrar sesión.
-  - `bandeja`: los pagos pendientes, cada uno con su uuid, su usuario y la hora del dispositivo. **No se borra sola nunca.**
-- **Sesión:** `GET /api/v1/sesion` guarda la sesión en `localStorage`. Sin red, el administrador sigue con la sesión guardada hasta 8 horas después de la primera vez que se la vio, sin cierre por inactividad.
+  - `bandeja`: los pagos pendientes, cada uno con su uuid, su escuela, su usuario y la hora del dispositivo. **No se borra sola nunca.**
+- **Sesión:** `GET /api/v1/sesion` guarda la sesión en `localStorage`. Si el servidor responde que venció, la aplicación lleva al ingreso y los pagos esperan en la bandeja hasta que ingrese quien los cargó. Sin red, el administrador sigue con la sesión guardada hasta 8 horas después de la primera vez que se la vio, sin cierre por inactividad.
 
 **Cómo se envía**
 
@@ -128,10 +128,10 @@ npm run e2e:sin-conexion:real # lo mismo contra el backend real (ver abajo)
 
 Las pruebas de punta a punta corren la aplicación compilada con un servidor simulado de la API (`e2e/servidor-simulado.mjs`, puerto 4174) que responde con el contrato real de `POST /pagos` y de `GET /copia-escuela` (201, 200 con `repetida`, 400, 404, 409, 422). Tiene rutas `/__control/...` para cortar una respuesta después de guardar el pago, deshabilitar una forma de pago y simular un uuid de otra escuela. La red se corta con `context.setOffline`. `MOTORES=chromium` corre un solo motor.
 
-**Contra el backend real** (`playwright.sin-conexion-real.config.ts`, `e2e/sin-conexion-real.spec.ts`). El navegador habla con `vite preview` (puerto 4175), que manda `/api` a `e2e/proxy-con-cortes.mjs` (puerto 4176), y este al backend. El proxy reenvía todo y tiene `POST /__control/cortar-proxima-respuesta-de-pagos`: el próximo `POST /pagos` llega al backend, se espera su respuesta (el pago ya quedó guardado) y se destruye el socket del cliente sin contestar. Como el backend todavía no tiene inicio de sesión, el proxy contesta él mismo `GET` y `DELETE /api/v1/sesion` con un administrador de la escuela de los datos ficticios. Las pruebas consultan la base por SQL con `docker exec` (y la cambian para provocar un 422 real por RN-11). El backend y la base **tienen que estar levantados antes**:
+**Contra el backend real** (`playwright.sin-conexion-real.config.ts`, `e2e/sin-conexion-real.spec.ts`). El navegador habla con `vite preview` (puerto 4175), que manda `/api` a `e2e/proxy-con-cortes.mjs` (puerto 4176), y este al backend. El proxy reenvía todo y tiene `POST /__control/cortar-proxima-respuesta-de-pagos`: el próximo `POST /pagos` llega al backend, se espera su respuesta (el pago ya quedó guardado) y se destruye el socket del cliente sin contestar. Las pruebas ingresan con el administrador de los datos ficticios y consultan la base por SQL con `docker exec` (y la cambian para provocar un 422 real por RN-11). El backend y la base **tienen que estar levantados antes**:
 
 ```bash
-# 1. Base con las migraciones V1 a V9 y los datos ficticios V100 (contenedor gestion-e2e-base, puerto 55432).
+# 1. Base con las migraciones y los datos ficticios V100 (contenedor gestion-e2e-base, puerto 55432).
 #    Si Docker Hub limita las descargas: IMAGEN_POSTGRES=mirror.gcr.io/library/postgres:16
 e2e/preparar-base-real.sh
 # 2. Backend en otra terminal (desde backend/), con la dirección que muestra el paso 1

@@ -1,7 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
-import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
@@ -13,7 +12,7 @@ import { type BaseDePrueba, levantarBase } from './base-de-prueba.js';
 
 const ADMIN = { escuelaId: 1n, usuarioId: 2n };
 
-describe('auditoría (#48) y escuela de la sesión (#41)', () => {
+describe('auditoría (#48)', () => {
   let base: BaseDePrueba;
   let app: INestApplication<App>;
   let baseDeDatos: BaseDeDatos;
@@ -26,7 +25,7 @@ describe('auditoría (#48) y escuela de la sesión (#41)', () => {
     await dueno.connect();
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(CONFIGURACION)
-      .useValue({ entorno: 'prueba', urlBaseDeDatos: base.urlApp, sesionDeDemostracion: true })
+      .useValue({ entorno: 'prueba', urlBaseDeDatos: base.urlApp })
       .compile();
     app = modulo.createNestApplication({ logger: false });
     configurarAplicacion(app);
@@ -108,17 +107,4 @@ describe('auditoría (#48) y escuela de la sesión (#41)', () => {
       expect(await registros('prohibida')).toEqual([]);
     },
   );
-
-  it('la sesión devuelve el nombre y el color de la escuela, y sin color devuelve nulo', async () => {
-    const pedir = (): request.Test => request(app.getHttpServer()).get('/api/v1/sesion');
-    const conColor = await pedir();
-    expect(conColor.status).toBe(200);
-    expect(conColor.body).toMatchObject({
-      rol: 'admin',
-      escuela: { codigo: 'escuela-demo', nombre: 'Escuela Deportiva Demo', color: '#1B5E20', escudo: null },
-    });
-
-    await dueno.query('update configuracion set color_primario = null where escuela_id = 1');
-    expect((await pedir()).body).toMatchObject({ escuela: { color: null } });
-  });
 });

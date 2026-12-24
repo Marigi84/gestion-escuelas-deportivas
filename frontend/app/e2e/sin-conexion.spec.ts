@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirYEsperarServiceWorker, cargarImporte, cortarRed, elegirEnElMenu, tocarCerrarSesion } from './ayudas-sin-conexion.ts';
+import { abrirYEsperarServiceWorker, cargarImporte, cortarRed, elegirEnElMenu, ingresar, tocarCerrarSesion } from './ayudas-sin-conexion.ts';
 
 // Criterios de #39 (pagos sin conexión) con la aplicación compilada, su service worker y la red cortada de verdad.
 // El navegador pide TODO por el proxy de e2e/proxy-de-red.mjs (puerto 4175), que con la red cortada destruye el socket de cada
@@ -167,5 +167,23 @@ test('(f) un alumno dado de baja puede pagar lo que debe sin conexión, sin volv
   await cortarRed(request, false);
   await page.getByRole('link', { name: 'Ver pagos pendientes' }).click();
   await expect(page.getByRole('list', { name: 'Últimos confirmados' })).toContainText('Ferreyra, Bautista · $ 15.000,00 · Confirmado', { timeout: 20_000 });
+  expect((await estadoDelServidor(request)).operaciones).toBe(1);
+});
+
+test('(g) si la sesión venció mientras no había conexión, al volver pide ingresar y recién entonces envía el pago', async ({ page, request }) => {
+  await abrirYEsperarServiceWorker(page);
+  await cortarRed(request, true);
+  await page.reload();
+  await cargarCuota(page, 'Ruiz', '15000');
+  await request.post(`${CONTROL}/vencer-sesion`);
+  await cortarRed(request, false);
+
+  await expect(page.getByRole('heading', { name: 'Ingreso' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('En este dispositivo hay 1 pago sin enviar.')).toBeVisible();
+  expect((await estadoDelServidor(request)).operaciones).toBe(0);
+
+  await ingresar(page);
+  await expect(page.getByRole('heading', { name: 'Registrar pago' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '0 pagos pendientes' })).toBeVisible({ timeout: 20_000 });
   expect((await estadoDelServidor(request)).operaciones).toBe(1);
 });

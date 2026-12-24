@@ -17,6 +17,17 @@ export class NoAutenticadoError extends Error {
   }
 }
 
+/** Hay sesión, pero no alcanza para lo que se pide: es de otro rol o falta elegir la escuela. Se responde 403. */
+export class AccesoDenegadoError extends Error {
+  constructor(
+    mensaje = 'Tu usuario no tiene permiso para esto.',
+    readonly codigo?: string,
+  ) {
+    super(mensaje);
+    this.name = 'AccesoDenegadoError';
+  }
+}
+
 /** El pedido choca con el estado actual de los datos. Se responde 409. */
 export class ConflictoError extends Error {
   constructor(mensaje: string) {

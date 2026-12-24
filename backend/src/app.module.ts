@@ -9,8 +9,10 @@ import { GuardiaCsrf } from './csrf/csrf.guardia.js';
 import { PagosController } from './pagos/pagos.controller.js';
 import { PagosService } from './pagos/pagos.service.js';
 import { SaludController } from './salud/salud.controller.js';
-import { EscuelaDeLaSesionService } from './sesion/escuela-de-la-sesion.service.js';
+import { IngresoService } from './sesion/ingreso.service.js';
 import { SesionController } from './sesion/sesion.controller.js';
+import { GuardiaDeSesion } from './sesion/sesion.guardia.js';
+import { SesionesService } from './sesion/sesiones.service.js';
 import { SincronizacionController } from './sincronizacion/sincronizacion.controller.js';
 import { SincronizacionService } from './sincronizacion/sincronizacion.service.js';
 
@@ -20,12 +22,14 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
-    // Vale para todos los endpoints: ninguno que modifique datos queda sin protección por olvido.
+    // Valen para todos los endpoints: ninguno queda sin protección por olvido. Primero CSRF, después la sesión.
     { provide: APP_GUARD, useClass: GuardiaCsrf },
+    { provide: APP_GUARD, useClass: GuardiaDeSesion },
     BaseDeDatos,
     AuditoriaService,
-    EscuelaDeLaSesionService,
+    IngresoService,
     PagosService,
+    SesionesService,
     SincronizacionService,
   ],
 })

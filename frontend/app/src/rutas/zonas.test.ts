@@ -29,6 +29,11 @@ describe('destinoSiNoPuede', () => {
     expect(destinoSiNoPuede(S.superadmin, 'portal', 'rojas-fc')).toBe('/plataforma');
   });
 
+  it('el administrador que todavía no eligió la escuela va a elegirla', () => {
+    expect(destinoSiNoPuede(S['admin-sin-escuela'], 'admin')).toBe('/elegir-escuela');
+    expect(inicioDe(S['admin-sin-escuela']!)).toBe('/elegir-escuela');
+  });
+
   it('no mezcla escuelas: el tutor de otra escuela va al ingreso del portal de esta', () => {
     expect(destinoSiNoPuede(S['tutor-otra-escuela'], 'portal', 'rojas-fc')).toBe('/rojas-fc/portal/ingreso');
   });

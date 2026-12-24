@@ -12,6 +12,7 @@ export class ServidorFalso {
   /** Respuestas programadas para los próximos pedidos a POST /pagos (la primera se usa primero). */
   guion: Array<(cuerpo: Record<string, unknown>) => Response | Promise<Response>> = [];
   copiaDescargada = 0;
+  escuelasElegidas: string[] = [];
   responderCierreCon = () => new Response(null, { status: 204 });
   copia = { escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC' }, generadaEn: '2026-12-18T21:30:00-03:00', alumnos: [], formasPago: [] };
 
@@ -23,6 +24,10 @@ export class ServidorFalso {
         if (url === '/api/v1/csrf') return respuesta(200, { token: TOKEN_CSRF });
         if (pedido.method !== 'GET' && pedido.headers.get('X-CSRF-Token') !== TOKEN_CSRF) return problema(403, 'Falta el token.', 'CSRF');
         if (url === '/api/v1/sesion' && pedido.method === 'DELETE') return this.responderCierreCon();
+        if (url === '/api/v1/sesion' && pedido.method === 'POST') {
+          this.escuelasElegidas.push(((await pedido.json()) as { escuela: string }).escuela);
+          return respuesta(201, {});
+        }
         if (url === '/api/v1/copia-escuela') {
           this.copiaDescargada++;
           return respuesta(200, this.copia);

@@ -16,13 +16,18 @@ R="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGEN="${IMAGEN_FLYWAY:-flyway/flyway:12}"
 
 ubicaciones="filesystem:/flyway/db/migraciones"
+fuera_de_orden=false
 if [ "${1:-}" = "--con-datos-prueba" ]; then
   ubicaciones="$ubicaciones,filesystem:/flyway/db/datos-prueba"
+  # Los datos ficticios (V100) ya están aplicados cuando llega una migración nueva (V10, V11...): sin esto
+  # Flyway la rechaza por tener un número menor. En producción, sin V100, el orden sigue siendo estricto.
+  fuera_de_orden=true
 fi
 
 docker run --rm --network host \
   -v "$R/db:/flyway/db:ro" \
   -e FLYWAY_URL -e FLYWAY_USER -e FLYWAY_PASSWORD \
   -e FLYWAY_LOCATIONS="$ubicaciones" \
+  -e FLYWAY_OUT_OF_ORDER="$fuera_de_orden" \
   -e FLYWAY_VALIDATE_MIGRATION_NAMING=true \
   "$IMAGEN" migrate

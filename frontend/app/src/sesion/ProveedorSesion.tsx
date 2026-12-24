@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { alVencerLaSesion } from '../api/cliente.ts';
 import { ContextoSesion } from './contexto.ts';
 import type { FuenteSesion, Sesion } from './tipos.ts';
 
@@ -22,6 +23,9 @@ export function ProveedorSesion({ fuente, children }: { fuente: FuenteSesion; ch
       vigente = false;
     };
   }, [fuente]);
+
+  // La sesión venció mientras se usaba la aplicación: al volver a pedirla no hay, y cada zona lleva a su ingreso.
+  useEffect(() => alVencerLaSesion(() => void recargar()), [recargar]);
 
   const valor = useMemo(() => ({ cargando, sesion, recargar }), [cargando, sesion, recargar]);
   return <ContextoSesion.Provider value={valor}>{children}</ContextoSesion.Provider>;

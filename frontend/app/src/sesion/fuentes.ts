@@ -22,7 +22,7 @@ function leerSesionGuardada(): SesionGuardada | null {
 
 function guardarSesion(sesion: Sesion, ahora: Date): void {
   const previa = leerSesionGuardada();
-  const mismaSesion = previa && previa.sesion.usuario === sesion.usuario && previa.sesion.escuela?.codigo === sesion.escuela?.codigo;
+  const mismaSesion = previa && previa.sesion.usuarioId === sesion.usuarioId && previa.sesion.escuela?.codigo === sesion.escuela?.codigo;
   const guardada: SesionGuardada = { sesion, iniciadaEn: mismaSesion ? previa.iniciadaEn : ahora.toISOString() };
   localStorage.setItem(CLAVE_GUARDADA, JSON.stringify(guardada));
 }
@@ -74,13 +74,14 @@ export const sesionDelBackend: FuenteSesion = crearSesionDelBackend();
 
 const CLAVE_SIMULADA = 'sesion-simulada';
 
-/** Sesiones de ejemplo para probar cada zona mientras no exista el backend (#29). Datos ficticios. */
+/** Sesiones de ejemplo para probar cada zona sin backend, en desarrollo. Datos ficticios. */
 export const SESIONES_DE_EJEMPLO: Record<string, Sesion | null> = {
   'sin-sesion': null,
-  admin: { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false },
-  tutor: { usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false },
-  'tutor-otra-escuela': { usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'escuela-demo', nombre: 'Escuela Demo', color: '#1F3FA8', escudo: null }, debeCambiarContrasena: false },
-  superadmin: { usuario: 'Superadministración de prueba', rol: 'superadmin', escuela: null, debeCambiarContrasena: false },
+  admin: { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  'admin-sin-escuela': { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: null, puedeCambiarDeEscuela: true, debeCambiarContrasena: false },
+  tutor: { usuarioId: '3', usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  'tutor-otra-escuela': { usuarioId: '3', usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'escuela-demo', nombre: 'Escuela Demo', color: '#1F3FA8', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  superadmin: { usuarioId: '1', usuario: 'Superadministración de prueba', rol: 'superadmin', escuela: null, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
 };
 
 export function leerSesionSimulada(): string {

@@ -37,14 +37,15 @@ export function cargarPago(
   });
 }
 
-/** Todos los pagos del usuario en orden de carga. */
-export function listar(usuario: string): Promise<OperacionBandeja[]> {
-  return baseLocal.bandeja.where('usuario').equals(usuario).sortBy('orden');
+/** Los pagos que cargó el usuario (`usuarioId` de la sesión), en orden de carga. Con `escuela`, solo los de esa. */
+export function listar(usuario: string, escuela?: string): Promise<OperacionBandeja[]> {
+  const pagos = baseLocal.bandeja.where('usuario').equals(usuario);
+  return (escuela === undefined ? pagos : pagos.filter((o) => o.escuela === escuela)).sortBy('orden');
 }
 
-/** Los pendientes del usuario, en el orden en que se cargaron: es el orden de envío. */
-export async function pendientesDeEnvio(usuario: string): Promise<OperacionBandeja[]> {
-  return (await listar(usuario)).filter((o) => o.estado === 'pendiente');
+/** Los pendientes del usuario en la escuela, en el orden en que se cargaron: es el orden de envío. */
+export async function pendientesDeEnvio(escuela: string, usuario: string): Promise<OperacionBandeja[]> {
+  return (await listar(usuario, escuela)).filter((o) => o.estado === 'pendiente');
 }
 
 /**
@@ -102,8 +103,8 @@ export async function hayBloqueantes(usuario: string): Promise<boolean> {
   return (await contarBloqueantes(usuario)) > 0;
 }
 
-export async function contarBloqueantes(usuario: string): Promise<number> {
-  return (await listar(usuario)).filter((o) => ESTADOS_BLOQUEANTES.includes(o.estado)).length;
+export async function contarBloqueantes(usuario: string, escuela?: string): Promise<number> {
+  return (await listar(usuario, escuela)).filter((o) => ESTADOS_BLOQUEANTES.includes(o.estado)).length;
 }
 
 /** Guarda lo que respondió el servidor y deja solo los últimos pagos resueltos. */
@@ -116,4 +117,9 @@ export async function guardarResultado(id: string, cambios: Partial<OperacionBan
     const sobran = resueltas.slice(0, Math.max(0, resueltas.length - RESUELTOS_A_CONSERVAR));
     await baseLocal.bandeja.bulkDelete(sobran.map((o) => o.id));
   });
+}
+
+/** Cuántos pagos sin resolver hay en este dispositivo, de cualquier usuario: se avisa en la pantalla de ingreso. */
+export function contarSinEnviarEnElDispositivo(): Promise<number> {
+  return baseLocal.bandeja.filter((o) => ESTADOS_BLOQUEANTES.includes(o.estado)).count();
 }

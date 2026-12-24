@@ -3,11 +3,14 @@ import type { Sesion } from '../sesion/tipos.ts';
 /** Las tres zonas con sesión de la aplicación (inventario de pantallas). */
 export type Zona = 'admin' | 'portal' | 'plataforma';
 
+/** P-01: el administrador de varias escuelas elige con cuál trabaja. */
+export const ELEGIR_ESCUELA = '/elegir-escuela';
+
 /** Pantalla de inicio de cada usuario según su sesión. */
 export function inicioDe(sesion: Sesion): string {
   switch (sesion.rol) {
     case 'admin':
-      return '/';
+      return sesion.escuela ? '/' : ELEGIR_ESCUELA;
     case 'tutor':
       return `/${sesion.escuela?.codigo}/portal`;
     case 'superadmin':
@@ -24,12 +27,14 @@ export function ingresoDe(zona: Zona, codigoEscuela?: string): string {
  * Decide si la sesión puede ver una zona. Devuelve `null` si puede, o la dirección a la que hay que llevarla.
  * - Sin sesión: al ingreso de la zona.
  * - Con sesión de otro rol: al inicio de su propia zona.
+ * - Administrador que todavía no eligió la escuela: a elegirla.
  * - Tutor de otra escuela: al ingreso del portal de esta escuela, porque las escuelas no se mezclan (RN-45).
  */
 export function destinoSiNoPuede(sesion: Sesion | null, zona: Zona, codigoEscuela?: string): string | null {
   if (!sesion) return ingresoDe(zona, codigoEscuela);
   const rolDeLaZona = { admin: 'admin', portal: 'tutor', plataforma: 'superadmin' }[zona];
   if (sesion.rol !== rolDeLaZona) return inicioDe(sesion);
+  if (zona === 'admin' && !sesion.escuela) return ELEGIR_ESCUELA;
   if (zona === 'portal' && sesion.escuela?.codigo !== codigoEscuela) return ingresoDe(zona, codigoEscuela);
   return null;
 }

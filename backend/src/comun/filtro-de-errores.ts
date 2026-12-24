@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger 
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import {
+  AccesoDenegadoError,
   ConflictoError,
   NoAutenticadoError,
   NoEncontradoError,
@@ -68,6 +69,9 @@ export class FiltroDeErrores implements ExceptionFilter {
     }
     if (error instanceof TokenCsrfError) {
       return { ...problema(403, error.message), codigo: error.codigo };
+    }
+    if (error instanceof AccesoDenegadoError) {
+      return { ...problema(403, error.message), ...(error.codigo === undefined ? {} : { codigo: error.codigo }) };
     }
     if (error instanceof NoAutenticadoError) {
       return problema(401, error.message);

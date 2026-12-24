@@ -3,10 +3,13 @@ import { ApiResponse } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
-import { cookieCsrf, crearToken, leerCookieCsrf } from './csrf.js';
+import { leerTokenDeCookie } from '../comun/cookies.js';
+import { SinSesion } from '../sesion/sesion.guardia.js';
+import { cookieCsrf, guardarCookieCsrf } from './csrf.js';
 
 const esquemaDeTokenCsrf = z.object({ token: z.string() }).meta({ id: 'TokenCsrf' });
 
+@SinSesion()
 @Controller('csrf')
 export class CsrfController {
   constructor(@Inject(CONFIGURACION) private readonly configuracion: Configuracion) {}
@@ -23,9 +26,7 @@ export class CsrfController {
     @Req() pedido: Request,
     @Res({ passthrough: true }) respuesta: Response,
   ): z.infer<typeof esquemaDeTokenCsrf> {
-    const { nombre, segura } = cookieCsrf(this.configuracion);
-    const token = leerCookieCsrf(pedido, nombre) ?? crearToken();
-    respuesta.cookie(nombre, token, { httpOnly: true, secure: segura, sameSite: 'lax', path: '/' });
-    return { token };
+    const actual = leerTokenDeCookie(pedido, cookieCsrf(this.configuracion).nombre) ?? undefined;
+    return { token: guardarCookieCsrf(respuesta, this.configuracion, actual) };
   }
 }

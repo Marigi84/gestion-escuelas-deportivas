@@ -63,7 +63,7 @@ test.afterEach(() => {
 });
 
 test('(a) la copia real llega al dispositivo con los alumnos activos, los dados de baja que deben y sin datos de salud, y abre sin conexión', async ({ page, context }) => {
-  await abrirYEsperarServiceWorker(page);
+  await abrirYEsperarServiceWorker(page, { conIngreso: true });
   const { copia } = await indexedDb(page);
   expect(copia).toHaveLength(1);
   expect(copia[0].escuela).toBe('escuela-demo');
@@ -87,7 +87,7 @@ test('(a) la copia real llega al dispositivo con los alumnos activos, los dados 
 });
 
 test('(b) sin conexión un pago queda Pendiente, no llega al servidor y la deuda de la copia no cambia', async ({ page, context, request }) => {
-  await abrirYEsperarServiceWorker(page);
+  await abrirYEsperarServiceWorker(page, { conIngreso: true });
   await context.setOffline(true);
   await page.reload();
   await cargarImporte(page, 'Muestra', 'Cuota marzo 2027', '5000', 'Transferencia');
@@ -105,7 +105,7 @@ test('(b) sin conexión un pago queda Pendiente, no llega al servidor y la deuda
 });
 
 test('(c) con el corte a mitad del envío, la base queda con UNA sola operación y la auditoría guarda cargadoEn', async ({ page, context, request }) => {
-  await abrirYEsperarServiceWorker(page);
+  await abrirYEsperarServiceWorker(page, { conIngreso: true });
   await context.setOffline(true);
   await page.reload();
   await cargarImporte(page, 'Prueba', 'Cuota marzo 2027', '1234.56');
@@ -141,7 +141,7 @@ test('(c) con el corte a mitad del envío, la base queda con UNA sola operación
 });
 
 test('(d) un 422 real (forma de pago deshabilitada, RN-11) queda Rechazado con su motivo y código, y se corrige y reenvía', async ({ page, context }) => {
-  await abrirYEsperarServiceWorker(page);
+  await abrirYEsperarServiceWorker(page, { conIngreso: true });
   await context.setOffline(true);
   await page.reload();
   await cargarImporte(page, 'Mía', 'Camiseta talle 10', '25000', 'Efectivo');
@@ -171,7 +171,7 @@ test('(d) un 422 real (forma de pago deshabilitada, RN-11) queda Rechazado con s
 });
 
 test('(e) con un pago pendiente "Cerrar sesión" no cierra; con el pago confirmado por el backend real sí', async ({ page, context, request }) => {
-  await abrirYEsperarServiceWorker(page);
+  await abrirYEsperarServiceWorker(page, { conIngreso: true });
   await context.setOffline(true);
   await page.reload();
   await cargarImporte(page, 'Ejemplo', 'Cuota marzo 2027', '777.77');

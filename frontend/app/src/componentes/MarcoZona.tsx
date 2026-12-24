@@ -5,12 +5,12 @@ import { cerrarSesion, type ResultadoCierre } from '../sesion/cierre.ts';
 import { crearTema, variablesDelTema } from '../estilos/tema.ts';
 import { useSesion } from '../sesion/contexto.ts';
 import { useSinConexion } from '../sin-conexion/useSinConexion.tsx';
-import { AvisoDeError } from './AvisoDeError.tsx';
+import { ELEGIR_ESCUELA } from '../rutas/zonas.ts';
+import { AvisoSinCerrar } from './AvisoSinCerrar.tsx';
 import { IndicadorConexion } from './IndicadorConexion.tsx';
 import { Marco } from './Marco.tsx';
 import { Menu } from './Menu.tsx';
 import { menuDe } from './menus.ts';
-import { Aviso } from './ui/Aviso.tsx';
 import { Boton } from './ui/Boton.tsx';
 
 /** Marco de cada zona con sesión: el menú del rol, la conexión y el usuario, con el color y el escudo de la escuela (#41). */
@@ -21,7 +21,7 @@ export function MarcoZona({ nombre }: { nombre: string }) {
 
   async function alCerrarSesion() {
     if (!sesion) return;
-    const resultado = await cerrarSesion(sesion.usuario);
+    const resultado = await cerrarSesion(sesion.usuarioId, sesion.escuela?.codigo);
     setCierre(resultado);
     if (resultado.cerrada) await recargar();
   }
@@ -31,6 +31,7 @@ export function MarcoZona({ nombre }: { nombre: string }) {
   const usuario = (
     <>
       <span className="marco__sesion"><IconUserCircle aria-hidden="true" />{sesion.usuario}</span>
+      {sesion.rol === 'admin' && sesion.puedeCambiarDeEscuela && <Link to={ELEGIR_ESCUELA}>Cambiar de escuela</Link>}
       <Boton icono={<IconLogout aria-hidden="true" />} onClick={() => void alCerrarSesion()}>
         Cerrar sesión
       </Boton>
@@ -48,16 +49,7 @@ export function MarcoZona({ nombre }: { nombre: string }) {
       barra={barra}
       usuario={usuario}
     >
-      {cierre?.cerrada === false && cierre.motivo === 'error' && <AvisoDeError error={cierre.error} />}
-      {cierre?.cerrada === false && cierre.motivo === 'pagos-sin-enviar' && (
-        <Aviso tipo="error">
-          No se puede cerrar la sesión: hay {cierre.cantidad} {cierre.cantidad === 1 ? 'pago' : 'pagos'} sin enviar. Envialos o descartalos uno
-          por uno en <Link to="/cobros/pendientes">Pagos pendientes de envío</Link>.
-        </Aviso>
-      )}
-      {cierre?.cerrada === false && cierre.motivo === 'sin-conexion' && (
-        <Aviso tipo="error">No se puede cerrar la sesión sin conexión. Probá de nuevo cuando vuelva internet.</Aviso>
-      )}
+      {cierre?.cerrada === false && <AvisoSinCerrar accion="cerrar la sesión" resultado={cierre} />}
       <Outlet />
     </Marco>
   );

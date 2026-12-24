@@ -54,6 +54,75 @@
       }
     },
     "/api/v1/sesion": {
+      "post": {
+        "operationId": "Sesion_iniciar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ingreso"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Se inició la sesión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sesion"
+        ]
+      },
       "get": {
         "operationId": "Sesion_consultar",
         "parameters": [],
@@ -102,6 +171,37 @@
           },
           "403": {
             "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sesion"
+        ]
+      }
+    },
+    "/api/v1/sesion/escuelas": {
+      "get": {
+        "operationId": "Sesion_escuelas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Las escuelas para elegir.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscuelasDelAdministrador"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -241,6 +341,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -286,11 +396,55 @@
         ],
         "additionalProperties": false
       },
+      "Ingreso": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "contrasena": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "mail",
+              "contrasena"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "escuela": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "Código de una escuela de `GET /sesion/escuelas`."
+              }
+            },
+            "required": [
+              "escuela"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "Sesion": {
         "type": "object",
         "properties": {
+          "usuarioId": {
+            "type": "string",
+            "description": "Identifica a la persona aunque cambie su nombre o su mail."
+          },
           "usuario": {
-            "type": "string"
+            "type": "string",
+            "description": "Nombre y apellido para mostrar, o el mail si no los cargó."
           },
           "rol": {
             "type": "string",
@@ -302,7 +456,7 @@
           },
           "escuela": {
             "nullable": true,
-            "description": "La escuela activa: la elegida por el administrador o la del portal por el que entró el tutor.",
+            "description": "La escuela activa. Nula en el superadministrador y en el administrador de varias escuelas que todavía no eligió.",
             "type": "object",
             "properties": {
               "codigo": {
@@ -330,15 +484,49 @@
             ],
             "additionalProperties": false
           },
+          "puedeCambiarDeEscuela": {
+            "type": "boolean",
+            "description": "Administra más de una escuela activa."
+          },
           "debeCambiarContrasena": {
             "type": "boolean"
           }
         },
         "required": [
+          "usuarioId",
           "usuario",
           "rol",
           "escuela",
+          "puedeCambiarDeEscuela",
           "debeCambiarContrasena"
+        ],
+        "additionalProperties": false
+      },
+      "EscuelasDelAdministrador": {
+        "type": "object",
+        "properties": {
+          "escuelas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "codigo": {
+                  "type": "string"
+                },
+                "nombre": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "codigo",
+                "nombre"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "escuelas"
         ],
         "additionalProperties": false
       },

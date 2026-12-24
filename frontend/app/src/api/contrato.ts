@@ -45,8 +45,24 @@ export interface paths {
         };
         get: operations["Sesion_consultar"];
         put?: never;
-        post?: never;
+        post: operations["Sesion_iniciar"];
         delete: operations["Sesion_cerrar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sesion/escuelas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Sesion_escuelas"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -95,11 +111,21 @@ export interface components {
         TokenCsrf: {
             token: string;
         };
+        Ingreso: {
+            mail: string;
+            contrasena: string;
+        } | {
+            /** @description Código de una escuela de `GET /sesion/escuelas`. */
+            escuela: string;
+        };
         Sesion: {
+            /** @description Identifica a la persona aunque cambie su nombre o su mail. */
+            usuarioId: string;
+            /** @description Nombre y apellido para mostrar, o el mail si no los cargó. */
             usuario: string;
             /** @enum {string} */
             rol: "admin" | "tutor" | "superadmin";
-            /** @description La escuela activa: la elegida por el administrador o la del portal por el que entró el tutor. */
+            /** @description La escuela activa. Nula en el superadministrador y en el administrador de varias escuelas que todavía no eligió. */
             escuela: {
                 codigo: string;
                 nombre: string;
@@ -108,7 +134,15 @@ export interface components {
                 /** @description Dirección de la imagen del escudo. Nulo: la escuela no lo cargó. */
                 escudo: string | null;
             } | null;
+            /** @description Administra más de una escuela activa. */
+            puedeCambiarDeEscuela: boolean;
             debeCambiarContrasena: boolean;
+        };
+        EscuelasDelAdministrador: {
+            escuelas: {
+                codigo: string;
+                nombre: string;
+            }[];
         };
         PagoNuevo: {
             /** Format: uuid */
@@ -288,6 +322,66 @@ export interface operations {
             };
         };
     };
+    Sesion_iniciar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Ingreso"];
+            };
+        };
+        responses: {
+            /** @description Se inició la sesión. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sesion"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
     Sesion_cerrar: {
         parameters: {
             query?: never;
@@ -315,6 +409,35 @@ export interface operations {
             };
             /** @description Falta el token CSRF o no tiene permiso. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Sesion_escuelas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Las escuelas para elegir. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscuelasDelAdministrador"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -431,6 +554,15 @@ export interface operations {
             };
             /** @description No hay una sesión iniciada. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

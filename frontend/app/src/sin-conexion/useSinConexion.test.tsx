@@ -8,7 +8,7 @@ import { reiniciarConectividad } from './conectividad.ts';
 import { pagoDeEjemplo, ServidorFalso, vaciarBaseLocal } from './servidor-falso.ts';
 import { ProveedorSinConexion, useSinConexion } from './useSinConexion.tsx';
 
-const SESION = { usuario: 'Administración de prueba', rol: 'admin' as const, escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false };
+const SESION = { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin' as const, escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false };
 
 function Indicador() {
   const { enLinea, pendientes } = useSinConexion();
@@ -82,7 +82,7 @@ describe('indicador "En línea / Sin conexión" con navigator.onLine mentiroso',
     expect(screen.getByText(/Sin conexión/)).toBeTruthy();
 
     redCortada = false;
-    await cargarPago('rojas-fc', SESION.usuario, pagoDeEjemplo('1000.00'), new Date(), true);
+    await cargarPago('rojas-fc', SESION.usuarioId, pagoDeEjemplo('1000.00'), new Date(), true);
     await avanzar(11_000);
     expect(screen.getByText('En línea · 0 pendientes')).toBeTruthy();
   });
@@ -106,7 +106,7 @@ describe('indicador "En línea / Sin conexión" con navigator.onLine mentiroso',
   it('si el evento online no llega pero el navegador dice true, un pedido que sale bien alcanza para volver a "En línea"', async () => {
     navegador(true);
     redCortada = true;
-    await cargarPago('rojas-fc', SESION.usuario, pagoDeEjemplo('1000.00'), new Date(), true);
+    await cargarPago('rojas-fc', SESION.usuarioId, pagoDeEjemplo('1000.00'), new Date(), true);
     montar();
     await avanzar(50);
     expect(screen.getByText('Sin conexión · 1 pendientes')).toBeTruthy();
@@ -122,7 +122,7 @@ describe('envío de los pagos pendientes sin depender de navigator.onLine', () =
   it('con pendientes y sin éxito reciente intenta cada 10 s respetando la espera creciente, y envía apenas la red anda (sin evento online)', async () => {
     navegador(true);
     redCortada = true;
-    await cargarPago('rojas-fc', SESION.usuario, pagoDeEjemplo('1000.00'), new Date(), true);
+    await cargarPago('rojas-fc', SESION.usuarioId, pagoDeEjemplo('1000.00'), new Date(), true);
     montar();
     await avanzar(50);
     // Al abrir: la copia falla y el envío falla (1.er intento). Espera de 2 s antes del 2.º.
@@ -143,7 +143,7 @@ describe('envío de los pagos pendientes sin depender de navigator.onLine', () =
 
   it('si el navegador dice que no hay red (=== false) no intenta enviar', async () => {
     navegador(false);
-    await cargarPago('rojas-fc', SESION.usuario, pagoDeEjemplo('1000.00'), new Date(), true);
+    await cargarPago('rojas-fc', SESION.usuarioId, pagoDeEjemplo('1000.00'), new Date(), true);
     montar();
     await avanzar(60_000);
     expect(pedidos).toEqual([]);

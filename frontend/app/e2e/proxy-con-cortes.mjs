@@ -6,25 +6,14 @@
 //   POST /__control/reiniciar                           borra el corte pendiente y los contadores
 //   GET  /__control/estado                              { pedidosDePago, respuestasCortadas, cierresDeSesion }
 // Variables: BACKEND_URL (por defecto http://localhost:3000) y PUERTO_PROXY (por defecto 4176).
-//
-// El backend todavía no tiene inicio de sesión (Sprint 3): su GET /api/v1/sesion responde siempre 401. Para que la
-// aplicación entre a la zona de administración, el proxy contesta él mismo GET y DELETE /api/v1/sesion con una sesión
-// de administrador de la escuela de los datos ficticios (codigo "escuela-demo"). Todo lo demás es del backend real.
 import { createServer, request as pedirHttp } from 'node:http';
 
 const PUERTO = Number(process.env.PUERTO_PROXY ?? 4176);
 const BACKEND = new URL(process.env.BACKEND_URL ?? 'http://localhost:3000');
 
-const SESION = {
-  usuario: 'Administración de prueba',
-  rol: 'admin',
-  escuela: { codigo: 'escuela-demo', nombre: 'Escuela Deportiva Demo' },
-  debeCambiarContrasena: false,
-};
-
 let estado;
 function reiniciar() {
-  estado = { cortarProximaDePagos: false, pedidosDePago: 0, respuestasCortadas: 0, cierresDeSesion: 0, sesionActiva: true };
+  estado = { cortarProximaDePagos: false, pedidosDePago: 0, respuestasCortadas: 0, cierresDeSesion: 0 };
 }
 reiniciar();
 
@@ -76,20 +65,12 @@ const servidor = createServer(async (req, res) => {
       return responder(res, 200, { ok: true });
     }
 
-    if (ruta === 'GET /api/v1/sesion') {
-      return estado.sesionActiva ? responder(res, 200, SESION) : responder(res, 401, { status: 401, title: 'Sesión no iniciada' }, 'application/problem+json');
-    }
-    if (ruta === 'DELETE /api/v1/sesion') {
-      estado.sesionActiva = false;
-      estado.cierresDeSesion++;
-      res.writeHead(204);
-      return res.end();
-    }
     if (!pathname.startsWith('/api/')) return responder(res, 404, { status: 404, title: 'No encontrado' }, 'application/problem+json');
 
     const cuerpo = await leerCuerpo(req);
     const esPago = ruta === 'POST /api/v1/pagos';
     if (esPago) estado.pedidosDePago++;
+    if (ruta === 'DELETE /api/v1/sesion') estado.cierresDeSesion++;
     const respuesta = await reenviar(req, cuerpo);
 
     if (esPago && estado.cortarProximaDePagos) {

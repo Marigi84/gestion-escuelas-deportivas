@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crearSesionDelBackend } from './fuentes.ts';
 import type { Sesion } from './tipos.ts';
 
-const ADMIN: Sesion = { usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, debeCambiarContrasena: false };
+const ADMIN: Sesion = { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false };
 const INICIO = new Date('2026-12-18T09:00:00Z');
 const horas = (h: number) => new Date(INICIO.getTime() + h * 3600_000);
 

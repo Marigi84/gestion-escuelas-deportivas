@@ -36,8 +36,8 @@ Reglas que valen para todos los endpoints:
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
-| POST | `/sesion` | Inicia sesión: mail y contraseña para administradores y superadministrador, DNI, contraseña y escuela del portal para tutores. También se usa para cambiar de escuela, pidiendo una sesión nueva. | Admin, Tutor, Superadmin | CU-01, CU-29, RN-45, RN-46, ADR-011 |
-| GET | `/sesion` | Devuelve los datos de la sesión actual: usuario, rol, escuela activa (con su color y su escudo) y si debe cambiar la contraseña. | Admin, Tutor, Superadmin | CU-01, ADR-011 |
+| POST | `/sesion` | Inicia sesión: mail y contraseña para administradores y superadministrador, DNI, contraseña y escuela del portal para tutores. También se usa para elegir o cambiar la escuela, mandando su código: crea una sesión nueva. Renueva el token CSRF. | Admin, Tutor, Superadmin | CU-01, CU-29, RN-45, RN-46, ADR-011 |
+| GET | `/sesion` | Devuelve los datos de la sesión actual: usuario, rol, escuela activa (con su color y su escudo; nula si falta elegirla), si administra más de una y si debe cambiar la contraseña. | Admin, Tutor, Superadmin | CU-01, ADR-011 |
 | GET | `/csrf` | Devuelve el token CSRF del navegador y lo guarda en una cookie. | Todos, también sin sesión | ADR-011 |
 | DELETE | `/sesion` | Cierra la sesión. Con pagos pendientes de sincronizar, la aplicación no deja cerrarla hasta enviarlos (ADR-012). | Admin, Tutor, Superadmin | ADR-011, ADR-012 |
 | GET | `/sesion/escuelas` | Lista las escuelas donde el administrador tiene permisos, para elegir una al iniciar sesión. | Admin | CU-29, RN-40, ADR-011 |

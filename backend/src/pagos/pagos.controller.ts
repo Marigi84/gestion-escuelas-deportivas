@@ -1,9 +1,9 @@
-import { Body, Controller, Inject, Post, Res } from '@nestjs/common';
+import { Body, Controller, Post, Res } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
-import { contextoProvisorio } from '../comun/sesion-provisoria.js';
+import type { ContextoDeEscuela } from '../comun/base-de-datos.js';
 import { ApiErrores } from '../contrato/api-errores.js';
+import { Contexto } from '../sesion/sesion.guardia.js';
 import {
   type DatosDePago,
   esquemaDeOperacionRegistrada,
@@ -14,10 +14,7 @@ import { PagosService } from './pagos.service.js';
 
 @Controller('pagos')
 export class PagosController {
-  constructor(
-    private readonly pagos: PagosService,
-    @Inject(CONFIGURACION) private readonly configuracion: Configuracion,
-  ) {}
+  constructor(private readonly pagos: PagosService) {}
 
   /** 201 si registró la operación; 200 si el `operacionId` ya existía y devuelve la guardada. */
   @Post()
@@ -25,10 +22,11 @@ export class PagosController {
   @ApiResponse({ status: 200, description: 'Ya estaba registrado.', standardSchema: esquemaDeOperacionRegistrada })
   @ApiErrores(400, 401, 403, 404, 409, 422)
   async registrar(
+    @Contexto() contexto: ContextoDeEscuela,
     @Body({ schema: esquemaDePago }) datos: DatosDePago,
     @Res({ passthrough: true }) respuesta: Response,
   ): Promise<OperacionRegistrada> {
-    const resultado = await this.pagos.registrar(contextoProvisorio(this.configuracion), datos);
+    const resultado = await this.pagos.registrar(contexto, datos);
     respuesta.status(resultado.repetida ? 200 : 201);
     return resultado;
   }

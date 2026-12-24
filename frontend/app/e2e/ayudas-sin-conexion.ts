@@ -29,14 +29,22 @@ function copiaGuardadaDesde(page: Page, desde: string): Promise<boolean> {
   );
 }
 
+/** Ingresa con el administrador de los datos ficticios (V100) desde la pantalla de ingreso. */
+export async function ingresar(page: Page): Promise<void> {
+  await page.getByLabel('Mail').fill('admin@escuela-demo.test');
+  await page.getByLabel('Contraseña').fill('demo1234');
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+}
+
 /**
  * Abre la aplicación con conexión y espera a que el service worker la controle (necesita una recarga).
  * Después de recargar espera la descarga NUEVA de la copia (GET /api/v1/copia-escuela) y a que quede escrita: si no,
  * "Datos actualizados" todavía es el de la copia vieja y la copia nueva llega a mitad de la prueba (con otros datos
  * del servidor o con otra hora).
  */
-export async function abrirYEsperarServiceWorker(page: Page): Promise<void> {
+export async function abrirYEsperarServiceWorker(page: Page, { conIngreso = false } = {}): Promise<void> {
   await page.goto('/');
+  if (conIngreso) await ingresar(page);
   await expect(page.getByText('En línea', { exact: true })).toBeVisible();
   await expect(page.getByText(/^Datos actualizados el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);

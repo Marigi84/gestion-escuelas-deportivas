@@ -44,6 +44,7 @@ export type EstadoOperacion = 'pendiente' | 'confirmado' | 'en_espera' | 'requie
 export interface OperacionBandeja {
   id: string;
   escuela: string;
+  /** Quién lo cargó: el `usuarioId` de la sesión. */
   usuario: string;
   /** Número creciente: el orden de carga, que es el orden de envío. */
   orden: number;

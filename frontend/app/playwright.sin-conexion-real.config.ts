@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 // su service worker, y la red del navegador se corta de verdad con `context.setOffline`.
 //
 // REQUISITO: el backend y la base ya tienen que estar levantados (no los arranca esta configuración):
-//   1. e2e/preparar-base-real.sh   base PostgreSQL con las migraciones V1 a V9 y los datos ficticios V100
+//   1. e2e/preparar-base-real.sh   base PostgreSQL con las migraciones y los datos ficticios V100
 //   2. backend: ENTORNO=local PORT=3000 DATABASE_URL=<gestion_app> npm run dev
 // Variables: BACKEND_URL (http://localhost:3000), CONTENEDOR_BASE (gestion-e2e-base) y MOTORES=chromium.
 const motores = [

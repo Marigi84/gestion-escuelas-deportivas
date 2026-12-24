@@ -21,6 +21,21 @@ export const api = createClient<paths>({
   fetch: fetchConCsrf,
 });
 
+const oyentesDeSesionVencida = new Set<() => void>();
+
+/** Avisa cuando la API responde que ya no hay sesión, para volver a pedir el ingreso. Devuelve cómo dejar de escuchar. */
+export function alVencerLaSesion(oyente: () => void): () => void {
+  oyentesDeSesionVencida.add(oyente);
+  return () => oyentesDeSesionVencida.delete(oyente);
+}
+
+api.use({
+  onResponse({ response, schemaPath }) {
+    // En `/sesion` un 401 es una respuesta esperada: no hay sesión, o el mail o la contraseña no son correctos.
+    if (response.status === 401 && schemaPath !== '/api/v1/sesion') oyentesDeSesionVencida.forEach((oyente) => oyente());
+  },
+});
+
 /**
  * Los datos de una respuesta, o un `ErrorDeApi` si la API respondió con un error:
  * `const copia = await datosDe(api.GET('/api/v1/copia-escuela'))`.
