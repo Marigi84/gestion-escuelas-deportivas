@@ -38,7 +38,7 @@
 
 - Un administrador de varias escuelas elige una al iniciar sesión. Para cambiar de escuela pide una sesión nueva, que el servidor valida contra `usuario_escuela`. Con pagos pendientes de sincronizar no puede cambiar de escuela, igual que no puede cerrar sesión ([ADR-012](0012-sincronizacion-sin-conexion.md)). Precisado el 2026-12-24 (#49): cuentan los de la escuela activa; si quedaron pagos de otra, puede pasar a esa para enviarlos. La sesión nueva conserva el vencimiento de 8 horas de la anterior.
 - El tutor tiene como escuela activa la del portal por el que entró (RN-45).
-- El modo soporte del superadministrador fija la escuela a la que entra y registra el acceso en `acceso_soporte` (RN-43).
+- El modo soporte del superadministrador fija la escuela a la que entra y registra el acceso en `acceso_soporte` (RN-43). Precisado el 2026-12-26 (#52): entrar y salir crean una sesión nueva que conserva el vencimiento de 8 horas; solo admite pedidos `GET`; no guarda copia sin conexión; y la hora de salida queda anotada también si la sesión se cierra o vence.
 
 ### Contraseñas e intentos
 

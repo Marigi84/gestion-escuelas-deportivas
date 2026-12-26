@@ -89,6 +89,7 @@ describe('inicio de sesión (#49)', () => {
         usuario: 'admin@escuela-demo.test',
         rol: 'admin',
         escuela: { codigo: 'escuela-demo', nombre: 'Escuela Deportiva Demo', color: '#1B5E20', escudo: null },
+        modoSoporte: false,
         puedeCambiarDeEscuela: false,
         debeCambiarContrasena: false,
       } satisfies SesionActual);

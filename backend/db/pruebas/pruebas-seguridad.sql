@@ -100,6 +100,23 @@ select pg_temp.debe_fallar('Quitar una forma de pago que ya tiene pagos', $$dele
 select pg_temp.debe_dar('Abrir una sesión', $$with i as (insert into sesion values ('hash', 2, 'admin', 1, now(), now(), now() + interval '8 hours') returning 1) select count(*)::text from i$$, '1');
 select pg_temp.debe_dar('Cerrar una sesión la borra', $$with d as (delete from sesion where token_hash = 'hash' returning 1) select count(*)::text from d$$, '1');
 select pg_temp.debe_fallar('Sesión de tutor sin escuela', $$insert into sesion values ('otro', 3, 'tutor', null, now(), now(), now() + interval '8 hours')$$);
+
+-- Modo soporte (V12)
+select pg_temp.debe_fallar('Superadministrador en una escuela sin acceso registrado', $$insert into sesion values ('sop', 1, 'superadmin', 1, now(), now(), now() + interval '8 hours')$$);
+select pg_temp.debe_dar('Entrar en modo soporte', $$with a as (insert into acceso_soporte (usuario_id, escuela_id, inicio) values (1, 1, now()) returning id) select count(*)::text from a$$, '1');
+insert into sesion select 'sop', 1, 'superadmin', 1, now(), now(), now() + interval '8 hours', id from acceso_soporte;
+select pg_temp.debe_fallar('Registrar un acceso a otra escuela', $$insert into acceso_soporte (usuario_id, escuela_id, inicio) values (1, 2, now())$$);
+set app.escuela_id = '2';
+select pg_temp.debe_dar('Escuela 2: accesos a la escuela 1', $$select count(*)::text from acceso_soporte$$, '0');
+select pg_temp.debe_dar('Borrar la sesión desde otra escuela', $$with d as (delete from sesion where token_hash = 'sop' returning 1) select count(*)::text from d$$, '1');
+reset app.escuela_id;
+set app.usuario_id = '2';
+select pg_temp.debe_dar('Un administrador no ve los accesos sin la escuela activa', $$select count(*)::text from acceso_soporte$$, '0');
+set app.usuario_id = '1';
+select pg_temp.debe_dar('El superadministrador los ve todos, con la hora de salida', $$select string_agg((fin is not null)::text, ',') from acceso_soporte$$, 'true');
+reset app.usuario_id;
+set app.escuela_id = '1';
+
 select pg_temp.debe_dar('Deshabilitar una forma de pago que ya tiene pagos', $$with u as (update escuela_forma_pago set habilitada = false where forma_pago_id = 2 returning 1) select count(*)::text from u$$, '1');
 select pg_temp.debe_dar('Los pagos viejos conservan su forma de pago', $$select count(*)::text from operacion where forma_pago_id = 2$$, '1');
 

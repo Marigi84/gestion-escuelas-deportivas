@@ -55,12 +55,13 @@ Los secretos están solo en GitHub y en el proveedor, nunca en el repositorio. S
 | `SUPERADMIN_MAIL` | Secreto | Mail del superadministrador. Solo se usa en producción. Es un secreto porque los registros de GitHub Actions son públicos. |
 | `B2_ARCHIVOS_KEY_ID`, `B2_ARCHIVOS_APPLICATION_KEY` | Secretos | Clave de Backblaze B2 que solo lee y escribe el depósito de los archivos. Es distinta de la de los [respaldos](respaldos.md). |
 | `B2_ARCHIVOS_DEPOSITO` | Variable | Nombre del depósito privado de los archivos, por ejemplo `sportgestor-archivos`. |
+| `REGISTRO_ABIERTO` | Variable, opcional | Con `si`, cualquiera puede registrar su escuela en `/registro`. Sin ella, el registro está cerrado. Después de cambiarla hay que correr *Publicar la API*. Se abre en la prueba con usuarios de marzo. |
 | `B2_ENDPOINT` | Variable | La misma de los respaldos: los dos depósitos están en la misma cuenta. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Secretos | Los mismos que publican los sitios. |
 | `NEON_HOST` | Variable | Host directo de Neon, por ejemplo `ep-algo-123.sa-east-1.aws.neon.tech`. El del pooler se arma agregando `-pooler`. |
 | `ENTORNO_API` | Variable (opcional) | `prueba` (si no está) o `produccion`. |
 
-Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`, `ARCHIVOS_*`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
+Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`, `ARCHIVOS_*`, `REGISTRO_ABIERTO`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
 
 ## Configuración inicial (una sola vez)
 

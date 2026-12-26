@@ -17,11 +17,29 @@ export interface Sesion {
   tokenHash: string;
   usuarioId: bigint;
   rol: Rol;
-  /** Nula en el superadministrador y en el administrador que todavía no eligió la escuela. */
+  /** Nula en el administrador que todavía no eligió la escuela y en el superadministrador, salvo en modo soporte. */
   escuelaId: bigint | null;
   venceEn: Date;
   /** Hasta cambiarla no puede usar nada más (RN-47). */
   debeCambiarContrasena: boolean;
+}
+
+/** El superadministrador está adentro de una escuela, solo para consultar (RN-43). */
+export const enModoSoporte = ({ rol, escuelaId }: Pick<Sesion, 'rol' | 'escuelaId'>): boolean => rol === 'superadmin' && escuelaId !== null;
+
+export interface SesionCreada {
+  token: string;
+  venceEn: Date;
+}
+
+export interface SesionNueva {
+  usuarioId: bigint;
+  rol: Rol;
+  escuelaId: bigint | null;
+  /** El acceso que abrió el modo soporte. Al borrarse la sesión, la base le anota la hora de salida (V12). */
+  accesoSoporteId?: bigint;
+  /** La hora de la sesión anterior, para no alargar las 8 horas. */
+  venceEn?: Date;
 }
 
 /** Las sesiones guardadas en la base (ADR-011): crear, buscar y cerrar. */
@@ -33,10 +51,7 @@ export class SesionesService {
   ) {}
 
   /** Crea una sesión y devuelve el identificador para la cookie. De paso borra las que ya vencieron. */
-  async crear(
-    tx: Transaccion,
-    datos: { usuarioId: bigint; rol: Rol; escuelaId: bigint | null; venceEn?: Date },
-  ): Promise<{ token: string; venceEn: Date }> {
+  async crear(tx: Transaccion, datos: SesionNueva): Promise<SesionCreada> {
     const ahora = this.reloj.ahora();
     const venceEn = datos.venceEn ?? new Date(ahora.getTime() + DURACION_MAXIMA);
     await tx.sesion.deleteMany({
@@ -49,6 +64,7 @@ export class SesionesService {
         usuario_id: datos.usuarioId,
         rol: datos.rol,
         escuela_id: datos.escuelaId,
+        acceso_soporte_id: datos.accesoSoporteId ?? null,
         creada_en: ahora,
         ultima_actividad: ahora,
         vence_en: venceEn,
@@ -95,9 +111,9 @@ export class SesionesService {
     await tx.sesion.deleteMany({ where: { usuario_id: usuarioId, ...(menosEsta === undefined ? {} : { token_hash: { not: menosEsta } }) } });
   }
 
-  /** Cierra las sesiones abiertas en una escuela, por ejemplo al darla de baja. */
-  async cerrarLasDeEscuela(tx: Transaccion, escuelaId: bigint): Promise<void> {
-    await tx.sesion.deleteMany({ where: { escuela_id: escuelaId } });
+  /** Cierra las sesiones abiertas en una escuela: todas, al darla de baja, o las de un administrador. */
+  async cerrarLasDeEscuela(tx: Transaccion, escuelaId: bigint, usuarioId?: bigint): Promise<void> {
+    await tx.sesion.deleteMany({ where: { escuela_id: escuelaId, ...(usuarioId !== undefined && { usuario_id: usuarioId }) } });
   }
 
   private limiteDeInactividad(ahora: Date): Date {

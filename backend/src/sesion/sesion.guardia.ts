@@ -13,7 +13,7 @@ import { CONFIGURACION, type Configuracion } from '../comun/configuracion.js';
 import { leerTokenDeCookie } from '../comun/cookies.js';
 import { AccesoDenegadoError, NoAutenticadoError } from '../comun/errores.js';
 import { nombreDeLaCookie } from './cookie-de-sesion.js';
-import { type Rol, type Sesion, SesionesService } from './sesiones.service.js';
+import { enModoSoporte, type Rol, type Sesion, SesionesService } from './sesiones.service.js';
 
 const ACCESO = 'acceso';
 type Acceso = 'sin-sesion' | 'cualquier-sesion' | Rol;
@@ -25,11 +25,17 @@ export const CualquierSesion = (): MethodDecorator & ClassDecorator => SetMetada
 /** Solo ese rol. El administrador no hace falta indicarlo: es lo que se pide si no se dice nada. */
 export const SoloRol = (rol: Rol): MethodDecorator & ClassDecorator => SetMetadata(ACCESO, rol satisfies Acceso);
 
+const EN_SOPORTE = 'en-soporte';
+/** Se puede usar en modo soporte aunque no sea una consulta: salir de él y cerrar la sesión. */
+export const PermitidoEnSoporte = (): MethodDecorator => SetMetadata(EN_SOPORTE, true);
+
 type PedidoConSesion = Request & { sesion?: Sesion };
 
 /**
  * Control de acceso de todos los endpoints (ADR-011). Si un endpoint no indica nada, exige un administrador con una
  * escuela activa: olvidarse de protegerlo lo deja cerrado, no abierto. La escuela sale siempre de la sesión.
+ *
+ * En modo soporte el superadministrador consulta lo mismo que el administrador, y todo lo que modifica se rechaza (RN-43).
  */
 @Injectable()
 export class GuardiaDeSesion implements CanActivate {
@@ -49,9 +55,14 @@ export class GuardiaDeSesion implements CanActivate {
     if (!sesion) throw new NoAutenticadoError();
     pedido.sesion = sesion;
 
+    const soporte = enModoSoporte(sesion);
+    if (soporte && !['GET', 'HEAD'].includes(pedido.method) && !this.reflector.get<boolean | undefined>(EN_SOPORTE, contexto.getHandler())) {
+      throw new AccesoDenegadoError('En modo soporte solo se puede consultar.', 'RN-43');
+    }
+
     if (acceso === 'cualquier-sesion') return true;
     if (sesion.debeCambiarContrasena) throw new AccesoDenegadoError('Antes de seguir, cambiá tu contraseña.', 'RN-47');
-    if (sesion.rol !== acceso) throw new AccesoDenegadoError();
+    if (sesion.rol !== acceso && !(soporte && acceso === 'admin')) throw new AccesoDenegadoError();
     if (acceso === 'admin' && sesion.escuelaId === null) throw new AccesoDenegadoError('Falta elegir la escuela.');
     return true;
   }

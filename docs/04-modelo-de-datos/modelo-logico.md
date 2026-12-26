@@ -171,7 +171,7 @@ Enlaces para que un administrador restablezca su contraseña (RN-47) o fije la p
 |---|---|---|---|---|
 | id | bigint | No | PK | |
 | usuario_id | bigint | No | FK → usuario | |
-| tipo | varchar(20) | No | | `restablecimiento` o `invitacion` (V11) |
+| tipo | varchar(20) | No | | `restablecimiento` o `invitacion` (V11). El registro de una escuela usa `invitacion`. |
 | token_hash | varchar(64) | No | UK | Solo el hash del enlace, nunca el enlace |
 | creado_en | timestamptz | No | | |
 | vence_en | timestamptz | No | | 1 hora después de creado, o 48 horas si es una invitación |
@@ -186,10 +186,11 @@ Sesiones abiertas en el servidor ([ADR-011](../adr/0011-inicio-de-sesion.md)). E
 | token_hash | varchar(64) | No | PK | Solo el hash del identificador que va en la cookie |
 | usuario_id | bigint | No | FK → usuario | |
 | rol | varchar(20) | No | | `admin`, `tutor`, `superadmin` |
-| escuela_id | bigint | Sí | FK → escuela | La escuela activa. Nula en el superadministrador y en el administrador de varias que todavía no eligió. |
+| escuela_id | bigint | Sí | FK → escuela | La escuela activa. Nula en el administrador de varias que todavía no eligió y en el superadministrador fuera del modo soporte. |
 | creada_en | timestamptz | No | | |
 | ultima_actividad | timestamptz | No | | Vence a los 30 minutos sin actividad |
 | vence_en | timestamptz | No | | 8 horas desde el ingreso. Cambiar de escuela no lo alarga. |
+| acceso_soporte_id | bigint | Sí | FK → acceso_soporte | Solo en modo soporte (V12): el superadministrador tiene escuela activa si y solo si tiene un acceso registrado |
 
 #### usuario_escuela
 
@@ -221,7 +222,7 @@ Sesiones abiertas en el servidor ([ADR-011](../adr/0011-inicio-de-sesion.md)). E
 | usuario_id | bigint | No | FK → usuario | Superadministrador |
 | escuela_id | bigint | No | FK → escuela | |
 | inicio | timestamptz | No | | RN-43 |
-| fin | timestamptz | Sí | | |
+| fin | timestamptz | Sí | | La completa un *trigger* al borrarse la sesión, también si venció (V12). Nula mientras el acceso sigue abierto. |
 
 ### 2.2 Alumnos y familias
 
@@ -679,6 +680,7 @@ erDiagram
         timestamptz creada_en
         timestamptz ultima_actividad
         timestamptz vence_en
+        bigint acceso_soporte_id FK
     }
     restablecimiento_contrasena {
         bigint id PK
@@ -1060,6 +1062,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V9 | El código de la escuela, los enlaces para restablecer la contraseña y el origen de cada preinscripción, que pidió el diseño de la API ([ADR-014](../adr/0014-convenciones-de-la-api.md)). |
 | V10 | Las sesiones abiertas y el nombre de los administradores (#49). |
 | V11 | El tipo de cada enlace para la contraseña: restablecimiento o invitación (#50). |
+| V12 | El modo soporte: el acceso que abrió la sesión, la hora de salida automática y el listado de todos los accesos (#52). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

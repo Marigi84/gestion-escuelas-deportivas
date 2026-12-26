@@ -17,6 +17,7 @@ El esquema de PostgreSQL se crea solo con migraciones SQL, aplicadas con Flyway 
 | V9 | Código de la escuela, enlaces para restablecer la contraseña y origen de cada preinscripción | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) y [API](../../docs/05-arquitectura/api.md) |
 | V10 | Sesiones abiertas y nombre de los administradores | [ADR-011](../../docs/adr/0011-inicio-de-sesion.md) y [modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 | V11 | Distinguir los enlaces para restablecer la contraseña de las invitaciones | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
+| V12 | Modo soporte: acceso que abrió cada sesión, hora de salida y listado de todos los accesos | Ídem y [modelo físico](../../docs/04-modelo-de-datos/modelo-fisico.md) |
 | R (`R__catalogos.sql`) | Catálogos de la plataforma: disciplinas y formas de pago | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 
 `R__catalogos.sql` es una migración *repetible*: Flyway la corre después de las demás, y de nuevo cada vez que cambia. Solo agrega lo que falta; no borra ni renombra. Para sumar una disciplina, se agrega a la lista.

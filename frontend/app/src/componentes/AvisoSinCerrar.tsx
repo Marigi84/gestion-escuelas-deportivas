@@ -4,8 +4,10 @@ import type { MotivoSinCerrar } from '../sesion/cierre.ts';
 import { AvisoDeError } from './AvisoDeError.tsx';
 import { Aviso } from './ui/Aviso.tsx';
 
+type Accion = 'cerrar la sesión' | 'cambiar de escuela' | 'entrar en modo soporte' | 'salir del modo soporte';
+
 /** Por qué no se pudo cerrar la sesión o cambiar de escuela, y cómo resolverlo (ADR-012). */
-export function AvisoSinCerrar({ accion, resultado }: { accion: 'cerrar la sesión' | 'cambiar de escuela'; resultado: MotivoSinCerrar }) {
+export function AvisoSinCerrar({ accion, resultado }: { accion: Accion; resultado: MotivoSinCerrar }) {
   if (resultado.motivo === 'error') return <AvisoDeError error={resultado.error} />;
   if (resultado.motivo === 'sin-conexion') {
     return <Aviso tipo="error">No se puede {accion} sin conexión. Probá de nuevo cuando vuelva internet.</Aviso>;

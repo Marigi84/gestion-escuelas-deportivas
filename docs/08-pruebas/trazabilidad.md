@@ -16,8 +16,8 @@ Los rangos (por ejemplo, RN-11 a RN-18) incluyen todos los identificadores inter
 
 | Requisito funcional | Casos de uso | Reglas | Paquetes de trabajo (EDT) | Pantallas | Casos de prueba |
 |---|---|---|---|---|---|
-| RF-01 Escuelas | CU-21, CU-22 | RN-40 a RN-42 | 1.4.1.1 a 1.4.1.5, 1.5.1.1 | P-20, P-27, P-28, P-33, P-34 | Automáticas: `escuela.test.ts`, `escuelas.test.ts` y `configuracion.spec.ts`. El registro público se define con su tarea (#56) |
-| RF-02 Usuarios y roles | CU-01, CU-21, CU-23, CU-29 | RN-37 a RN-39, RN-43, RN-45 a RN-47 | 1.4.2.1 a 1.4.2.4, 1.5.9.1 | P-01, P-21, P-22, P-26, P-29, P-30 a P-32, P-35 | PR-AIS-01; PR-CU29-01 a PR-CU29-06; PR-SOP-01, PR-SOP-02 |
+| RF-01 Escuelas | CU-21, CU-22 | RN-40 a RN-42 | 1.4.1.1 a 1.4.1.5, 1.5.1.1 | P-20, P-27, P-28, P-33 | Automáticas: `escuela.test.ts`, `escuelas.test.ts`, `registro.test.ts` y `configuracion.spec.ts` |
+| RF-02 Usuarios y roles | CU-01, CU-21, CU-23, CU-29 | RN-37 a RN-39, RN-43, RN-45 a RN-47 | 1.4.2.1 a 1.4.2.4, 1.5.9.1 | P-01, P-21, P-22, P-26, P-29, P-30 a P-32, P-35 | PR-AIS-01; PR-CU29-01 a PR-CU29-06; PR-SOP-01, PR-SOP-02. Automáticas: `administradores.test.ts` y `soporte.test.ts` |
 | RF-03 Permisos en varias escuelas | CU-21, CU-29 | RN-40 | 1.4.2.1, 1.4.2.3 | P-01, P-21 | PR-CU29-01 |
 | RF-04 Categoría por año de nacimiento | CU-20 | RN-36, RN-51 | 1.4.3.1 | P-04, P-19 | Se definen al planificar el sprint |
 | RF-05 Importar respuestas de preinscripción | CU-05 | RN-25 | 1.4.4.1 | P-03 | PR-CU05-01 |
@@ -33,7 +33,7 @@ Los rangos (por ejemplo, RN-11 a RN-18) incluyen todos los identificadores inter
 | RF-15 Reportes y listados exportables | CU-19, CU-20, CU-26, CU-27 | RN-49 a RN-54, RN-64 | 1.4.8.1 a 1.4.8.4 | P-02, P-12, P-13, P-19 | PR-SAL-01 |
 | RF-16 Auditoría | CU-23 (y todos los que modifican datos) | RN-39, RN-43 | 1.4.11.1, 1.4.2.4 | P-29 | PR-SOP-01; PR-SOP-03 |
 | RF-17 Uso sin conexión | CU-16 | RN-12, RN-17 | 1.2.7.1, 1.4.10.1 a 1.4.10.3, 1.5.9.4 | P-14, P-15, P-16 | PR-CU16-01 a PR-CU16-10; PR-SAL-03 |
-| RF-18 Correos transaccionales | CU-05, CU-22, CU-29 | RN-38, RN-41, RN-44, RN-47 | 1.4.1.4, 1.4.2.2, 1.4.4.2 | P-03, P-31, P-32, P-34 | PR-CU05-03; PR-CU29-04 |
+| RF-18 Correos transaccionales | CU-05, CU-22, CU-29 | RN-38, RN-41, RN-44, RN-47 | 1.4.1.4, 1.4.2.2, 1.4.4.2 | P-03, P-31, P-32, P-33 | PR-CU05-03; PR-CU29-04 |
 | RF-19 Eventos | CU-13, CU-26 | RN-55 a RN-57, RN-60, RN-64 | 1.4.7.1, 1.4.7.2, 1.4.8.4 | P-11, P-12 | PR-CU15-06; PR-IMP-03 |
 | RF-20 Indumentaria | CU-14, CU-27 | RN-58 a RN-60, RN-64 | 1.4.7.3, 1.4.8.4 | P-13 | PR-IMP-03 |
 | RF-21 Mensajes a los tutores | CU-30 | RN-65 a RN-67 | 1.5.13.1 | P-36, P-37 | PR-CU30-01 a PR-CU30-06 |

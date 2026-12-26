@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { contacto, mail, texto } from '../comun/campos.js';
+import { esquemaDeAdministradorNuevo } from '../administradores/administradores.esquemas.js';
+import { contacto, texto } from '../comun/campos.js';
 import { esquemaDePagina, esquemaDePaginacion } from '../comun/paginacion.js';
 
 const estado = z.enum(['activa', 'baja'], { error: 'El estado tiene que ser activa o baja.' });
@@ -18,7 +19,7 @@ export const esquemaDeEscuelaNueva = z
       .max(40, 'Tiene que tener entre 3 y 40 caracteres.')
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Solo puede tener minúsculas, números y guiones, por ejemplo rojas-fc.')
       .meta({ description: 'Va en la dirección del portal y del sitio de la escuela. No se puede cambiar después.' }),
-    administrador: z.strictObject({ nombre: texto(60), apellido: texto(60), mail }),
+    administrador: esquemaDeAdministradorNuevo,
   })
   .meta({ id: 'EscuelaNueva' });
 

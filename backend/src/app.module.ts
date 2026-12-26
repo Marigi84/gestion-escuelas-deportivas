@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { AdministradoresController, AdministradoresDeEscuelaController } from './administradores/administradores.controller.js';
 import { AdministradoresService } from './administradores/administradores.service.js';
 import { ArchivosService } from './archivos/archivos.service.js';
 import { AuditoriaService } from './auditoria/auditoria.service.js';
@@ -18,6 +19,10 @@ import { PagosController } from './pagos/pagos.controller.js';
 import { PagosService } from './pagos/pagos.service.js';
 import { EscuelasController } from './plataforma/escuelas.controller.js';
 import { EscuelasService } from './plataforma/escuelas.service.js';
+import { SoporteController } from './plataforma/soporte.controller.js';
+import { SoporteService } from './plataforma/soporte.service.js';
+import { RegistroController } from './registro/registro.controller.js';
+import { RegistroService } from './registro/registro.service.js';
 import { SaludController } from './salud/salud.controller.js';
 import { IngresoService } from './sesion/ingreso.service.js';
 import { IntentosService } from './sesion/intentos.service.js';
@@ -29,7 +34,7 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
 
 // El código se organiza por módulo de negocio (salud, sesion, pagos, sincronizacion, y después alumnos, cuotas...).
 @Module({
-  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, PagosController, SincronizacionController],
+  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, PagosController, SincronizacionController],
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
@@ -49,7 +54,9 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
     IngresoService,
     IntentosService,
     PagosService,
+    RegistroService,
     SesionesService,
+    SoporteService,
     SincronizacionService,
   ],
 })

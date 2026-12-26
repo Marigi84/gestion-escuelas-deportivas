@@ -120,7 +120,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.4.1.1 | Datos, colores y logo de la escuela | Datos de contacto, colores y logo en almacenamiento de objetos, reemplazo con borrado del archivo anterior (ADR-013) | CU-21, P-20 | 1.4.2.1, 1.2.5.3 |
 | 1.4.1.2 | Reglas de cobro, disciplinas y formas de pago | Día de vencimiento sugerido, descuento por hermanos, escalones de recargo, disciplinas y habilitación de formas de pago (RN-11) | CU-21, P-20 | 1.4.1.1 |
 | 1.4.1.3 | Escuelas desde la plataforma | Listado con filtro, alta con su primer administrador, detalle, modificación, baja con plazo de 6 meses y reactivación (RN-41, RN-42) | CU-22, P-27, P-28 | 1.4.2.1 |
-| 1.4.1.4 | Registro de escuela y verificación de mail | Autorregistro público, verificación del mail con enlace antes de operar | CU-22, P-33, P-34 | 1.4.1.3, 1.4.2.2 |
+| 1.4.1.4 | Registro de escuela y verificación de mail | Autorregistro público, verificación del mail con enlace antes de operar | CU-22, P-33, P-32 | 1.4.1.3, 1.4.2.2 |
 | 1.4.1.5 | Tarea programada de anonimización de escuelas | Anonimiza escuelas dadas de baja pasado el plazo y borra antes su carpeta privada de archivos, con reintento si falla (RN-42) | CU-25 | 1.4.1.3, 1.4.3.4, 1.2.1.1 |
 
 #### Módulo 3, Alumnos, tutores y categorías

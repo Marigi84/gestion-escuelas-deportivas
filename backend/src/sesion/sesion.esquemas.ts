@@ -32,8 +32,9 @@ export const esquemaDeSesion = z
     usuario: z.string().meta({ description: 'Nombre y apellido para mostrar, o el mail si no los cargó.' }),
     rol: z.enum(['admin', 'tutor', 'superadmin']),
     escuela: esquemaDeEscuelaDeLaSesion.nullable().meta({
-      description: 'La escuela activa. Nula en el superadministrador y en el administrador de varias escuelas que todavía no eligió.',
+      description: 'La escuela activa. Nula en el administrador de varias escuelas que todavía no eligió y en el superadministrador, salvo en modo soporte.',
     }),
+    modoSoporte: z.boolean().meta({ description: 'El superadministrador está consultando la escuela activa: no puede modificar nada (RN-43).' }),
     puedeCambiarDeEscuela: z.boolean().meta({ description: 'Administra más de una escuela activa.' }),
     debeCambiarContrasena: z.boolean(),
   })

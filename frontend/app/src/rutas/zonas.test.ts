@@ -42,6 +42,13 @@ describe('destinoSiNoPuede', () => {
     }
   });
 
+  it('en modo soporte el superadministrador usa la zona de la escuela y no la de la plataforma (RN-43)', () => {
+    expect(inicioDe(S.soporte!)).toBe('/');
+    expect(destinoSiNoPuede(S.soporte!, 'admin')).toBeNull();
+    expect(destinoSiNoPuede(S.soporte!, 'plataforma')).toBe('/');
+    expect(destinoSiNoPuede(S.superadmin!, 'admin')).toBe('/plataforma');
+  });
+
   it('no mezcla escuelas: el tutor de otra escuela va al ingreso del portal de esta', () => {
     expect(destinoSiNoPuede(S['tutor-otra-escuela'], 'portal', 'rojas-fc')).toBe('/rojas-fc/portal/ingreso');
   });
