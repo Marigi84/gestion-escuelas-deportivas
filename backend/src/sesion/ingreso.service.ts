@@ -6,7 +6,7 @@ import { AccesoDenegadoError, NoAutenticadoError, NoEncontradoError } from '../c
 import { direccionDelEscudo } from '../escuela/direccion-del-escudo.js';
 import { IntentosService } from './intentos.service.js';
 import type { SesionActual } from './sesion.esquemas.js';
-import { type Rol, type Sesion, SesionesService } from './sesiones.service.js';
+import { enModoSoporte, type Rol, type Sesion, type SesionCreada, SesionesService, type SesionNueva } from './sesiones.service.js';
 
 /**
  * El mismo mensaje si el mail no existe, si la contraseña está mal o si el ingreso está bloqueado: así no se puede
@@ -21,11 +21,6 @@ interface EscuelaDelAdministrador {
   id: bigint;
   codigo: string;
   nombre: string;
-}
-
-export interface SesionCreada {
-  token: string;
-  venceEn: Date;
 }
 
 /** Iniciar sesión, elegir la escuela y cerrar sesión de administradores y superadministradores (CU-29, ADR-011). */
@@ -110,6 +105,7 @@ export class IngresoService {
         usuario: [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') || (usuario.mail ?? ''),
         rol,
         escuela: escuelaId === null ? null : await this.escuelaActiva(tx, escuelaId),
+        modoSoporte: enModoSoporte({ rol, escuelaId }),
         puedeCambiarDeEscuela: administradas.length > 1,
         debeCambiarContrasena: usuario.debe_cambiar_contrasena,
       };
@@ -130,11 +126,7 @@ export class IngresoService {
     };
   }
 
-  private async abrir(
-    tx: Transaccion,
-    datos: { usuarioId: bigint; rol: Rol; escuelaId: bigint | null; venceEn?: Date },
-    accion: string,
-  ): Promise<SesionCreada> {
+  private async abrir(tx: Transaccion, datos: SesionNueva, accion: string): Promise<SesionCreada> {
     const creada = await this.sesiones.crear(tx, datos);
     await this.registrar(tx, datos, accion);
     return creada;

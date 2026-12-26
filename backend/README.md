@@ -50,6 +50,7 @@ Ninguna credencial ni dirección está en el repositorio. En desarrollo van en `
 | `ENTORNO` | `local`, `prueba` o `produccion`. |
 | `DATABASE_URL` | Conexión como `gestion_app`, el usuario al que se le aplica la seguridad por filas. En Neon, la dirección del grupo de conexiones (con `-pooler`) y `?sslmode=require`. |
 | `DATABASE_URL_DUENO` | Conexión como `gestion_owner`. Solo para `npm run prisma:leer-base`; el backend nunca la usa. |
+| `REGISTRO_ABIERTO` | `si` o `no`. Permite que una escuela se registre sola (RN-41). Por defecto, `no`. |
 | `PORT` | Puerto local. Por defecto, 3000. |
 
 Si falta una variable o no es válida, la API no arranca y el error dice cuál es.
@@ -70,6 +71,8 @@ Si falta una variable o no es válida, la API no arranca y el error dice cuál e
 - **Correo** ([`correo/`](src/correo/correo.service.ts)). Los mails salen con Resend. En desarrollo, sin `RESEND_API_KEY`, el mail se muestra en la consola con su enlace. A direcciones ficticias (`.test`) nunca se envía.
 - **Archivos** ([`archivos/`](src/archivos/archivos.service.ts)). Los escudos van a un depósito privado compatible con S3 (`ARCHIVOS_*`) y los sirve la API. Sin esas variables la API arranca igual y la carga responde 503. El tipo se controla por el contenido, no por la extensión.
 - **Alta de escuelas** ([`plataforma/`](src/plataforma/)). Crea la escuela, su configuración inicial y su primer administrador en una transacción, y recién después envía la invitación: si el mail falla, la escuela queda creada y el administrador puede usar "Olvidé mi contraseña".
+- **Registro de una escuela** ([`registro/`](src/registro/)). Es público y responde siempre igual, con una demora mínima, exista o no el mail. Usa la misma alta que la plataforma.
+- **Modo soporte** ([`plataforma/soporte.service.ts`](src/plataforma/soporte.service.ts)). El superadministrador entra a una escuela con una sesión que solo admite `GET`. Lo que se permite además se marca con `@PermitidoEnSoporte()`. La hora de salida la anota la base al borrarse la sesión (V12). Un endpoint `GET` con datos de salud tiene que rechazar el modo soporte (RNF-10).
 - **Acceso.** `GuardiaDeSesion` vale para todos los endpoints: **si no indican nada, exigen un administrador con una escuela activa**. Las excepciones se marcan con `@SinSesion()`, `@CualquierSesion()` o `@SoloRol('superadmin')`. La escuela y el usuario llegan con `@Contexto()`, nunca en los datos del pedido.
 
 Para aplicar las migraciones en un servidor (por ejemplo, Neon) se usa la conexión directa, sin `-pooler`:
@@ -133,7 +136,7 @@ test/
   integracion/               con PostgreSQL 16 en Testcontainers
 prisma/schema.prisma         modelo leído de la base
 db/
-  migraciones/               V1 a V10, en SQL
+  migraciones/               V1 a V12, en SQL
   datos-prueba/              datos ficticios (V100), solo local y pruebas
   pruebas/                   pruebas SQL de la base y datos de volumen
 scripts/                     usuarios de la base, migraciones, pruebas SQL y lectura del esquema

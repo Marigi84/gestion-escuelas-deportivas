@@ -77,11 +77,12 @@ const CLAVE_SIMULADA = 'sesion-simulada';
 /** Sesiones de ejemplo para probar cada zona sin backend, en desarrollo. Datos ficticios. */
 export const SESIONES_DE_EJEMPLO: Record<string, Sesion | null> = {
   'sin-sesion': null,
-  admin: { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
-  'admin-sin-escuela': { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: null, puedeCambiarDeEscuela: true, debeCambiarContrasena: false },
-  tutor: { usuarioId: '3', usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
-  'tutor-otra-escuela': { usuarioId: '3', usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'escuela-demo', nombre: 'Escuela Demo', color: '#1F3FA8', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
-  superadmin: { usuarioId: '1', usuario: 'Superadministración de prueba', rol: 'superadmin', escuela: null, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  admin: { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, modoSoporte: false, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  'admin-sin-escuela': { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: null, modoSoporte: false, puedeCambiarDeEscuela: true, debeCambiarContrasena: false },
+  tutor: { usuarioId: '3', usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, modoSoporte: false, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  'tutor-otra-escuela': { usuarioId: '3', usuario: 'Tutor de prueba', rol: 'tutor', escuela: { codigo: 'escuela-demo', nombre: 'Escuela Demo', color: '#1F3FA8', escudo: null }, modoSoporte: false, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  superadmin: { usuarioId: '1', usuario: 'Superadministración de prueba', rol: 'superadmin', escuela: null, modoSoporte: false, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
+  soporte: { usuarioId: '1', usuario: 'Superadministración de prueba', rol: 'superadmin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, modoSoporte: true, puedeCambiarDeEscuela: false, debeCambiarContrasena: false },
 };
 
 export function leerSesionSimulada(): string {

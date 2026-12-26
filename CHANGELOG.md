@@ -17,6 +17,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Registro público de escuelas (#56): la escuela y su primer administrador se crean desde `/registro`, y el enlace del mail confirma la dirección y fija la contraseña. Se abre con la variable `REGISTRO_ABIERTO`; en producción empieza cerrado.
+- Modo soporte del superadministrador (#52): entrada de solo lectura a una escuela, con aviso fijo, rechazo en el servidor de lo que modifica datos y listado de accesos con hora de entrada y de salida.
+- Gestión de administradores (#51): listado, invitación por mail, reenvío y baja con cierre de sesiones, sin permitir que la escuela se quede sin nadie que pueda ingresar.
 - Alta de escuelas desde la plataforma (#55): listado con filtro por estado, escuela nueva con su primer administrador, que recibe una invitación de 48 horas, edición, baja con cierre de sesiones y reactivación dentro de los 6 meses.
 - Reglas de cobro, disciplinas y formas de pago de cada escuela (#54), con los catálogos de la plataforma cargados por una migración repetible.
 - Datos, colores y escudo de la escuela (#53): la aplicación toma el color y el escudo apenas se guardan.

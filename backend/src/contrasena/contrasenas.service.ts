@@ -21,7 +21,11 @@ const ENLACES_POR_HORA = 3;
 export const DEMORA_MINIMA = Symbol('DEMORA_MINIMA');
 const COSTO_BCRYPT = 10;
 
-const MENSAJES: Record<TipoDeEnlace, (direccion: string) => Omit<Mensaje, 'para'>> = {
+/** Con el mismo enlace, el mail cambia según por qué le llega. */
+export type MotivoDeInvitacion = 'invitacion' | 'registro';
+type MotivoDeRestablecimiento = 'restablecimiento' | 'cuenta_existente';
+
+const MENSAJES: Record<MotivoDeInvitacion | MotivoDeRestablecimiento, (direccion: string) => Omit<Mensaje, 'para'>> = {
   restablecimiento: (direccion) => ({
     asunto: 'Restablecer tu contraseña de SportGestor',
     parrafos: [
@@ -38,6 +42,24 @@ const MENSAJES: Record<TipoDeEnlace, (direccion: string) => Omit<Mensaje, 'para'
       'El enlace vence en 48 horas y sirve una sola vez. Si vence, pedí que te envíen otro.',
     ],
     boton: { texto: 'Elegir mi contraseña', direccion },
+  }),
+  registro: (direccion) => ({
+    asunto: 'Confirmá tu mail para empezar con SportGestor',
+    parrafos: [
+      'Registraste tu escuela en SportGestor. Para confirmar que este mail es tuyo y empezar a usarla, elegí tu contraseña.',
+      'El enlace vence en 48 horas y sirve una sola vez.',
+      'Si no la registraste, no hace falta que hagas nada.',
+    ],
+    boton: { texto: 'Confirmar y elegir mi contraseña', direccion },
+  }),
+  cuenta_existente: (direccion) => ({
+    asunto: 'Ya tenés una cuenta en SportGestor',
+    parrafos: [
+      'Recibimos un pedido para registrar una escuela con este mail, que ya tiene una cuenta. No creamos otra escuela.',
+      'Podés ingresar con tu contraseña de siempre. Si no la recordás, elegí una nueva: el enlace vence en 1 hora y sirve una sola vez.',
+      'Si querés sumar otra escuela, escribinos a hola@sportgestor.com.ar. Si no hiciste el pedido, no hace falta que hagas nada.',
+    ],
+    boton: { texto: 'Elegir una contraseña nueva', direccion },
   }),
 };
 
@@ -62,13 +84,27 @@ export class ContrasenasService {
    * también si el correo falla: así no se puede averiguar qué mails tienen cuenta.
    */
   async pedirEnlace(mail: string): Promise<void> {
+    await this.conDemoraMinima(() => this.intentarRestablecimiento(mail, 'restablecimiento'));
+  }
+
+  /** Quisieron registrar una escuela con un mail que ya tiene cuenta: se le avisa a su casilla, no en la pantalla (RN-41). */
+  avisarCuentaExistente(mail: string): Promise<void> {
+    return this.intentarRestablecimiento(mail, 'cuenta_existente');
+  }
+
+  /** Hace que la acción tarde siempre un mínimo, para que la demora no revele si el mail tiene cuenta. */
+  async conDemoraMinima(accion: () => Promise<void>): Promise<void> {
     const demora = new Promise((listo) => setTimeout(listo, this.demoraMinima));
+    await accion();
+    await demora;
+  }
+
+  private async intentarRestablecimiento(mail: string, motivo: MotivoDeRestablecimiento): Promise<void> {
     try {
-      await this.enviarRestablecimiento(mail);
+      await this.enviarRestablecimiento(mail, motivo);
     } catch (error) {
       this.registro.error(`No se pudo enviar el enlace: ${error instanceof Error ? error.message : String(error)}`);
     }
-    await demora;
   }
 
   /** Fija la contraseña con el enlace, cierra todas las sesiones y quita el bloqueo por intentos. */
@@ -130,11 +166,24 @@ export class ContrasenasService {
     return (await this.crearEnlace(tx, usuarioId, 'invitacion', this.reloj.ahora())).direccion;
   }
 
-  enviarInvitacion(para: string, direccion: string): Promise<void> {
-    return this.correo.enviar({ para, ...MENSAJES.invitacion(direccion) });
+  /** Otra invitación, para quien no llegó a usar la anterior, que deja de servir. */
+  async renovarInvitacion(tx: Transaccion, usuarioId: bigint): Promise<string> {
+    const ahora = this.reloj.ahora();
+    const enviadas = await tx.restablecimiento_contrasena.count({
+      where: { usuario_id: usuarioId, tipo: 'invitacion', creado_en: { gt: new Date(ahora.getTime() - HORA) } },
+    });
+    if (enviadas >= ENLACES_POR_HORA) {
+      throw new ReglaDeNegocioError('RN-38', `Ya se le enviaron ${ENLACES_POR_HORA} invitaciones en la última hora. Pedile que revise el correo no deseado.`);
+    }
+    await this.anularEnlaces(tx, usuarioId, ahora);
+    return this.crearInvitacion(tx, usuarioId);
   }
 
-  private async enviarRestablecimiento(mail: string): Promise<void> {
+  enviarInvitacion(para: string, direccion: string, motivo: MotivoDeInvitacion): Promise<void> {
+    return this.correo.enviar({ para, ...MENSAJES[motivo](direccion) });
+  }
+
+  private async enviarRestablecimiento(mail: string, motivo: MotivoDeRestablecimiento): Promise<void> {
     const enlace = await this.baseDeDatos.$transaction(async (tx) => {
       // La fila queda tomada hasta el final: dos pedidos a la vez no pasan juntos el límite.
       const [usuario] = await tx.$queryRaw<{ id: bigint; mail: string }[]>`
@@ -151,7 +200,7 @@ export class ContrasenasService {
     });
     if (!enlace) return;
     try {
-      await this.correo.enviar({ para: enlace.para, ...MENSAJES.restablecimiento(enlace.direccion) });
+      await this.correo.enviar({ para: enlace.para, ...MENSAJES[motivo](enlace.direccion) });
     } catch (error) {
       // No llegó: se anula para que no cuente en el límite.
       await this.baseDeDatos.restablecimiento_contrasena.update({ where: { id: enlace.id }, data: { usado_en: this.reloj.ahora() } });

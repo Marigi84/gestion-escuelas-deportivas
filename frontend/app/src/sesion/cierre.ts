@@ -15,7 +15,7 @@ export type MotivoSinCerrar =
 export type ResultadoCierre = { cerrada: true } | ({ cerrada: false } & MotivoSinCerrar);
 
 /** Hace el pedido y olvida lo de la sesión anterior: el token CSRF, la sesión guardada y la copia. La bandeja se conserva. */
-async function terminarSesion(pedido: () => Promise<unknown>): Promise<ResultadoCierre> {
+export async function terminarSesion(pedido: () => Promise<unknown>): Promise<ResultadoCierre> {
   try {
     await pedido();
   } catch (error) {

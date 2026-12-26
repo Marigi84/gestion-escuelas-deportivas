@@ -86,6 +86,14 @@ const portal = (escuela: string): MenuDeZona => ({
   ],
 });
 
+/** En modo soporte, el del administrador sin las pantallas para cobrar: solo se consulta (RN-43). */
+const SOPORTE: MenuDeZona = {
+  ...ADMINISTRACION,
+  entradas: ADMINISTRACION.entradas.map((entrada) =>
+    'opciones' in entrada ? { ...entrada, opciones: entrada.opciones.filter((opcion) => !opcion.sinConexion) } : entrada,
+  ),
+};
+
 /** El menú de cada rol. Cada usuario ve solo el suyo. */
 export function menuDe(sesion: Sesion): MenuDeZona {
   switch (sesion.rol) {
@@ -94,6 +102,6 @@ export function menuDe(sesion: Sesion): MenuDeZona {
     case 'tutor':
       return portal(sesion.escuela?.codigo ?? '');
     case 'superadmin':
-      return PLATAFORMA;
+      return sesion.modoSoporte ? SOPORTE : PLATAFORMA;
   }
 }

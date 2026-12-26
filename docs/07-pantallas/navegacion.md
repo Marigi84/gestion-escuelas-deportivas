@@ -93,8 +93,8 @@ flowchart TD
     S -->|Salir del modo soporte| P28
 ```
 
-En modo soporte, todas las pantallas muestran una franja con el nombre de la escuela y el texto "Modo soporte: solo lectura", sin los botones que modifican datos ni la pestaña de salud.
+En modo soporte, todas las pantallas muestran una franja con el nombre de la escuela y el aviso de que es solo para consultar, sin los botones que modifican datos ni la pestaña de salud.
 
 ## Sin sesión
 
-El registro de una escuela nueva (P-33) lleva a la verificación del mail (P-34), que se abre desde el enlace del mail. Después, el administrador entra por P-30.
+El registro de una escuela nueva (P-33) envía un mail con un enlace que abre P-32, donde el administrador elige su contraseña y con eso confirma el mail. Después entra por P-30.

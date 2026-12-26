@@ -8,6 +8,7 @@ const OPCIONES: [string, string][] = [
   ['tutor', 'Tutor de Rojas FC'],
   ['tutor-otra-escuela', 'Tutor de otra escuela'],
   ['superadmin', 'Superadministrador'],
+  ['soporte', 'Superadministrador en modo soporte'],
 ];
 
 /** Solo en desarrollo: elige una sesión de ejemplo para recorrer las zonas sin backend. */

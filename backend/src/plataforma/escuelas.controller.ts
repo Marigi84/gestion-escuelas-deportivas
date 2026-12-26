@@ -1,6 +1,6 @@
-import { Body, Controller, Get, HttpCode, Param, type PipeTransform, Post, Put, Query } from '@nestjs/common';
-import { ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
-import { NoEncontradoError } from '../comun/errores.js';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import { ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiId, idDeLaRuta } from '../comun/id-de-la-ruta.js';
 import { TAMANO_MAXIMO } from '../comun/paginacion.js';
 import { ApiErrores } from '../contrato/api-errores.js';
 import { SesionDelPedido, SoloRol } from '../sesion/sesion.guardia.js';
@@ -21,16 +21,7 @@ import {
 } from './escuelas.esquemas.js';
 import { EscuelasService } from './escuelas.service.js';
 
-/** El identificador de la dirección. Si no puede ser uno, no existe. */
-const aId: PipeTransform<string, bigint> = {
-  transform: (texto) => {
-    if (!/^[1-9]\d{0,17}$/.test(texto)) throw new NoEncontradoError('No existe esa escuela.');
-    return BigInt(texto);
-  },
-};
-
-/** Los identificadores viajan como texto (ADR-014). */
-const ApiId = (): MethodDecorator => ApiParam({ name: 'id', schema: { type: 'string' } });
+const aId = idDeLaRuta('No existe esa escuela.');
 
 /** Gestión de las escuelas de la plataforma (CU-22). Solo el superadministrador. */
 @SoloRol('superadmin')

@@ -15,7 +15,7 @@ const PUERTO = Number(process.env.PUERTO_API_SIMULADA ?? 4174);
 
 /** La contraseña que acepta el ingreso. */
 const CONTRASENA = 'demo1234';
-const SESION = { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, puedeCambiarDeEscuela: false, debeCambiarContrasena: false };
+const SESION = { usuarioId: '2', usuario: 'Administración de prueba', rol: 'admin', escuela: { codigo: 'rojas-fc', nombre: 'Rojas FC', color: '#3D982C', escudo: null }, modoSoporte: false, puedeCambiarDeEscuela: false, debeCambiarContrasena: false };
 
 // Los ids de los alumnos viajan como texto y los de las formas de pago como número, como en el backend real.
 const COPIA = {

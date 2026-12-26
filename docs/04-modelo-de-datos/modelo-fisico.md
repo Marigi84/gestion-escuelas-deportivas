@@ -68,9 +68,10 @@ Que el tutor vea solo a sus hijos dentro de la escuela lo controla el backend, q
 
 | Tabla | Política | Motivo |
 |---|---|---|
-| Las 27 restantes con `escuela_id` | Filas de la escuela activa | ADR-006 |
+| Las 26 restantes con `escuela_id` | Filas de la escuela activa | ADR-006 |
 | `usuario_escuela` | Además, cada usuario ve sus propios vínculos | Elegir la escuela al iniciar sesión, antes de tener una escuela activa |
 | `auditoria` | Leer los de la escuela activa; registrar los de la escuela activa o de plataforma (sin escuela) | Los eventos de plataforma no tienen escuela. No hay política para modificar ni borrar (ver 2.2). |
+| `acceso_soporte` | Además, el superadministrador ve los de todas las escuelas (V12). Registrar uno exige tener esa escuela activa. | Listado de accesos en modo soporte (RN-43) |
 | `tutor` (global) | La escuela ve los tutores vinculados a sus alumnos; el tutor se ve a sí mismo | Un tutor es una sola persona en toda la plataforma (RN-45) |
 
 `escuela`, `usuario`, `disciplina` y `forma_pago` son globales y no tienen datos de una escuela en particular.
@@ -86,6 +87,7 @@ Algunas operaciones necesitan mirar fuera de la escuela activa. Se hacen con fun
 | `tutor_id_por_dni(dni)` | Saber si el tutor ya existe por un hijo en otra escuela | Solo el id, sin datos de la otra escuela |
 | `vincular_tutor(alumno, dni, …)` | Vincular un alumno de la escuela activa con un tutor; si no existe, lo crea con su usuario | El id del tutor. Rechaza alumnos de otra escuela. |
 | `usuario_id_tutor(dni)` | Inicio de sesión del tutor en el portal de la escuela activa | Su usuario, solo si tiene un hijo en esa escuela |
+| `cerrar_acceso_soporte()` | *Trigger* de `sesion` (V12): anota la salida del modo soporte cuando se borra la sesión, sea cual sea la escuela activa | Nada |
 | `mis_alumnos()` | Lista del portal | Los hijos del tutor en la escuela activa |
 | `anonimizar_escuela(id)` y `borrar_preinscripciones_rechazadas()` | Sección 3 | Cantidad de filas afectadas |
 

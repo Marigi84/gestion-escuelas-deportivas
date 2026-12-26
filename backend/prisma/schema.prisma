@@ -23,6 +23,7 @@ model acceso_soporte {
   fin        DateTime? @db.Timestamptz(6)
   escuela    escuela   @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   usuario    usuario   @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sesion     sesion[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -628,15 +629,17 @@ model usuario_escuela {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sesion {
-  token_hash       String   @id @db.VarChar(64)
-  usuario_id       BigInt
-  rol              String   @db.VarChar(20)
-  escuela_id       BigInt?
-  creada_en        DateTime @db.Timestamptz(6)
-  ultima_actividad DateTime @db.Timestamptz(6)
-  vence_en         DateTime @db.Timestamptz(6)
-  escuela          escuela? @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  usuario          usuario  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  token_hash        String          @id @db.VarChar(64)
+  usuario_id        BigInt
+  rol               String          @db.VarChar(20)
+  escuela_id        BigInt?
+  creada_en         DateTime        @db.Timestamptz(6)
+  ultima_actividad  DateTime        @db.Timestamptz(6)
+  vence_en          DateTime        @db.Timestamptz(6)
+  acceso_soporte_id BigInt?
+  acceso_soporte    acceso_soporte? @relation(fields: [acceso_soporte_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  escuela           escuela?        @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario           usuario         @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([escuela_id], map: "ix_sesion_escuela")
   @@index([usuario_id], map: "ix_sesion_usuario")

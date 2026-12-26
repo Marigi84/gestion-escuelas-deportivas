@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { MarcoAbierto, MarcoZona } from '../componentes/MarcoZona.tsx';
 import { Cargando } from '../componentes/ui/Estados.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
+import { Administradores } from '../pantallas/administradores/Administradores.tsx';
 import { CambiarContrasena } from '../pantallas/CambiarContrasena.tsx';
 import { Cobro } from '../pantallas/configuracion/Cobro.tsx';
 import { Configuracion } from '../pantallas/configuracion/Configuracion.tsx';
@@ -13,9 +14,11 @@ import { Ingreso, IngresoPortal } from '../pantallas/Ingreso.tsx';
 import { NoEncontrada } from '../pantallas/NoEncontrada.tsx';
 import { NuevaContrasena } from '../pantallas/NuevaContrasena.tsx';
 import { PagosPendientes } from '../pantallas/PagosPendientes.tsx';
+import { AccesosDeSoporte } from '../pantallas/plataforma/AccesosDeSoporte.tsx';
 import { DetalleDeEscuela } from '../pantallas/plataforma/DetalleDeEscuela.tsx';
 import { Escuelas } from '../pantallas/plataforma/Escuelas.tsx';
 import { RegistrarPago } from '../pantallas/RegistrarPago.tsx';
+import { Registro } from '../pantallas/Registro.tsx';
 import { RutaProtegida } from './RutaProtegida.tsx';
 import { CAMBIAR_CONTRASENA, ELEGIR_ESCUELA } from './zonas.ts';
 
@@ -33,8 +36,7 @@ export const rutas: RouteObject[] = [
       { path: CAMBIAR_CONTRASENA, element: <CambiarContrasena /> },
       { path: '/contrasena-olvidada', element: <ContrasenaOlvidada /> },
       { path: '/nueva-contrasena/:token', element: <NuevaContrasena /> },
-      { path: '/registro', element: <PantallaProvisoria id="P-33" titulo="Registro de escuela" issue={56} /> },
-      { path: '/verificacion', element: <PantallaProvisoria id="P-34" titulo="Verificación de mail" issue={56} /> },
+      { path: '/registro', element: <Registro /> },
       { path: '/:escuela/portal/ingreso', element: <IngresoPortal /> },
     ],
   },
@@ -68,7 +70,7 @@ export const rutas: RouteObject[] = [
               { path: 'disciplinas', element: <Disciplinas /> },
             ],
           },
-          { path: '/administradores', element: <PantallaProvisoria id="P-21" titulo="Administradores" issue={51} /> },
+          { path: '/administradores', element: <Administradores /> },
         ],
       },
     ],
@@ -98,7 +100,7 @@ export const rutas: RouteObject[] = [
         children: [
           { index: true, element: <Escuelas /> },
           { path: 'escuelas/:id', element: <DetalleDeEscuela /> },
-          { path: 'accesos-soporte', element: <PantallaProvisoria id="P-29" titulo="Accesos en modo soporte" issue={52} /> },
+          { path: 'accesos-soporte', element: <AccesosDeSoporte /> },
         ],
       },
     ],

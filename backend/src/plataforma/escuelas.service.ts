@@ -44,8 +44,11 @@ export class EscuelasService {
     });
   }
 
-  /** La escuela, su configuración inicial y su primer administrador, todo junto o nada (RN-41). */
-  async crear(usuarioId: bigint, { nombre, codigo, administrador }: EscuelaNueva): Promise<EscuelaCreada> {
+  /**
+   * La escuela, su configuración inicial y su primer administrador, todo junto o nada (RN-41).
+   * @param usuarioId quién la crea, o `null` si se registró sola: queda a nombre de su administrador.
+   */
+  async crear(usuarioId: bigint | null, { nombre, codigo, administrador }: EscuelaNueva): Promise<EscuelaCreada> {
     const { escuela, mail } = await this.baseDeDatos
       .$transaction(async (tx) => {
         if (await tx.escuela.findUnique({ where: { codigo }, select: { id: true } })) throw new ConflictoError(`Ya hay una escuela con la dirección "${codigo}".`);
@@ -60,7 +63,7 @@ export class EscuelasService {
         const formas = await tx.forma_pago.findMany({ where: { nombre: { in: INICIAL.formasDePago } }, select: { id: true } });
         await tx.escuela_forma_pago.createMany({ data: formas.map((forma) => ({ escuela_id: id, forma_pago_id: forma.id })) });
         const mailDeAlta = await this.administradores.alta(tx, id, administrador);
-        await this.registrar(tx, usuarioId, id, 'crear', { codigo, nombre });
+        await this.registrar(tx, usuarioId ?? mailDeAlta.usuarioId, id, usuarioId === null ? 'registrarse' : 'crear', { codigo, nombre });
         return { escuela: await this.leer(tx, id), mail: mailDeAlta };
       })
       .catch((error: unknown) => {
@@ -70,7 +73,7 @@ export class EscuelasService {
         }
         throw error;
       });
-    return { escuela, mailEnviado: await this.administradores.avisar(mail, nombre) };
+    return { escuela, mailEnviado: await this.administradores.avisar(mail, nombre, usuarioId === null ? 'registro' : 'invitacion') };
   }
 
   modificar(usuarioId: bigint, id: bigint, { nombre, ...contacto }: CambiosDeEscuela): Promise<DetalleDeEscuela> {

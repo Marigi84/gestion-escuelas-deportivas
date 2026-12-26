@@ -16,7 +16,7 @@ import {
   type Ingreso,
   type SesionActual,
 } from './sesion.esquemas.js';
-import { CualquierSesion, SesionDelPedido, SinSesion } from './sesion.guardia.js';
+import { CualquierSesion, PermitidoEnSoporte, SesionDelPedido, SinSesion } from './sesion.guardia.js';
 import { type Sesion, SesionesService } from './sesiones.service.js';
 
 /** Inicio de sesión, escuela activa y cierre de sesión de administradores y superadministradores (CU-29, ADR-011). */
@@ -72,6 +72,7 @@ export class SesionController {
   }
 
   @Delete()
+  @PermitidoEnSoporte()
   @HttpCode(204)
   @ApiResponse({ status: 204, description: 'Se cerró la sesión.' })
   @ApiErrores(401, 403)

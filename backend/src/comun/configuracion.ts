@@ -25,6 +25,7 @@ const esquema = z.object({
   ARCHIVOS_DEPOSITO: opcional,
   ARCHIVOS_CLAVE_ID: opcional,
   ARCHIVOS_CLAVE: opcional,
+  REGISTRO_ABIERTO: opcional.pipe(z.enum(['si', 'no'], { error: 'REGISTRO_ABIERTO tiene que ser si o no.' }).default('no')),
 }).refine((datos) => datos.ENTORNO === 'local' || datos.URL_APP !== undefined, {
   error: 'Falta URL_APP: la dirección de la aplicación web, para los enlaces de los mails.',
 }).refine((datos) => datos.ENTORNO !== 'produccion' || datos.RESEND_API_KEY !== undefined, {
@@ -56,6 +57,8 @@ export interface Configuracion {
   correo?: { clave: string; remitente: string };
   /** Sin esto no se pueden cargar archivos; el resto funciona igual. */
   archivos?: ConfiguracionDeArchivos;
+  /** Cualquiera puede registrar su escuela (RN-41). Si no se indica, está cerrado. */
+  registroAbierto?: boolean;
 }
 
 /**
@@ -73,6 +76,7 @@ export function leerConfiguracion(entorno: NodeJS.ProcessEnv): Configuracion {
     entorno: datos.ENTORNO,
     urlBaseDeDatos: datos.DATABASE_URL,
     origenesPermitidos: datos.ORIGENES_PERMITIDOS,
+    registroAbierto: datos.REGISTRO_ABIERTO === 'si',
     urlDeLaApp: datos.URL_APP ?? 'http://localhost:5173',
     ...(datos.RESEND_API_KEY === undefined ? {} : { correo: { clave: datos.RESEND_API_KEY, remitente: datos.CORREO_REMITENTE } }),
     ...(datos.ARCHIVOS_ENDPOINT && datos.ARCHIVOS_DEPOSITO && datos.ARCHIVOS_CLAVE_ID && datos.ARCHIVOS_CLAVE

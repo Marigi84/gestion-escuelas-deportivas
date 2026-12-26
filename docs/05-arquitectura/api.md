@@ -30,7 +30,8 @@ Reglas que valen para todos los endpoints:
 | POST | `/plataforma/escuelas/{id}/baja` | Desactiva una escuela e inicia el plazo de 6 meses antes de anonimizar sus datos. | Superadmin | CU-22, RN-42 |
 | POST | `/plataforma/escuelas/{id}/exportacion` | Genera un archivo con una planilla por tema (alumnos, tutores, cuotas y pagos) de una escuela dada de baja, dentro del plazo. Hito M3. | Superadmin | RN-42 |
 | POST | `/plataforma/escuelas/{id}/reactivacion` | Reactiva una escuela dada de baja, dentro del plazo. | Superadmin | CU-22, RN-42 |
-| POST | `/publico/escuelas` | Registra una escuela nueva y su primer administrador, que debe verificar su mail. | Público | CU-22, RN-41 |
+| GET | `/publico/registro` | Indica si el registro de escuelas está abierto. | Público | CU-22, RN-41 |
+| POST | `/publico/escuelas` | Registra una escuela nueva y su primer administrador, que recibe un enlace por mail para verificarlo y elegir su contraseña. Responde lo mismo aunque el mail ya tenga cuenta. Con el registro cerrado, responde 403 con el código `REGISTRO_CERRADO`. | Público | CU-22, RN-41 |
 
 ## 2. Usuarios y acceso
 
@@ -44,17 +45,16 @@ Reglas que valen para todos los endpoints:
 | PUT | `/sesion/contrasena` | Cambia la contraseña del usuario de la sesión. Es obligatorio en el primer ingreso del tutor. | Admin, Tutor, Superadmin | CU-01, RN-45, RN-47, ADR-011 |
 | POST | `/tutores/{id}/restablecimiento-contrasena` | Restablece la contraseña del tutor a su DNI, con cambio obligatorio, y cierra sus sesiones. | Admin | RN-47, ADR-011 |
 | POST | `/tutores/{id}/envio-acceso` | Envía por mail los datos de acceso al portal, para el tutor sin WhatsApp. | Admin | CU-05, RN-44 |
-| POST | `/publico/verificaciones-mail` | Confirma el mail del administrador con el código recibido. | Público | RN-41 |
 | POST | `/publico/restablecimientos-contrasena` | Envía al mail del administrador un enlace para restablecer la contraseña, que vence en 1 hora. Responde lo mismo aunque el mail no exista, con una demora mínima fija. Envía 3 enlaces por hora como máximo a cada cuenta. | Público | RN-47 |
 | PUT | `/publico/restablecimientos-contrasena/{token}` | Fija la contraseña nueva con el enlace, que sirve una sola vez, y cierra las sesiones del administrador. Lo usan también las invitaciones de administradores nuevos. | Público | RN-47, ADR-011 |
 | GET | `/administradores` | Lista los administradores de la escuela. | Admin | CU-21, RN-37, RN-38 |
 | POST | `/administradores` | Da de alta a otro administrador de la escuela y le envía una invitación por mail, que vence en 48 horas. | Admin | CU-21, RN-38 |
-| POST | `/administradores/{id}/invitacion` | Reenvía la invitación a un administrador que todavía no fijó su contraseña. | Admin | CU-21, RN-38 |
-| POST | `/administradores/{id}/baja` | Da de baja a un administrador y cierra sus sesiones. Se rechaza si es el último activo. | Admin | CU-21, RN-38, ADR-011 |
+| POST | `/administradores/{id}/invitacion` | Reenvía la invitación a un administrador que todavía no fijó su contraseña, 3 veces por hora como máximo. La anterior deja de servir. | Admin | CU-21, RN-38 |
+| POST | `/administradores/{id}/baja` | Da de baja a un administrador y cierra sus sesiones. Se rechaza si no queda otro activo que ya haya fijado su contraseña. | Admin | CU-21, RN-38, ADR-011 |
 | GET | `/plataforma/escuelas/{id}/administradores` | Lista los administradores de una escuela. | Superadmin | RN-43 |
 | POST | `/plataforma/escuelas/{id}/administradores` | Da de alta un administrador en una escuela y le envía una invitación por mail. | Superadmin | RN-43 |
 | POST | `/plataforma/escuelas/{id}/soporte` | Entra en modo soporte a una escuela y registra el acceso. La sesión de soporte usa las rutas de la escuela, solo para consultar. | Superadmin | CU-23, RN-43 |
-| DELETE | `/plataforma/escuelas/{id}/soporte` | Sale del modo soporte y cierra el registro del acceso. | Superadmin | CU-23, RN-43 |
+| DELETE | `/plataforma/soporte` | Sale del modo soporte y cierra el registro del acceso. | Superadmin | CU-23, RN-43 |
 | GET | `/plataforma/accesos-soporte` | Lista los accesos en modo soporte, con fecha, usuario y escuela. | Superadmin | CU-23, RN-43 |
 
 ## 3. Alumnos, tutores y categorías
@@ -225,11 +225,12 @@ El administrador elige alumnos y el servidor resuelve los tutores sin repetir (R
 Decididas el 2026-12-04, al revisar esta lista:
 
 - **Código de la escuela.** Cada escuela tiene un código corto y único, por ejemplo `rojas-fc`, que va en la dirección de su portal y de su sitio público (`escuela.codigo`, V9). `POST /sesion` del tutor lo recibe en el cuerpo.
-- **Excepciones de la zona pública.** El autorregistro, la verificación de mail y el restablecimiento de contraseña no llevan `{escuela}`, porque no dependen de una escuela.
+- **Excepciones de la zona pública.** El autorregistro y el restablecimiento de contraseña no llevan `{escuela}`, porque no dependen de una escuela.
 - **Contraseña olvidada del administrador.** Un enlace por mail que vence en 1 hora y sirve una sola vez (`restablecimiento_contrasena`, V9, RN-47). En la base queda solo su hash. Al usarlo se anulan los otros enlaces, se cierran las sesiones y se quita el bloqueo por intentos.
 - **Cambio de contraseña.** `PUT /sesion/contrasena` pide la actual, y los intentos fallidos cuentan para el bloqueo de RN-46. La nueva tiene 8 caracteres como mínimo y 72 bytes como máximo, el límite de BCrypt. Con cambio obligatorio pendiente, los demás endpoints responden 403 con el código `RN-47`.
 - **Contraseña de un administrador nuevo.** Recibe una invitación por mail con el mismo mecanismo, que vence en 48 horas (RN-38; columna `tipo`, V11). Hasta usarla, su contraseña guardada es un valor al azar que no sirve para ingresar.
-- **Modo soporte.** Es de solo lectura (RN-43): con la sesión de soporte, el backend rechaza los pedidos que modifican datos.
+- **Registro de una escuela.** Precisado el 2026-12-26 (#56). El formulario no pide contraseña: el enlace del mail, de 48 horas, confirma la dirección y fija la contraseña a la vez, con el mismo mecanismo de las invitaciones. Por eso no hay un endpoint aparte para verificar el mail. El código de la escuela sale del nombre (`club-ejemplo`, `club-ejemplo-2`). Si el mail ya tiene cuenta no se crea nada y se le avisa a esa dirección; la respuesta y la demora son iguales, para no revelar qué mails existen. Se aceptan 20 registros por día como máximo. La variable `REGISTRO_ABIERTO` lo abre o lo cierra ([publicación](publicacion.md)).
+- **Modo soporte.** Es de solo lectura (RN-43): con la sesión de soporte, el backend solo acepta pedidos `GET`, salir del modo soporte y cerrar la sesión. A lo demás responde 403 con el código `RN-43`. La salida no lleva el id de la escuela, porque sale de la sesión.
 - **Exportación al dar de baja una escuela.** El superadministrador genera un archivo con una planilla por tema, en el hito M3 (RN-42).
 - **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda la fila de la planilla de la que salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9).
 - **Preinscripción de un alumno que ya existe.** La aprobación reactiva ese alumno y la preinscripción queda aprobada (RN-29, CU-05).
@@ -262,8 +263,8 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-19 | Ver el dashboard | `GET /dashboard`, `GET /reportes/deudores`, `GET /reportes/recaudacion` |
 | CU-20 | Sacar listados y reportes | `GET /reportes/alumnos-por-categoria`, `GET /reportes/deudores`, `GET /reportes/recaudacion`, `GET /reportes/altas-y-bajas`, `GET /categorias` |
 | CU-21 | Gestionar otros administradores y la configuración de la escuela | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/invitacion`, `POST /administradores/{id}/baja`, `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/cobro`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` |
-| CU-22 | Registrar o crear una escuela | `POST /publico/escuelas`, `POST /publico/verificaciones-mail`, `POST /plataforma/escuelas/{id}/exportacion`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
-| CU-23 | Entrar a una escuela en modo soporte | `POST /plataforma/escuelas/{id}/soporte`, `DELETE /plataforma/escuelas/{id}/soporte`, `GET /plataforma/accesos-soporte` |
+| CU-22 | Registrar o crear una escuela | `GET /publico/registro`, `POST /publico/escuelas`, `POST /plataforma/escuelas/{id}/exportacion`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
+| CU-23 | Entrar a una escuela en modo soporte | `POST /plataforma/escuelas/{id}/soporte`, `DELETE /plataforma/soporte`, `GET /plataforma/accesos-soporte` |
 | CU-24 | Aplicar recargos al vencer una cuota | Sin endpoint: tarea programada |
 | CU-25 | Borrar preinscripciones rechazadas y anonimizar escuelas | Sin endpoint: tarea programada |
 | CU-26 | Ver los participantes de un evento | `GET /eventos/{id}/inscripciones` |

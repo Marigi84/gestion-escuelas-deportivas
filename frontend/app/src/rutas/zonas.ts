@@ -18,7 +18,7 @@ export function inicioDe(sesion: Sesion): string {
     case 'tutor':
       return `/${sesion.escuela?.codigo}/portal`;
     case 'superadmin':
-      return '/plataforma';
+      return sesion.modoSoporte ? '/' : '/plataforma';
   }
 }
 
@@ -33,13 +33,14 @@ export function ingresoDe(zona: Zona, codigoEscuela?: string): string {
  * - Con sesión de otro rol: al inicio de su propia zona.
  * - Con cambio de contraseña obligatorio: a cambiarla, antes que cualquier otra cosa (RN-47).
  * - Administrador que todavía no eligió la escuela: a elegirla.
+ * - Superadministrador en modo soporte: usa la zona de la escuela, no la plataforma (RN-43).
  * - Tutor de otra escuela: al ingreso del portal de esta escuela, porque las escuelas no se mezclan (RN-45).
  */
 export function destinoSiNoPuede(sesion: Sesion | null, zona: Zona, codigoEscuela?: string): string | null {
   if (!sesion) return ingresoDe(zona, codigoEscuela);
   if (sesion.debeCambiarContrasena) return CAMBIAR_CONTRASENA;
-  const rolDeLaZona = { admin: 'admin', portal: 'tutor', plataforma: 'superadmin' }[zona];
-  if (sesion.rol !== rolDeLaZona) return inicioDe(sesion);
+  const zonaDelRol = { admin: 'admin', tutor: 'portal', superadmin: sesion.modoSoporte ? 'admin' : 'plataforma' }[sesion.rol];
+  if (zona !== zonaDelRol) return inicioDe(sesion);
   if (zona === 'admin' && !sesion.escuela) return ELEGIR_ESCUELA;
   if (zona === 'portal' && sesion.escuela?.codigo !== codigoEscuela) return ingresoDe(zona, codigoEscuela);
   return null;

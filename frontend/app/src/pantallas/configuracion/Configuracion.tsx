@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { SoloLecturaEnSoporte } from '../../componentes/SoloLectura.tsx';
 
 const SECCIONES = [
   { ruta: '/configuracion', texto: 'Datos y escudo' },
@@ -16,7 +17,9 @@ export function Configuracion() {
           <NavLink key={ruta} to={ruta} end>{texto}</NavLink>
         ))}
       </nav>
-      <Outlet />
+      <SoloLecturaEnSoporte etiqueta="Configuración">
+        <Outlet />
+      </SoloLecturaEnSoporte>
     </>
   );
 }

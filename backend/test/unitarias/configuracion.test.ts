@@ -11,6 +11,7 @@ describe('leerConfiguracion', () => {
       entorno: 'local',
       urlBaseDeDatos: 'postgresql://gestion_app:clave@localhost:5432/gestion',
       origenesPermitidos: [],
+      registroAbierto: false,
       urlDeLaApp: 'http://localhost:5173',
     });
   });
@@ -69,5 +70,12 @@ describe('leerConfiguracion', () => {
     expect(() => leerConfiguracion({ ENTORNO: 'prueba', DATABASE_URL: 'mysql://x@y/z' })).toThrow(
       /postgresql:\/\//,
     );
+  });
+
+  it('el registro de escuelas está cerrado salvo que diga si', () => {
+    const base = { ENTORNO: 'local', DATABASE_URL: 'postgresql://x@y/z' };
+    expect(leerConfiguracion({ ...base, REGISTRO_ABIERTO: '' }).registroAbierto).toBe(false);
+    expect(leerConfiguracion({ ...base, REGISTRO_ABIERTO: 'si' }).registroAbierto).toBe(true);
+    expect(() => leerConfiguracion({ ...base, REGISTRO_ABIERTO: 'true' })).toThrow(/si o no/);
   });
 });
