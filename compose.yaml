@@ -29,7 +29,7 @@ services:
       retries: 20
       start_period: 10s
 
-  # Almacenamiento compatible con S3 (SeaweedFS). El backend todavía no lo usa: llega en el Sprint 3.
+  # Almacenamiento compatible con S3 (SeaweedFS), para los escudos (ADR-013).
   almacenamiento:
     image: chrislusf/seaweedfs:4.57
     command: ["mini", "-dir=/data", "-bucket=${S3_BUCKET:-gestion-archivos}", "-ip.bind=0.0.0.0"]

@@ -53,6 +53,14 @@ describe('leerConfiguracion', () => {
     expect(() => leerConfiguracion({ ...PRODUCCION, URL_APP: undefined, RESEND_API_KEY: 'x' })).toThrow(/Falta URL_APP/);
   });
 
+  it('el almacenamiento de archivos va completo o no va', () => {
+    const archivos = { ARCHIVOS_ENDPOINT: 'https://s3.ejemplo.test', ARCHIVOS_DEPOSITO: 'archivos', ARCHIVOS_CLAVE_ID: 'id', ARCHIVOS_CLAVE: ' clave\n' };
+    const base = { ...PRODUCCION, RESEND_API_KEY: 'x' };
+    expect(leerConfiguracion({ ...base, ...archivos }).archivos).toEqual({ endpoint: 'https://s3.ejemplo.test', deposito: 'archivos', claveId: 'id', clave: 'clave' });
+    expect(leerConfiguracion({ ...base, ARCHIVOS_ENDPOINT: '', ARCHIVOS_CLAVE: '' }).archivos).toBeUndefined();
+    expect(() => leerConfiguracion({ ...base, ...archivos, ARCHIVOS_CLAVE: '' })).toThrow(/van las cuatro o ninguna/);
+  });
+
   it('no arranca sin entorno', () => {
     expect(() => leerConfiguracion({ DATABASE_URL: 'postgresql://x@y/z' })).toThrow(/ENTORNO/);
   });

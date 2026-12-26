@@ -17,10 +17,13 @@ El esquema de PostgreSQL se crea solo con migraciones SQL, aplicadas con Flyway 
 | V9 | Código de la escuela, enlaces para restablecer la contraseña y origen de cada preinscripción | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) y [API](../../docs/05-arquitectura/api.md) |
 | V10 | Sesiones abiertas y nombre de los administradores | [ADR-011](../../docs/adr/0011-inicio-de-sesion.md) y [modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 | V11 | Distinguir los enlaces para restablecer la contraseña de las invitaciones | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
+| R (`R__catalogos.sql`) | Catálogos de la plataforma: disciplinas y formas de pago | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
+
+`R__catalogos.sql` es una migración *repetible*: Flyway la corre después de las demás, y de nuevo cada vez que cambia. Solo agrega lo que falta; no borra ni renombra. Para sumar una disciplina, se agrega a la lista.
 
 En los entornos con datos ficticios, V100 ya está aplicada cuando llega una versión nueva. Por eso `migrar.sh --con-datos-prueba` deja que Flyway aplique números menores (`outOfOrder`); en producción el orden es estricto.
 
-Una migración ya aplicada no se modifica: cualquier cambio va en una versión nueva. Después de agregarla, se aplica y se actualiza el modelo de Prisma con `npm run prisma:leer-base` (ver el [README del backend](../README.md)).
+Una migración con versión (V) ya aplicada no se modifica: cualquier cambio va en una versión nueva. Después de agregarla, se aplica y se actualiza el modelo de Prisma con `npm run prisma:leer-base` (ver el [README del backend](../README.md)).
 
 V2 usa la extensión `btree_gist`, que viene con PostgreSQL y está disponible en los servicios administrados habituales.
 

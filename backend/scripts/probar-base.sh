@@ -17,6 +17,7 @@ preparar() { # $1 = con datos ficticios (si|no)
   local archivos
   archivos="$(cd "$MIG" && ls V*.sql | sort -V | sed "s|^|$MIG/|")"
   [ "$1" = si ] && archivos="$archivos"$'\n'"$DEMO"
+  archivos="$archivos"$'\n'"$(ls "$MIG"/R__*.sql)" # Las repetibles van al final, como en Flyway
   for f in $archivos; do
     PGUSER=gestion_owner PGPASSWORD="$CLAVE_OWNER" psql -q -d gestion_prueba -v ON_ERROR_STOP=1 --single-transaction -f "$f"
   done

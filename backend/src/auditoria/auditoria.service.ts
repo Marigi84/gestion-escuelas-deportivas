@@ -3,7 +3,7 @@ import type { Transaccion } from '../comun/base-de-datos.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
 import type { Prisma } from '../generado/prisma/client.js';
 
-/** Quién hizo la operación y en qué escuela. Sin escuela: una operación de la plataforma, como crear una escuela. */
+/** Quién hizo la operación y en qué escuela. Sin escuela: algo de la cuenta o de la plataforma, como cambiar la contraseña. */
 export interface AutorDeLaOperacion {
   usuarioId: bigint;
   escuelaId: bigint | null;
@@ -17,6 +17,14 @@ export interface EventoDeAuditoria {
   accion: string;
   /** Lo necesario para entender el cambio: valor anterior y nuevo, motivo, importes. Sin datos de salud ni credenciales. */
   detalle?: Prisma.InputJsonObject;
+}
+
+/** Los datos que cambiaron, con el valor anterior y el nuevo, para el detalle. `null` si no cambió ninguno. */
+export function diferencias<Datos extends Record<string, Prisma.InputJsonValue | null>>(antes: Datos, despues: Datos): Prisma.InputJsonObject | null {
+  const cambios = Object.keys(despues)
+    .filter((nombre) => JSON.stringify(antes[nombre]) !== JSON.stringify(despues[nombre]))
+    .map((nombre) => [nombre, { antes: antes[nombre] ?? null, despues: despues[nombre] ?? null }]);
+  return cambios.length === 0 ? null : (Object.fromEntries(cambios) as Prisma.InputJsonObject);
 }
 
 /** Nombres de datos que nunca se guardan en la auditoría (ADR-008): credenciales, enlaces y datos de salud. */

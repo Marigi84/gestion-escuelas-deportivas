@@ -125,6 +125,15 @@ export class ContrasenasService {
     });
   }
 
+  /** Crea el enlace de la invitación (RN-38) en la transacción que da de alta la cuenta. Se envía después de confirmarla. */
+  async crearInvitacion(tx: Transaccion, usuarioId: bigint): Promise<string> {
+    return (await this.crearEnlace(tx, usuarioId, 'invitacion', this.reloj.ahora())).direccion;
+  }
+
+  enviarInvitacion(para: string, direccion: string): Promise<void> {
+    return this.correo.enviar({ para, ...MENSAJES.invitacion(direccion) });
+  }
+
   private async enviarRestablecimiento(mail: string): Promise<void> {
     const enlace = await this.baseDeDatos.$transaction(async (tx) => {
       // La fila queda tomada hasta el final: dos pedidos a la vez no pasan juntos el límite.

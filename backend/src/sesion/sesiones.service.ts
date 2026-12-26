@@ -95,6 +95,11 @@ export class SesionesService {
     await tx.sesion.deleteMany({ where: { usuario_id: usuarioId, ...(menosEsta === undefined ? {} : { token_hash: { not: menosEsta } }) } });
   }
 
+  /** Cierra las sesiones abiertas en una escuela, por ejemplo al darla de baja. */
+  async cerrarLasDeEscuela(tx: Transaccion, escuelaId: bigint): Promise<void> {
+    await tx.sesion.deleteMany({ where: { escuela_id: escuelaId } });
+  }
+
   private limiteDeInactividad(ahora: Date): Date {
     return new Date(ahora.getTime() - INACTIVIDAD_MAXIMA);
   }

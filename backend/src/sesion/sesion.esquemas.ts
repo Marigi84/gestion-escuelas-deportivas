@@ -22,7 +22,7 @@ const esquemaDeEscuelaDeLaSesion = z.object({
   codigo: z.string(),
   nombre: z.string(),
   color: z.string().nullable().meta({ description: 'Color principal, por ejemplo #3D982C. Nulo: la escuela no eligió el suyo.' }),
-  escudo: z.string().nullable().meta({ description: 'Dirección de la imagen del escudo. Nulo: la escuela no lo cargó.' }),
+  escudo: z.string().nullable().meta({ description: 'Dirección de la imagen del escudo, dentro de la API. Nulo: la escuela no lo cargó.' }),
 });
 
 /** La sesión actual como la devuelve `GET /api/v1/sesion` (api.md). */

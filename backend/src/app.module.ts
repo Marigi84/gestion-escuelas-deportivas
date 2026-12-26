@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { AdministradoresService } from './administradores/administradores.service.js';
+import { ArchivosService } from './archivos/archivos.service.js';
 import { AuditoriaService } from './auditoria/auditoria.service.js';
 import { BaseDeDatos } from './comun/base-de-datos.js';
 import { CONFIGURACION, leerConfiguracion } from './comun/configuracion.js';
@@ -9,8 +11,13 @@ import { ContrasenasService, DEMORA_MINIMA } from './contrasena/contrasenas.serv
 import { CorreoService } from './correo/correo.service.js';
 import { CsrfController } from './csrf/csrf.controller.js';
 import { GuardiaCsrf } from './csrf/csrf.guardia.js';
+import { EscudoService } from './escuela/escudo.service.js';
+import { EscudosController, EscuelaController } from './escuela/escuela.controller.js';
+import { EscuelaService } from './escuela/escuela.service.js';
 import { PagosController } from './pagos/pagos.controller.js';
 import { PagosService } from './pagos/pagos.service.js';
+import { EscuelasController } from './plataforma/escuelas.controller.js';
+import { EscuelasService } from './plataforma/escuelas.service.js';
 import { SaludController } from './salud/salud.controller.js';
 import { IngresoService } from './sesion/ingreso.service.js';
 import { IntentosService } from './sesion/intentos.service.js';
@@ -22,7 +29,7 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
 
 // El código se organiza por módulo de negocio (salud, sesion, pagos, sincronizacion, y después alumnos, cuotas...).
 @Module({
-  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, PagosController, SincronizacionController],
+  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, PagosController, SincronizacionController],
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
@@ -31,9 +38,14 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
     { provide: APP_GUARD, useClass: GuardiaCsrf },
     { provide: APP_GUARD, useClass: GuardiaDeSesion },
     BaseDeDatos,
+    AdministradoresService,
+    ArchivosService,
     AuditoriaService,
     ContrasenasService,
     CorreoService,
+    EscudoService,
+    EscuelaService,
+    EscuelasService,
     IngresoService,
     IntentosService,
     PagosService,

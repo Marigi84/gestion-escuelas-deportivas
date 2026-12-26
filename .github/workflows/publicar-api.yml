@@ -123,17 +123,31 @@ jobs:
           DB_APP_PASSWORD: ${{ secrets.DB_APP_PASSWORD }}
           NEON_HOST: ${{ vars.NEON_HOST }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          # Escudos y demás archivos (ADR-013). Hasta que estén los tres datos, la API funciona sin cargar archivos.
+          B2_ENDPOINT: ${{ vars.B2_ENDPOINT }}
+          B2_ARCHIVOS_DEPOSITO: ${{ vars.B2_ARCHIVOS_DEPOSITO }}
+          B2_ARCHIVOS_KEY_ID: ${{ secrets.B2_ARCHIVOS_KEY_ID }}
+          B2_ARCHIVOS_APPLICATION_KEY: ${{ secrets.B2_ARCHIVOS_APPLICATION_KEY }}
         run: |
+          if [ -z "$B2_ARCHIVOS_DEPOSITO" ] || [ -z "$B2_ARCHIVOS_KEY_ID" ] || [ -z "$B2_ARCHIVOS_APPLICATION_KEY" ]; then
+            echo "::warning::Falta configurar el depósito de archivos (B2_ARCHIVOS_*): no se van a poder cargar escudos."
+            B2_ENDPOINT="" B2_ARCHIVOS_DEPOSITO="" B2_ARCHIVOS_KEY_ID="" B2_ARCHIVOS_APPLICATION_KEY=""
+          fi
           host_pooler="${NEON_HOST/./-pooler.}"
           jq -n \
             --arg entorno "$ENTORNO_API" \
             --arg url "postgresql://gestion_app:${DB_APP_PASSWORD}@${host_pooler}/gestion?sslmode=verify-full" \
             --arg origenes "$ORIGEN_APP" \
             --arg correo "$RESEND_API_KEY" \
+            --arg a_endpoint "$B2_ENDPOINT" --arg a_deposito "$B2_ARCHIVOS_DEPOSITO" \
+            --arg a_id "$B2_ARCHIVOS_KEY_ID" --arg a_clave "$B2_ARCHIVOS_APPLICATION_KEY" \
             '[{key:"ENTORNO",value:$entorno},{key:"DATABASE_URL",value:$url},
               {key:"ORIGENES_PERMITIDOS",value:$origenes},
               {key:"URL_APP",value:$origenes}]
              + (if $correo == "" then [] else [{key:"RESEND_API_KEY",value:$correo}] end)
+             + (if $a_deposito == "" then [] else
+                 [{key:"ARCHIVOS_ENDPOINT",value:$a_endpoint},{key:"ARCHIVOS_DEPOSITO",value:$a_deposito},
+                  {key:"ARCHIVOS_CLAVE_ID",value:$a_id},{key:"ARCHIVOS_CLAVE",value:$a_clave}] end)
              | map(. + {type:"encrypted",target:["production"]})' > /tmp/variables.json
           curl -sf -o /dev/null -X POST -H "Authorization: Bearer $VERCEL_TOKEN" -H 'Content-Type: application/json' \
             --data @/tmp/variables.json "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/env?upsert=true&$EQUIPO"

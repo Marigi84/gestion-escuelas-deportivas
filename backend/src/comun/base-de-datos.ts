@@ -15,6 +15,11 @@ export interface ContextoDeEscuela {
   usuarioId: bigint;
 }
 
+/** Fija la escuela para la seguridad por filas hasta el final de la transacción. Tiene que venir ya validada. */
+export async function fijarEscuela(tx: Transaccion, escuelaId: bigint): Promise<void> {
+  await tx.$queryRaw`select set_config('app.escuela_id', ${escuelaId.toString()}, true)`;
+}
+
 /**
  * Acceso a la base con Prisma, conectado como gestion_app.
  *

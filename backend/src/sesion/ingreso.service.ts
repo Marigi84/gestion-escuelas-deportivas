@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { compare } from 'bcryptjs';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
-import { BaseDeDatos, type Transaccion } from '../comun/base-de-datos.js';
+import { BaseDeDatos, fijarEscuela, type Transaccion } from '../comun/base-de-datos.js';
 import { AccesoDenegadoError, NoAutenticadoError, NoEncontradoError } from '../comun/errores.js';
+import { direccionDelEscudo } from '../escuela/direccion-del-escudo.js';
 import { IntentosService } from './intentos.service.js';
 import type { SesionActual } from './sesion.esquemas.js';
 import { type Rol, type Sesion, SesionesService } from './sesiones.service.js';
@@ -45,7 +46,9 @@ export class IngresoService {
     // `lower` como el índice único de la tabla: el mail no distingue mayúsculas.
     const [usuario] = await this.baseDeDatos.$queryRaw<{ id: bigint; contrasena_hash: string }[]>`
       select id, contrasena_hash from usuario where lower(mail) = lower(${mail})`;
-    const coincide = await compare(contrasena, usuario?.contrasena_hash ?? HASH_SIN_USUARIO);
+    // Una cuenta que todavía no eligió su contraseña no tiene un hash: también tiene que tardar lo mismo.
+    const guardada = usuario?.contrasena_hash;
+    const coincide = await compare(contrasena, guardada?.startsWith('$2') ? guardada : HASH_SIN_USUARIO);
     if (!usuario) throw new NoAutenticadoError(INGRESO_RECHAZADO);
     if (!coincide) {
       await this.intentos.anotarFallido(usuario.id);
@@ -114,13 +117,17 @@ export class IngresoService {
   }
 
   private async escuelaActiva(tx: Transaccion, escuelaId: bigint): Promise<NonNullable<SesionActual['escuela']>> {
-    await this.fijarEscuela(tx, escuelaId);
+    await fijarEscuela(tx, escuelaId);
     const escuela = await tx.escuela.findUniqueOrThrow({
       where: { id: escuelaId },
-      select: { codigo: true, nombre: true, configuracion: { select: { color_primario: true } } },
+      select: { codigo: true, nombre: true, configuracion: { select: { color_primario: true, logo_ruta: true } } },
     });
-    // La dirección del escudo llega con la carga del archivo (#53).
-    return { codigo: escuela.codigo, nombre: escuela.nombre, color: escuela.configuracion?.color_primario ?? null, escudo: null };
+    return {
+      codigo: escuela.codigo,
+      nombre: escuela.nombre,
+      color: escuela.configuracion?.color_primario ?? null,
+      escudo: direccionDelEscudo(escuela.codigo, escuela.configuracion?.logo_ruta),
+    };
   }
 
   private async abrir(
@@ -134,13 +141,8 @@ export class IngresoService {
   }
 
   private async registrar(tx: Transaccion, autor: { usuarioId: bigint; escuelaId: bigint | null }, accion: string): Promise<void> {
-    if (autor.escuelaId !== null) await this.fijarEscuela(tx, autor.escuelaId);
+    if (autor.escuelaId !== null) await fijarEscuela(tx, autor.escuelaId);
     await this.auditoria.registrar(tx, autor, { entidad: 'usuario', entidadId: autor.usuarioId, accion });
-  }
-
-  /** La escuela ya está validada contra `usuario_escuela`: se fija para la seguridad por filas de esta transacción. */
-  private async fijarEscuela(tx: Transaccion, escuelaId: bigint): Promise<void> {
-    await tx.$queryRaw`select set_config('app.escuela_id', ${escuelaId.toString()}, true)`;
   }
 
   /** Las escuelas activas donde el usuario tiene permisos (RN-40), por nombre. */

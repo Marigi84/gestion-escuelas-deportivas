@@ -16,7 +16,7 @@ Los rangos (por ejemplo, RN-11 a RN-18) incluyen todos los identificadores inter
 
 | Requisito funcional | Casos de uso | Reglas | Paquetes de trabajo (EDT) | Pantallas | Casos de prueba |
 |---|---|---|---|---|---|
-| RF-01 Escuelas | CU-21, CU-22 | RN-40 a RN-42 | 1.4.1.1 a 1.4.1.5, 1.5.1.1 | P-20, P-27, P-28, P-33, P-34 | Se definen al planificar el sprint |
+| RF-01 Escuelas | CU-21, CU-22 | RN-40 a RN-42 | 1.4.1.1 a 1.4.1.5, 1.5.1.1 | P-20, P-27, P-28, P-33, P-34 | Automáticas: `escuela.test.ts`, `escuelas.test.ts` y `configuracion.spec.ts`. El registro público se define con su tarea (#56) |
 | RF-02 Usuarios y roles | CU-01, CU-21, CU-23, CU-29 | RN-37 a RN-39, RN-43, RN-45 a RN-47 | 1.4.2.1 a 1.4.2.4, 1.5.9.1 | P-01, P-21, P-22, P-26, P-29, P-30 a P-32, P-35 | PR-AIS-01; PR-CU29-01 a PR-CU29-06; PR-SOP-01, PR-SOP-02 |
 | RF-03 Permisos en varias escuelas | CU-21, CU-29 | RN-40 | 1.4.2.1, 1.4.2.3 | P-01, P-21 | PR-CU29-01 |
 | RF-04 Categoría por año de nacimiento | CU-20 | RN-36, RN-51 | 1.4.3.1 | P-04, P-19 | Se definen al planificar el sprint |

@@ -53,11 +53,14 @@ Los secretos están solo en GitHub y en el proveedor, nunca en el repositorio. S
 | `VERCEL_TOKEN` | Secreto | Token de la cuenta de Vercel. |
 | `RESEND_API_KEY` | Secreto | Clave de Resend, con permiso solo para enviar desde `sportgestor.com.ar`. Obligatoria en producción; sin ella, en prueba no se envían mails. |
 | `SUPERADMIN_MAIL` | Secreto | Mail del superadministrador. Solo se usa en producción. Es un secreto porque los registros de GitHub Actions son públicos. |
+| `B2_ARCHIVOS_KEY_ID`, `B2_ARCHIVOS_APPLICATION_KEY` | Secretos | Clave de Backblaze B2 que solo lee y escribe el depósito de los archivos. Es distinta de la de los [respaldos](respaldos.md). |
+| `B2_ARCHIVOS_DEPOSITO` | Variable | Nombre del depósito privado de los archivos, por ejemplo `sportgestor-archivos`. |
+| `B2_ENDPOINT` | Variable | La misma de los respaldos: los dos depósitos están en la misma cuenta. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Secretos | Los mismos que publican los sitios. |
 | `NEON_HOST` | Variable | Host directo de Neon, por ejemplo `ep-algo-123.sa-east-1.aws.neon.tech`. El del pooler se arma agregando `-pooler`. |
 | `ENTORNO_API` | Variable (opcional) | `prueba` (si no está) o `produccion`. |
 
-Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
+Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`, `ARCHIVOS_*`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
 
 ## Configuración inicial (una sola vez)
 
@@ -67,6 +70,8 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 4. **Cloudflare DNS:** registro `CNAME` `api` hacia el destino que indicó el paso 3, **solo DNS** (nube gris: Vercel emite su propio certificado).
 5. **Primera publicación:** correr a mano "Publicar la API" y, en "Aplicación web", *Run workflow* sobre `main`.
 6. **Cloudflare Pages:** en el proyecto `app-sportgestor`, *Custom domains → Set up a domain* → `app.sportgestor.com.ar`. Cloudflare crea el registro DNS solo.
+
+7. **Backblaze B2 (archivos):** crear un depósito privado para los escudos, que conserve las versiones anteriores 30 días, y una clave *Read and Write* limitada a ese depósito. Cargar `B2_ARCHIVOS_KEY_ID`, `B2_ARCHIVOS_APPLICATION_KEY` y `B2_ARCHIVOS_DEPOSITO`. Hasta que estén, la API funciona y solo la carga del escudo responde que no está disponible.
 
 ## Verificar
 
@@ -78,4 +83,5 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 - **Vercel Hobby** es de uso no comercial: se usa mientras SportGestor no cobre (R-18). Una función dura hasta 5 minutos por pedido (R-19).
 - **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más.
 - **Resend gratis** envía hasta 100 mails por día. A las direcciones ficticias (`.test`, `example.com`) no se envía nada, porque los rebotes perjudican la reputación del dominio.
-- Los archivos (Backblaze B2) y las tareas programadas se configuran con los issues que los usan (#53, #57, #65 y #71).
+- **Vercel** recibe hasta 4,5 MB por pedido. Alcanza para el escudo (2 MB); el apto médico, de hasta 5 MB, necesita otra vía (#61).
+- Las tareas programadas se configuran con los issues que las usan (#57, #65 y #71).
