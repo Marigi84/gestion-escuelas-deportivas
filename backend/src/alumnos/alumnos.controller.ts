@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiQuery, ApiResponse } from '@nestjs/swagger';
 import type { ContextoDeEscuela } from '../comun/base-de-datos.js';
 import { ApiId, idDeLaRuta } from '../comun/id-de-la-ruta.js';
@@ -6,7 +6,17 @@ import { TAMANO_MAXIMO } from '../comun/paginacion.js';
 import { ApiErrores } from '../contrato/api-errores.js';
 import { Contexto } from '../sesion/sesion.guardia.js';
 import {
+  type AltaDeAlumno,
+  type AlumnoEncontrado,
+  type BajaDeAlumno,
+  type BusquedaDeAlumno,
+  type CambiosDeAlumno,
   type Categorias,
+  esquemaDeAltaDeAlumno,
+  esquemaDeAlumnoEncontrado,
+  esquemaDeBajaDeAlumno,
+  esquemaDeBusquedaDeAlumno,
+  esquemaDeCambiosDeAlumno,
   esquemaDeCategorias,
   esquemaDeFichaDeAlumno,
   esquemaDeFiltroDeAlumnos,
@@ -20,6 +30,7 @@ import {
   type TutorDelAlumno,
 } from './alumnos.esquemas.js';
 import { AlumnosService, NO_EXISTE_EL_ALUMNO } from './alumnos.service.js';
+import { AltasYBajasService } from './altas-y-bajas.service.js';
 import { FamiliaService } from './familia.service.js';
 
 const aId = idDeLaRuta(NO_EXISTE_EL_ALUMNO);
@@ -30,6 +41,7 @@ export class AlumnosController {
   constructor(
     private readonly alumnos: AlumnosService,
     private readonly familia: FamiliaService,
+    private readonly altasYBajas: AltasYBajasService,
   ) {}
 
   @Get()
@@ -44,12 +56,55 @@ export class AlumnosController {
     return this.alumnos.listar(contexto, filtro);
   }
 
+  /** El alta directa (RN-28): se crea todo junto o nada. */
+  @Post()
+  @ApiResponse({ status: 201, description: 'El alumno quedó activo desde hoy.', standardSchema: esquemaDeFichaDeAlumno })
+  @ApiErrores(400, 401, 403, 404, 409, 422)
+  darDeAlta(@Contexto() contexto: ContextoDeEscuela, @Body({ schema: esquemaDeAltaDeAlumno }) alta: AltaDeAlumno): Promise<FichaDeAlumno> {
+    return this.altasYBajas.darDeAlta(contexto, alta);
+  }
+
+  /** Dice si ya hay un alumno con ese DNI en la escuela. Es un POST para que el DNI no quede en la dirección. */
+  @Post('busqueda-por-dni')
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: 'Quién es, para no cargarlo dos veces.', standardSchema: esquemaDeAlumnoEncontrado })
+  @ApiErrores(400, 401, 403)
+  identificar(@Contexto() contexto: ContextoDeEscuela, @Body({ schema: esquemaDeBusquedaDeAlumno }) { dni }: BusquedaDeAlumno): Promise<AlumnoEncontrado> {
+    return this.alumnos.identificar(contexto, dni);
+  }
+
   @Get(':id')
   @ApiId()
   @ApiResponse({ status: 200, description: 'La ficha del alumno con su familia, sin datos de salud.', standardSchema: esquemaDeFichaDeAlumno })
   @ApiErrores(401, 403, 404)
   consultar(@Contexto() contexto: ContextoDeEscuela, @Param('id', aId) id: bigint): Promise<FichaDeAlumno> {
     return this.alumnos.consultar(contexto, id);
+  }
+
+  @Put(':id')
+  @ApiId()
+  @ApiResponse({ status: 200, description: 'La ficha con los cambios.', standardSchema: esquemaDeFichaDeAlumno })
+  @ApiErrores(400, 401, 403, 404, 409, 422)
+  modificar(@Contexto() contexto: ContextoDeEscuela, @Param('id', aId) id: bigint, @Body({ schema: esquemaDeCambiosDeAlumno }) cambios: CambiosDeAlumno): Promise<FichaDeAlumno> {
+    return this.altasYBajas.modificar(contexto, id, cambios);
+  }
+
+  @Post(':id/baja')
+  @ApiId()
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: 'El alumno quedó dado de baja desde hoy, con su deuda y su historial.', standardSchema: esquemaDeFichaDeAlumno })
+  @ApiErrores(400, 401, 403, 404, 409)
+  darDeBaja(@Contexto() contexto: ContextoDeEscuela, @Param('id', aId) id: bigint, @Body({ schema: esquemaDeBajaDeAlumno }) { motivo }: BajaDeAlumno): Promise<FichaDeAlumno> {
+    return this.altasYBajas.darDeBaja(contexto, id, motivo);
+  }
+
+  @Post(':id/reactivacion')
+  @ApiId()
+  @HttpCode(200)
+  @ApiResponse({ status: 200, description: 'El alumno está activo otra vez, con sus datos y la deuda anterior.', standardSchema: esquemaDeFichaDeAlumno })
+  @ApiErrores(401, 403, 404, 409)
+  reactivar(@Contexto() contexto: ContextoDeEscuela, @Param('id', aId) id: bigint): Promise<FichaDeAlumno> {
+    return this.altasYBajas.reactivar(contexto, id);
   }
 
   /** Antes hay que buscar el DNI con `POST /tutores/busqueda-por-dni`, para saber si ya existe (RN-29). */

@@ -62,10 +62,10 @@ Reglas que valen para todos los endpoints:
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
 | GET | `/alumnos` | Lista alumnos, con filtros por estado, categoría y texto (nombre, apellido o DNI del alumno o de un tutor). Nunca incluye datos de salud. | Admin | RN-36, RN-52, RNF-10 |
-| POST | `/alumnos` | Da de alta un alumno directamente, con su primera permanencia. | Admin | CU-06, RN-28, RN-29 |
-| GET | `/alumnos/{id}` | Devuelve la ficha del alumno: datos, categoría, estado, tutores y hermanos, sin datos de salud. | Admin | CU-07, RN-36, RNF-10 |
+| POST | `/alumnos/busqueda-por-dni` | Dice si ya hay un alumno con ese DNI en la escuela y si está dado de baja, para no cargarlo dos veces. | Admin | CU-06, RN-29 |
+| POST | `/alumnos` | Da de alta un alumno directamente, con su primera permanencia, sus tutores y, si se indica, un hermano. Se crea todo o nada. | Admin | CU-06, RN-26, RN-28, RN-29 |
+| GET | `/alumnos/{id}` | Devuelve la ficha del alumno: datos, categoría, estado, tutores, hermanos, permanencias, deuda total y saldo a favor, sin datos de salud. | Admin | CU-07, CU-08, RN-35, RN-36, RNF-10 |
 | PUT | `/alumnos/{id}` | Modifica los datos del alumno. | Admin | CU-06, RN-29 |
-| GET | `/alumnos/{id}/permanencias` | Lista los períodos en que el alumno estuvo activo. | Admin | CU-08, RN-35 |
 | POST | `/alumnos/{id}/baja` | Da de baja al alumno, con motivo. La deuda queda registrada. | Admin | CU-08, RN-31, RN-32, RN-63 |
 | POST | `/alumnos/{id}/reactivacion` | Reactiva al alumno con sus datos y muestra la deuda anterior. | Admin | CU-08, RN-34, RN-35 |
 | GET | `/alumnos/{id}/salud` | Devuelve alergias, condiciones médicas y si tiene apto médico cargado. | Admin | RN-26, RNF-10 |
@@ -233,6 +233,7 @@ Decididas el 2026-12-04, al revisar esta lista:
 - **Preinscripción de un alumno que ya existe.** La aprobación reactiva ese alumno y la preinscripción queda aprobada (RN-29, CU-05).
 - **Tutor que ya existe en otra escuela.** El administrador ve solo su nombre y apellido para confirmar el vínculo (RN-29). La consulta de alguien de otra escuela queda en la auditoría.
 - **Tutores y hermanos desde la ficha del alumno.** Precisado el 2026-12-27 (#62). Se agregan y se quitan sobre el alumno, y cada pedido devuelve su ficha actualizada. El grupo familiar no tiene dirección propia: se crea al marcar al primer hermano y se borra cuando queda uno solo.
+- **Baja y reactivación.** Precisado el 2026-12-27 (#60). Las dos valen desde el día en que se registran. Reactivar a un alumno el mismo día de su baja la deshace, en lugar de abrir otra permanencia, porque los períodos no se superponen; las dos acciones quedan en la auditoría.
 - **Consulta de la auditoría.** En la v1.0 no hay pantalla de auditoría, salvo los accesos en modo soporte. Quedó en el [backlog futuro](../01-vision-y-alcance/backlog-futuro.md).
 - **Datos públicos de la escuela.** `GET /publico/{escuela}` se mantiene, porque la pantalla de ingreso al portal muestra el nombre, el logo y los colores de la escuela.
 
@@ -245,9 +246,9 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-03 | Ver el historial de pagos | `GET /portal/pagos` |
 | CU-04 | Descargar un recibo | `GET /portal/recibos`, `GET /portal/recibos/{id}/pdf` |
 | CU-05 | Revisar y aprobar o rechazar una preinscripción | `POST /preinscripciones/importacion`, `GET /preinscripciones`, `GET /preinscripciones/{id}`, `GET /preinscripciones/{id}/duplicados`, `PUT /preinscripciones/{id}`, `POST /preinscripciones/{id}/aprobacion`, `POST /preinscripciones/{id}/rechazo`, `POST /tutores/{id}/envio-acceso` |
-| CU-06 | Dar de alta un alumno directamente | `POST /alumnos`, `PUT /alumnos/{id}/salud`, `PUT /alumnos/{id}/salud/apto-medico`, `POST /tutores`, `PUT /alumnos/{id}/tutores/{tutorId}` |
+| CU-06 | Dar de alta un alumno directamente | `POST /alumnos/busqueda-por-dni`, `POST /tutores/busqueda-por-dni`, `POST /alumnos`, `PUT /alumnos/{id}`, `PUT /alumnos/{id}/salud`, `PUT /alumnos/{id}/salud/apto-medico` |
 | CU-07 | Vincular tutores y hermanos | `GET /alumnos/{id}`, `POST /tutores/busqueda-por-dni`, `POST /alumnos/{id}/tutores`, `DELETE /alumnos/{id}/tutores/{tutorId}`, `GET /tutores`, `GET /tutores/{id}`, `PUT /tutores/{id}`, `POST /alumnos/{id}/hermanos`, `DELETE /alumnos/{id}/grupo-familiar` |
-| CU-08 | Dar de baja o reactivar a un alumno | `POST /alumnos/{id}/baja`, `POST /alumnos/{id}/reactivacion`, `GET /alumnos/{id}/permanencias` |
+| CU-08 | Dar de baja o reactivar a un alumno | `GET /alumnos/{id}`, `POST /alumnos/{id}/baja`, `POST /alumnos/{id}/reactivacion` |
 | CU-09 | Actualizar el monto de la cuota | `GET /montos-cuota`, `POST /montos-cuota` |
 | CU-10 | Abrir el mes y anular la apertura | `GET /meses`, `GET /meses/{periodo}`, `POST /meses/{periodo}/apertura`, `POST /meses/{periodo}/apertura/anulacion` |
 | CU-11 | Marcar un mes como sin cobro | `POST /meses/{periodo}/sin-cobro` |

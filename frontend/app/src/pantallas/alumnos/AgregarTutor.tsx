@@ -5,42 +5,44 @@ import { Aviso } from '../../componentes/ui/Aviso.tsx';
 import { Boton } from '../../componentes/ui/Boton.tsx';
 import { Campo } from '../../componentes/ui/Campo.tsx';
 import { irAlPrimerError, useEnvio } from '../../componentes/useEnvio.ts';
-import { formatearDni, leerDni } from '../../formato/numeros.ts';
+import { ES_DNI, formatearDni, leerDni } from '../../formato/numeros.ts';
 import { CamposDeTutor, tutorEsValido, tutorParaEnviar, TUTOR_VACIO } from '../tutores/CamposDeTutor.tsx';
-import type { Ficha } from './ficha.ts';
 
 type Encontrado = Esquemas['IdentidadDeTutor']['tutor'];
+export type TutorParaVincular = Esquemas['TutorDelAlumno'];
 
 interface Props {
-  alumnoId: string;
+  /** Los DNI que ya están cargados, para no repetirlos. */
+  yaCargados?: string[];
   alCancelar: () => void;
-  alAgregar: (ficha: Ficha, nombre: string) => void;
+  /** Si falla, el diálogo queda abierto con el error y lo escrito. */
+  alAgregar: (tutor: TutorParaVincular, persona: { nombre: string; apellido: string }) => Promise<void> | void;
 }
 
 /** Primero el DNI: si la persona ya existe en la plataforma se confirma quién es, y si no, se cargan sus datos (RN-29). */
 export function AgregarTutor(props: Props) {
   const [busqueda, setBusqueda] = useState<{ dni: string; encontrado: Encontrado } | null>(null);
-  if (!busqueda) return <BuscarPorDni alCancelar={props.alCancelar} alBuscar={(dni, encontrado) => setBusqueda({ dni, encontrado })} />;
+  if (!busqueda) return <BuscarPorDni yaCargados={props.yaCargados} alCancelar={props.alCancelar} alBuscar={(dni, encontrado) => setBusqueda({ dni, encontrado })} />;
   return <Vincular {...props} {...busqueda} alVolver={() => setBusqueda(null)} />;
 }
 
-function BuscarPorDni({ alCancelar, alBuscar }: { alCancelar: () => void; alBuscar: (dni: string, encontrado: Encontrado) => void }) {
+function BuscarPorDni({ yaCargados = [], alCancelar, alBuscar }: { yaCargados?: string[]; alCancelar: () => void; alBuscar: (dni: string, encontrado: Encontrado) => void }) {
   const [escrito, setEscrito] = useState('');
   const [revisado, setRevisado] = useState(false);
   const { ocupado, error, enviar } = useEnvio();
   const dni = leerDni(escrito);
-  const valido = /^\d{7,8}$/.test(dni);
+  const falla = !ES_DNI.test(dni) ? 'El DNI tiene 7 u 8 números.' : yaCargados.includes(dni) ? 'Ya agregaste a esta persona.' : null;
 
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setRevisado(true);
-    if (!valido) return irAlPrimerError(evento.currentTarget);
+    if (falla) return irAlPrimerError(evento.currentTarget);
     void enviar(async () => alBuscar(dni, (await datosDe(api.POST('/api/v1/tutores/busqueda-por-dni', { body: { dni } }))).tutor));
   }
 
   return (
     <form onSubmit={buscar} noValidate>
-      <Campo etiqueta="DNI del tutor" ayuda="Vemos si ya está cargado, para no repetirlo." error={revisado && !valido ? 'El DNI tiene 7 u 8 números.' : null}>
+      <Campo etiqueta="DNI del tutor" ayuda="Vemos si ya está cargado, para no repetirlo." error={revisado ? falla : null}>
         {(c) => <input {...c} inputMode="numeric" autoComplete="off" maxLength={12} value={escrito} onChange={(e) => setEscrito(e.target.value)} />}
       </Campo>
       <AvisoDeError error={error} />
@@ -54,7 +56,7 @@ function BuscarPorDni({ alCancelar, alBuscar }: { alCancelar: () => void; alBusc
 
 const PARENTESCOS = ['Madre', 'Padre', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Tutor legal'];
 
-function Vincular({ alumnoId, alAgregar, alVolver, dni, encontrado }: Props & { alVolver: () => void; dni: string; encontrado: Encontrado }) {
+function Vincular({ alAgregar, alVolver, dni, encontrado }: Props & { alVolver: () => void; dni: string; encontrado: Encontrado }) {
   const idParentescos = useId();
   const [datos, setDatos] = useState(TUTOR_VACIO);
   const [parentesco, setParentesco] = useState('');
@@ -66,13 +68,9 @@ function Vincular({ alumnoId, alAgregar, alVolver, dni, encontrado }: Props & { 
     setRevisado(true);
     if (parentesco.trim() === '' || (!encontrado && !tutorEsValido(datos))) return irAlPrimerError(evento.currentTarget);
     void enviar(async () => {
-      const ficha = await datosDe(
-        api.POST('/api/v1/alumnos/{id}/tutores', {
-          params: { path: { id: alumnoId } },
-          body: { dni, parentesco: parentesco.trim(), datos: encontrado ? null : tutorParaEnviar(datos) },
-        }),
-      );
-      alAgregar(ficha, encontrado?.nombre ?? datos.nombre.trim());
+      const nuevos = encontrado ? null : tutorParaEnviar(datos);
+      const { nombre, apellido } = encontrado ?? tutorParaEnviar(datos);
+      await alAgregar({ dni, parentesco: parentesco.trim(), datos: nuevos }, { nombre, apellido });
     });
   }
 

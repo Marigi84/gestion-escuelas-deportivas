@@ -10,6 +10,9 @@ export const formatearPorcentaje = (valor: number): string => String(valor).repl
 /** Lo que se escribe como DNI, sin puntos ni espacios: "20.111.111" → "20111111" */
 export const leerDni = (texto: string): string => texto.replace(/[.\s]/g, '');
 
+/** Como se guarda: 7 u 8 números. */
+export const ES_DNI = /^\d{7,8}$/;
+
 /** "20111111" → "20.111.111" */
 export const formatearDni = (dni: string): string => dni.replace(/\B(?=(\d{3})+$)/g, '.');
 

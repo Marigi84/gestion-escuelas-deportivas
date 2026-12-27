@@ -4,6 +4,7 @@ import { AdministradoresController, AdministradoresDeEscuelaController } from '.
 import { AdministradoresService } from './administradores/administradores.service.js';
 import { AlumnosController, CategoriasController } from './alumnos/alumnos.controller.js';
 import { AlumnosService } from './alumnos/alumnos.service.js';
+import { AltasYBajasService } from './alumnos/altas-y-bajas.service.js';
 import { FamiliaService } from './alumnos/familia.service.js';
 import { ArchivosService } from './archivos/archivos.service.js';
 import { AuditoriaService } from './auditoria/auditoria.service.js';
@@ -49,6 +50,7 @@ import { TutoresService } from './tutores/tutores.service.js';
     { provide: APP_GUARD, useClass: GuardiaDeSesion },
     BaseDeDatos,
     AdministradoresService,
+    AltasYBajasService,
     AlumnosService,
     ArchivosService,
     AuditoriaService,

@@ -14,7 +14,10 @@ const RESPUESTAS: Record<string, object> = {
     ...TOMAS, fechaNacimiento: '2015-04-12', domicilio: 'Calle Falsa 123', escuelaAsiste: null, observaciones: null,
     tutores: [{ ...LAURA, ...contacto, parentesco: 'Madre' }, { id: '2', nombre: 'Martín', apellido: 'Muestra', parentesco: 'Padre', telefono: '011 5555-0202', mail: null }],
     hermanos: [LUCAS],
+    permanencias: [{ fechaAlta: '2026-03-01', fechaBaja: null, motivoBaja: null }, { fechaAlta: '2025-03-01', fechaBaja: '2025-12-01', motivoBaja: 'Se mudó por un año a otra ciudad' }],
+    deuda: { total: '27000.00', aFavor: '0.00' },
   },
+  '/alumnos/busqueda-por-dni': { alumno: null },
   '/tutores': { datos: [{ ...LAURA, ...contacto, dni: '20111111', alumnos: [TOMAS, LUCAS] }], pagina: 0, tamano: 50, total: 1 },
   '/tutores/1': { ...LAURA, ...contacto, dni: '20111111', telefonoEmergencia: null, alumnos: [{ ...TOMAS, parentesco: 'Madre' }] },
   '/tutores/busqueda-por-dni': { tutor: { nombre: 'Rosa', apellido: 'Vecina', enLaEscuela: false } },
@@ -27,10 +30,12 @@ async function abrir(page: Page, ruta: string) {
     return respuesta ? r.fulfill({ json: respuesta }) : r.fulfill({ status: 404, json: {} });
   });
   await page.goto(ruta);
+  // El simulador de sesión, que existe solo en desarrollo, tapa los botones del final en un celular.
+  await page.addStyleTag({ content: '.simulador { display: none }' });
 }
 
 async function revisar(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('.simulador').analyze();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 }
@@ -39,6 +44,8 @@ for (const [ruta, titulo] of [
   ['/alumnos', 'Alumnos'],
   ['/alumnos/1', 'Tomás Ejemplo'],
   ['/alumnos/1/familia', 'Hermanos en la escuela'],
+  ['/alumnos/1/permanencias', 'Permanencias'],
+  ['/alumnos/nuevo', 'Datos del alumno'],
   ['/tutores', 'Tutores'],
   ['/tutores/1', 'Laura Ejemplo'],
 ] as const) {
@@ -65,5 +72,29 @@ test('agregar un hermano: los resultados entran en el diálogo', async ({ page }
   await abrir(page, '/alumnos/1/familia');
   await page.getByRole('button', { name: 'Agregar hermano' }).click();
   await expect(page.getByText('No encontramos otros alumnos')).toBeVisible();
+  await revisar(page);
+});
+
+test('alta: cada paso es accesible, con el foco en su título', async ({ page }) => {
+  await abrir(page, '/alumnos/nuevo');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByLabel('DNI')).toBeFocused();
+  await page.getByLabel('DNI').fill('51234567');
+  await page.getByLabel('Nombre').fill('Nico');
+  await page.getByLabel('Apellido').fill('Nuevo');
+  await page.getByLabel('Fecha de nacimiento').fill('2016-06-01');
+  await page.getByLabel('Domicilio').fill('Calle 1');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Tutores' })).toBeFocused();
+  await page.getByRole('button', { name: 'Agregar tutor' }).click();
+  const dialogo = page.getByRole('dialog');
+  await dialogo.getByLabel('DNI del tutor').fill('20777777');
+  await dialogo.getByRole('button', { name: 'Continuar' }).click();
+  await dialogo.getByLabel('Parentesco').fill('Tía');
+  await dialogo.getByRole('button', { name: 'Sí, agregar' }).click();
+  await expect(page.getByText('Rosa Vecina, Tía')).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Hermanos en la escuela' })).toBeFocused();
   await revisar(page);
 });

@@ -9,5 +9,7 @@ export interface ContextoDeFicha {
   alCambiar: (ficha: Ficha) => void;
 }
 
+export const debe = ({ deuda }: Ficha): boolean => Number(deuda.total) > 0;
+
 /** La ficha que se está viendo, para cada pestaña. */
 export const useFicha = (): ContextoDeFicha => useOutletContext<ContextoDeFicha>();
