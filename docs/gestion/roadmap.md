@@ -4,27 +4,27 @@
 |---|---|---|---|
 | **M0 – Documentación base** | Visión, alcance, requisitos, reglas de negocio, modelo de datos, arquitectura y ADR | Terminado | Hasta el 5/12/2026 |
 | **M1 – Sitio público** | Plantilla del sitio público + implementación de Rojas FC | Terminado | Previsto del 14/12/2026 al 24/12/2026; terminado el 11/12/2026 (Sprint 1 adelantado) |
-| **M2 – Administración** | Escuelas, usuarios, alumnos, tutores, preinscripciones, cuotas, pagos, recibos y reportes; incluye el registro de pagos sin conexión (ADR-012) | Pendiente | 28/12/2026 al 19/3/2027 |
-| **M3 – Portal y mensajes a familias** | Consulta de cuotas, deuda, pagos y recibos; PWA instalable (el portal no funciona sin conexión); mensajes a los tutores eligiendo alumnos | Pendiente | 22/3/2027 al 2/4/2027 |
+| **M2 – Administración** | Escuelas, usuarios, alumnos, tutores, preinscripciones, cuotas, pagos, recibos y reportes; incluye el registro de pagos sin conexión (ADR-012) | En curso | 14/12/2026 al 19/2/2027 |
+| **M3 – Portal y mensajes a familias** | Consulta de cuotas, deuda, pagos y recibos; PWA instalable (el portal no funciona sin conexión); mensajes a los tutores eligiendo alumnos | Pendiente | 22/2/2027 al 5/3/2027 |
 
 Cada hito se cierra con una prueba de aceptación (UAT) con la escuela piloto. Dentro de M2, el modo sin conexión y los pagos simultáneos se prueban temprano con una prueba de concepto ([ADR-010](../adr/0010-modelo-de-desarrollo.md)).
 
 ## Calendario
 
-Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de revisión y decisión, con la construcción delegada. El valor más probable es de unas 15 semanas; el rango va de 11 a 24 semanas, así que en el peor caso la v1.0 terminaría a fines de mayo de 2027. Cada sprint de M2 lleva entre 31 y 39 puntos, cerca de la capacidad estimada de unos 36 puntos por sprint. Se recalculan al cerrar cada sprint.
+Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de revisión y decisión, con la construcción delegada. El valor más probable es de unas 15 semanas; el rango va de 11 a 24 semanas, así que en el peor caso la v1.0 terminaría a fines de mayo de 2027. Cada sprint de M2 lleva entre 31 y 39 puntos, cerca de la capacidad estimada de unos 36 puntos por sprint. Se recalculan al cerrar cada sprint. El 27/12/2026 los sprints 4 a 8 se adelantaron cuatro semanas ([minuta](minutas/2026-12-27-cierre-sprint-3.md)).
 
 | Sprint | Fechas | Hito | Objetivo |
 |---|---|---|---|
-| 1 | 14/12/2026 al 24/12/2026 | M1 | Esqueleto del frontend, proveedores, dominio y sitio público de Rojas FC publicado |
-| 2 | 28/12/2026 al 8/1/2027 | M2 | Esqueleto del backend, integración continua, despliegue del backend y la base, y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
-| 3 | 11/1/2027 al 22/1/2027 | M2 | Usuarios y acceso, escuelas y configuración, auditoría |
-| 4 | 25/1/2027 al 5/2/2027 | M2 | Alumnos, tutores, categorías y preinscripciones |
-| 5 | 8/2/2027 al 19/2/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria |
-| 6 | 22/2/2027 al 5/3/2027 | M2 | Pagos y recibos |
-| 7 | 8/3/2027 al 19/3/2027 | M2 | Pagos sin conexión, dashboard, reportes y UAT de M2 |
-| 8 | 22/3/2027 al 2/4/2027 | M3 | Portal de familias, PWA instalable, mensajes a los tutores y UAT de M3 (21 puntos) |
+| 1 | Terminado el 11/12/2026 | M1 | Esqueleto del frontend, proveedores, dominio y sitio público de Rojas FC publicado |
+| 2 | Terminado el 23/12/2026 | M2 | Esqueleto del backend, integración continua, despliegue del backend y la base, y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
+| 3 | Terminado el 26/12/2026 | M2 | Usuarios y acceso, escuelas y configuración, auditoría |
+| 4 | 28/12/2026 al 8/1/2027 | M2 | Alumnos, tutores, categorías y preinscripciones |
+| 5 | 11/1/2027 al 22/1/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria |
+| 6 | 25/1/2027 al 5/2/2027 | M2 | Pagos y recibos |
+| 7 | 8/2/2027 al 19/2/2027 | M2 | Pagos sin conexión, dashboard, reportes y UAT de M2 |
+| 8 | 22/2/2027 al 5/3/2027 | M3 | Portal de familias, PWA instalable, mensajes a los tutores y UAT de M3 (21 puntos) |
 
-La administración queda lista para la UAT a mediados de marzo, cuando suelen empezar las actividades del año en las escuelas deportivas. Las fechas no descuentan los feriados: se compensan adelantando trabajo.
+La administración queda lista para la UAT en la segunda mitad de febrero, antes de que empiecen las actividades del año en las escuelas deportivas, que suele ser en marzo. Las fechas no descuentan los feriados: se compensan adelantando trabajo.
 
 ## Orden de trabajo de M0
 

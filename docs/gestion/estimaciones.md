@@ -142,6 +142,8 @@ El 08/12/2026 se sumó el paquete 1.5.13.1 (mensajes a los tutores, 8 puntos) en
 
 El 24/12/2026, al planificar el Sprint 3, la barra y el menú (1.2.8.1) pasaron de 3 a 5 puntos, porque se sumaron el color y el escudo de cada escuela, y los diálogos y estados (1.2.8.2) de 3 a 2, porque la guía de estilo ya resolvió una parte. El total pasó a 242 puntos.
 
+Al cerrar el Sprint 3, el 27/12/2026, la velocidad fue de 38 puntos, igual a lo planificado. La dedicación fue de 1 a 2 horas por día, menos que las 3 previstas ([minuta](minutas/2026-12-27-cierre-sprint-3.md)).
+
 Como referencia, la misma v1.0 desarrollada a mano por una sola persona, a 2,5 horas por punto, llevaría unas 43 semanas. Esa equivalencia sale de comparar los puntos de los paquetes con estimación PERT con sus horas esperadas.
 
 ## Cómo se ajusta
