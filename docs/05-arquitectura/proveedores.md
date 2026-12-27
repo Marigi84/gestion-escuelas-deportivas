@@ -59,7 +59,7 @@ El nombre se eligió por ser claro en español, corto y fácil de dictar. Se des
 | Opción | Costo | Recuperación a un momento dado | Comentario |
 |---|---|---|---|
 | Neon Launch | Por uso: USD 0,106 por hora de cómputo y USD 0,35 por GB al mes, sin mínimo | Hasta 7 días | Se suspende a los 5 minutos sin uso y despierta en menos de un segundo, así que de noche no cobra. |
-| **Neon gratuito** | USD 0 | 6 horas | Se usa hasta que haya ingresos. Antes de la UAT de marzo se decide si hace falta pasar a Launch por la recuperación de 7 días. |
+| **Neon gratuito** | USD 0 | 6 horas | Se usa hasta que haya ingresos. Antes de la UAT de M2 se decide si hace falta pasar a Launch por la recuperación de 7 días. |
 | Render Postgres | Desde USD 6 por 1 GB | 3 días | Tenía sentido con el backend en Render. |
 | Supabase Pro | USD 25 | Copias diarias; la recuperación a un minuto es un agregado pago | Trae mucho que no se usa (autenticación, almacenamiento, API propia). El plan gratuito se pausa a los 7 días sin uso. |
 

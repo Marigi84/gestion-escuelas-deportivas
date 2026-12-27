@@ -16,7 +16,7 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 | R-07 | Pagos o recibos duplicados por operaciones simultáneas | 2 | 3 | 6 | Mitigar | Transacciones con bloqueo y restricciones de unicidad (ADR-009, RNF-13, RNF-14) y pruebas de concurrencia | Anular el pago o recibo duplicado, que queda registrado | Abierto |
 | R-08 | Alcance creciente: se sumaron eventos, indumentaria y pagos sin conexión a la v1.0 | 3 | 2 | 6 | Mitigar | Alcance con línea base, prioridad por módulos y cambios registrados en minutas y CHANGELOG | Pasar los módulos de prioridad media a una versión posterior, sin tocar el núcleo | Abierto |
 | R-09 | Pérdida de datos por no tener respaldos o porque no se pueden restaurar | 1 | 3 | 3 | Mitigar | Respaldo diario y restauración de prueba mensual (RNF-23) | Restaurar el último respaldo y volver a cargar lo registrado después | Abierto |
-| R-10 | El plan gratuito de hosting bloquea el envío de correos (pasó en el Trabajo Final) | 3 | 2 | 6 | Evitar | Proveedor de correo transaccional desde el inicio (RNF-25); el acceso al portal también se comparte por WhatsApp (RN-44) | Compartir el acceso por WhatsApp mientras se cambia de proveedor | Abierto |
+| R-10 | El plan gratuito de hosting bloquea el envío de correos (pasó en el Trabajo Final) | 1 | 2 | 2 | Evitar | Proveedor de correo transaccional desde el inicio (RNF-25); el acceso al portal también se comparte por WhatsApp (RN-44) | Compartir el acceso por WhatsApp mientras se cambia de proveedor | Abierto |
 | R-11 | Fechas y recargos mal calculados por la zona horaria del servidor (pasó en el Trabajo Final) | 2 | 2 | 4 | Evitar | Hora de Argentina fija para las fechas de negocio y pruebas cerca de la medianoche (RNF-24) | Recalcular los recargos afectados con ajustes registrados | Abierto |
 | R-12 | Textos con acentos o eñes que se ven mal en PDF o exportaciones (pasó en el Trabajo Final) | 2 | 1 | 2 | Evitar | UTF-8 en toda la cadena y pruebas con textos con acentos (RNF-24) | Corregir la configuración y volver a generar los archivos | Abierto |
 | R-13 | El contenedor se ejecuta con privilegios de administrador (lo detectó el análisis estático en el Trabajo Final) | 2 | 2 | 4 | Evitar | Usuario sin privilegios en la imagen y análisis estático en la integración continua (RNF-30) | Corregir la imagen y volver a desplegar | Cerrado (16/12/2026): el backend ya no usa contenedor (ADR-016) |
@@ -35,9 +35,9 @@ Escalas: **probabilidad (P)** y **impacto (I)** de 1 (bajo) a 3 (alto). La **exp
 
 | Probabilidad \ Impacto | Bajo (1) | Medio (2) | Alto (3) |
 |---|---|---|---|
-| **Alta (3)** | R-14 | R-08, R-10 | |
+| **Alta (3)** | R-14 | R-08 | |
 | **Media (2)** | R-12 | R-03, R-11, R-15, R-17, R-18 | R-02, R-04, R-07, R-16 |
-| **Baja (1)** | | R-06, R-19 | R-09 |
+| **Baja (1)** | | R-06, R-10, R-19 | R-09 |
 
 Los riesgos se revisan al cerrar cada sprint y antes de cada hito.
 
@@ -45,7 +45,7 @@ Los riesgos se revisan al cerrar cada sprint y antes de cada hito.
 
 | ID | Supuesto | Qué pasa si no se cumple |
 |---|---|---|
-| S-01 | La escuela piloto valida las reglas de negocio y prueba el sistema antes de usarlo. | Las reglas podrían no reflejar la práctica real; habría que hacer ajustes después de la entrega. |
+| S-01 | La escuela piloto valida las reglas de negocio y prueba el sistema antes de usarlo. Lo ve por primera vez en la prueba de aceptación de M2 (decidido el 27/12/2026). | Las reglas podrían no reflejar la práctica real; habría que hacer ajustes después de la entrega. |
 | S-02 | Los administradores tienen un celular o una computadora con navegador actual, aunque la conexión pueda cortarse. | Habría que bajar los requisitos de navegador o reforzar el modo sin conexión. |
 | S-03 | Las familias siguen usando WhatsApp como canal principal. | Habría que reforzar el envío por correo. |
 | S-04 | El volumen de cada escuela está dentro del de referencia (2.000 alumnos). Rojas FC tiene alrededor de 140 alumnos activos. | Habría que revisar los índices y el particionado (ADR-006). |
