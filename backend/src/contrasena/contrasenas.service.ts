@@ -19,7 +19,7 @@ type TipoDeEnlace = keyof typeof DURACION;
 const ENLACES_POR_HORA = 3;
 /** El pedido tarda siempre esto como mínimo: si el mail no existe, no se nota por la demora. */
 export const DEMORA_MINIMA = Symbol('DEMORA_MINIMA');
-const COSTO_BCRYPT = 10;
+export const COSTO_BCRYPT = 10;
 
 /** Con el mismo enlace, el mail cambia según por qué le llega. */
 export type MotivoDeInvitacion = 'invitacion' | 'registro';

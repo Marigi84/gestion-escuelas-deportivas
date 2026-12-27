@@ -452,6 +452,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alumnos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Alumnos_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Alumnos_consultar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}/tutores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Alumnos_vincularTutor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}/tutores/{tutorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Alumnos_desvincularTutor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}/hermanos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Alumnos_agregarHermano"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}/grupo-familiar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Alumnos_salirDelGrupo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categorias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Categorias_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Tutores_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutores/busqueda-por-dni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Tutores_identificar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Tutores_consultar"];
+        put: operations["Tutores_modificar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pagos": {
         parameters: {
             query?: never;
@@ -717,6 +877,137 @@ export interface components {
         RegistroDeEscuela: {
             nombre: string;
             administrador: components["schemas"]["AdministradorNuevo"];
+        };
+        ListadoDeAlumnos: {
+            datos: {
+                id: string;
+                nombre: string;
+                apellido: string;
+                dni: string;
+                /** @description El año de nacimiento (RN-36). */
+                categoria: number;
+                /** @enum {string} */
+                estado: "activo" | "baja";
+                tutores: {
+                    id: string;
+                    nombre: string;
+                    apellido: string;
+                }[];
+            }[];
+            pagina: number;
+            tamano: number;
+            total: number;
+        };
+        FichaDeAlumno: {
+            id: string;
+            nombre: string;
+            apellido: string;
+            dni: string;
+            /** @description El año de nacimiento (RN-36). */
+            categoria: number;
+            /** @enum {string} */
+            estado: "activo" | "baja";
+            /** @description AAAA-MM-DD. */
+            fechaNacimiento: string;
+            domicilio: string;
+            escuelaAsiste: string | null;
+            observaciones: string | null;
+            tutores: {
+                id: string;
+                nombre: string;
+                apellido: string;
+                parentesco: string;
+                telefono: string;
+                mail: string | null;
+            }[];
+            /** @description Los demás alumnos de su grupo familiar (RN-06). */
+            hermanos: {
+                id: string;
+                nombre: string;
+                apellido: string;
+                /** @description El año de nacimiento (RN-36). */
+                categoria: number;
+                /** @enum {string} */
+                estado: "activo" | "baja";
+            }[];
+        };
+        TutorDelAlumno: {
+            dni: string;
+            parentesco: string;
+            /** @description Nulo para vincular a quien ya existe, después de confirmar quién es. */
+            datos: {
+                nombre: string;
+                apellido: string;
+                telefono: string;
+                mail: string | null;
+                telefonoEmergencia: string | null;
+            } | null;
+        };
+        Hermano: {
+            alumnoId: string;
+        };
+        Categorias: {
+            /** @description De la más grande a la más chica en edad. También las que solo tienen dados de baja. */
+            categorias: {
+                /** @description El año de nacimiento (RN-36). */
+                categoria: number;
+                activos: number;
+            }[];
+        };
+        ListadoDeTutores: {
+            datos: {
+                id: string;
+                dni: string;
+                nombre: string;
+                apellido: string;
+                telefono: string;
+                mail: string | null;
+                alumnos: {
+                    id: string;
+                    nombre: string;
+                    apellido: string;
+                }[];
+            }[];
+            pagina: number;
+            tamano: number;
+            total: number;
+        };
+        BusquedaPorDni: {
+            dni: string;
+        };
+        IdentidadDeTutor: {
+            /** @description Nulo si no hay nadie con ese DNI. Si es de otra escuela, no se da ningún otro dato (RN-29). */
+            tutor: {
+                nombre: string;
+                apellido: string;
+                /** @description Ya es tutor de algún alumno de esta escuela. */
+                enLaEscuela: boolean;
+            } | null;
+        };
+        FichaDeTutor: {
+            id: string;
+            dni: string;
+            nombre: string;
+            apellido: string;
+            telefono: string;
+            mail: string | null;
+            telefonoEmergencia: string | null;
+            /** @description Solo los de esta escuela. */
+            alumnos: {
+                id: string;
+                nombre: string;
+                apellido: string;
+                parentesco: string;
+                /** @enum {string} */
+                estado: "activo" | "baja";
+            }[];
+        };
+        CambiosDeTutor: {
+            nombre: string;
+            apellido: string;
+            telefono: string;
+            mail: string | null;
+            telefonoEmergencia: string | null;
         };
         PagoNuevo: {
             /** Format: uuid */
@@ -2545,6 +2836,621 @@ export interface operations {
             };
             /** @description La base de datos u otro servicio no responde. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_listar: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                estado?: "activo" | "baja";
+                /** @description El año de nacimiento. */
+                categoria?: number;
+                /** @description Nombre, apellido o DNI del alumno o de un tutor. */
+                texto?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los alumnos, por apellido y nombre. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListadoDeAlumnos"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La ficha del alumno con su familia, sin datos de salud. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_vincularTutor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorDelAlumno"];
+            };
+        };
+        responses: {
+            /** @description El tutor quedó vinculado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_desvincularTutor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                tutorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El tutor quedó desvinculado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_agregarHermano: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Hermano"];
+            };
+        };
+        responses: {
+            /** @description Quedaron en el mismo grupo familiar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_salirDelGrupo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El alumno quedó fuera de su grupo familiar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Categorias_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Las categorías, con la cantidad de alumnos activos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Categorias"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Tutores_listar: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                /** @description Nombre, apellido o DNI del tutor o de un alumno. */
+                texto?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los tutores, por apellido y nombre. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListadoDeTutores"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Tutores_identificar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusquedaPorDni"];
+            };
+        };
+        responses: {
+            /** @description Quién es, para confirmarlo antes de vincularlo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentidadDeTutor"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Tutores_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El tutor, con sus alumnos en la escuela. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeTutor"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Tutores_modificar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiosDeTutor"];
+            };
+        };
+        responses: {
+            /** @description El tutor con los cambios. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeTutor"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

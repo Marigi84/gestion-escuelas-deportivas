@@ -85,6 +85,7 @@ Algunas operaciones necesitan mirar fuera de la escuela activa. Se hacen con fun
 | Función | Para qué | Qué devuelve |
 |---|---|---|
 | `tutor_id_por_dni(dni)` | Saber si el tutor ya existe por un hijo en otra escuela | Solo el id, sin datos de la otra escuela |
+| `identidad_de_tutor(dni)` | Confirmar quién es antes de vincularlo (V13, RN-29) | Nombre, apellido y si ya es tutor en la escuela activa |
 | `vincular_tutor(alumno, dni, …)` | Vincular un alumno de la escuela activa con un tutor; si no existe, lo crea con su usuario | El id del tutor. Rechaza alumnos de otra escuela. |
 | `usuario_id_tutor(dni)` | Inicio de sesión del tutor en el portal de la escuela activa | Su usuario, solo si tiene un hijo en esa escuela |
 | `cerrar_acceso_soporte()` | *Trigger* de `sesion` (V12): anota la salida del modo soporte cuando se borra la sesión, sea cual sea la escuela activa | Nada |

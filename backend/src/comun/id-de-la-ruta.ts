@@ -11,4 +11,4 @@ export const idDeLaRuta = (noExiste: string): PipeTransform<string, bigint> => (
 });
 
 /** Los identificadores viajan como texto (ADR-014). */
-export const ApiId = (): MethodDecorator => ApiParam({ name: 'id', schema: { type: 'string' } });
+export const ApiId = (nombre = 'id'): MethodDecorator => ApiParam({ name: nombre, schema: { type: 'string' } });

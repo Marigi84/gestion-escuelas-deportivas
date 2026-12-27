@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AdministradoresController, AdministradoresDeEscuelaController } from './administradores/administradores.controller.js';
 import { AdministradoresService } from './administradores/administradores.service.js';
+import { AlumnosController, CategoriasController } from './alumnos/alumnos.controller.js';
+import { AlumnosService } from './alumnos/alumnos.service.js';
+import { FamiliaService } from './alumnos/familia.service.js';
 import { ArchivosService } from './archivos/archivos.service.js';
 import { AuditoriaService } from './auditoria/auditoria.service.js';
 import { BaseDeDatos } from './comun/base-de-datos.js';
@@ -31,10 +34,12 @@ import { GuardiaDeSesion } from './sesion/sesion.guardia.js';
 import { SesionesService } from './sesion/sesiones.service.js';
 import { SincronizacionController } from './sincronizacion/sincronizacion.controller.js';
 import { SincronizacionService } from './sincronizacion/sincronizacion.service.js';
+import { TutoresController } from './tutores/tutores.controller.js';
+import { TutoresService } from './tutores/tutores.service.js';
 
 // El código se organiza por módulo de negocio (salud, sesion, pagos, sincronizacion, y después alumnos, cuotas...).
 @Module({
-  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, PagosController, SincronizacionController],
+  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, AlumnosController, CategoriasController, TutoresController, PagosController, SincronizacionController],
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
@@ -44,6 +49,7 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
     { provide: APP_GUARD, useClass: GuardiaDeSesion },
     BaseDeDatos,
     AdministradoresService,
+    AlumnosService,
     ArchivosService,
     AuditoriaService,
     ContrasenasService,
@@ -51,6 +57,7 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
     EscudoService,
     EscuelaService,
     EscuelasService,
+    FamiliaService,
     IngresoService,
     IntentosService,
     PagosService,
@@ -58,6 +65,7 @@ import { SincronizacionService } from './sincronizacion/sincronizacion.service.j
     SesionesService,
     SoporteService,
     SincronizacionService,
+    TutoresService,
   ],
 })
 export class AppModule {}

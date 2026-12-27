@@ -61,9 +61,9 @@ Reglas que valen para todos los endpoints:
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
-| GET | `/alumnos` | Lista alumnos, con filtros por estado, categoría, texto (nombre, apellido o DNI) y tutor. Nunca incluye datos de salud. | Admin | RN-36, RN-52, RNF-10 |
+| GET | `/alumnos` | Lista alumnos, con filtros por estado, categoría y texto (nombre, apellido o DNI del alumno o de un tutor). Nunca incluye datos de salud. | Admin | RN-36, RN-52, RNF-10 |
 | POST | `/alumnos` | Da de alta un alumno directamente, con su primera permanencia. | Admin | CU-06, RN-28, RN-29 |
-| GET | `/alumnos/{id}` | Devuelve los datos del alumno, su categoría y su estado, sin datos de salud. | Admin | RN-36, RNF-10 |
+| GET | `/alumnos/{id}` | Devuelve la ficha del alumno: datos, categoría, estado, tutores y hermanos, sin datos de salud. | Admin | CU-07, RN-36, RNF-10 |
 | PUT | `/alumnos/{id}` | Modifica los datos del alumno. | Admin | CU-06, RN-29 |
 | GET | `/alumnos/{id}/permanencias` | Lista los períodos en que el alumno estuvo activo. | Admin | CU-08, RN-35 |
 | POST | `/alumnos/{id}/baja` | Da de baja al alumno, con motivo. La deuda queda registrada. | Admin | CU-08, RN-31, RN-32, RN-63 |
@@ -73,17 +73,14 @@ Reglas que valen para todos los endpoints:
 | PUT | `/alumnos/{id}/salud/apto-medico` | Sube o reemplaza el apto médico (multipart, hasta 5 MB, PDF, JPG o PNG). | Admin | RN-26, RNF-10, ADR-013 |
 | GET | `/alumnos/{id}/salud/apto-medico` | Devuelve un enlace firmado al apto médico, que vence en 5 minutos. | Admin | RN-26, RNF-10, ADR-013 |
 | DELETE | `/alumnos/{id}/salud/apto-medico` | Borra el apto médico. | Admin | RN-26, ADR-013 |
-| GET | `/alumnos/{id}/tutores` | Lista los tutores vinculados al alumno. | Admin | CU-07 |
-| PUT | `/alumnos/{id}/tutores/{tutorId}` | Vincula un tutor al alumno, con su parentesco. | Admin | CU-07, RN-29 |
-| DELETE | `/alumnos/{id}/tutores/{tutorId}` | Desvincula un tutor del alumno. | Admin | CU-07 |
-| GET | `/tutores` | Busca tutores por DNI, nombre, apellido o alumno. | Admin | RN-52 |
-| POST | `/tutores` | Crea un tutor. Si ya existe uno con ese DNI en la plataforma, responde con un conflicto que muestra solo su nombre y apellido, para confirmar el vínculo. | Admin | CU-06, RN-29, RN-45 |
+| POST | `/alumnos/{id}/tutores` | Vincula un tutor por su DNI, con su parentesco. Los datos se mandan solo si no hay nadie con ese DNI en la plataforma, y entonces se crea con su usuario. | Admin | CU-07, RN-29, RN-45 |
+| DELETE | `/alumnos/{id}/tutores/{tutorId}` | Desvincula un tutor del alumno. Se rechaza si es el único. | Admin | CU-07, RN-26 |
+| GET | `/tutores` | Lista los tutores de los alumnos de la escuela, con búsqueda por nombre, apellido o DNI del tutor o de un alumno. | Admin | RN-52 |
+| POST | `/tutores/busqueda-por-dni` | Dice si ya hay un tutor con ese DNI en la plataforma, con solo su nombre y apellido, para confirmar el vínculo. Es un `POST` para que el DNI no quede en la dirección ni en los registros. | Admin | CU-06, CU-07, RN-29 |
 | GET | `/tutores/{id}` | Devuelve los datos del tutor y sus alumnos en la escuela. | Admin | RN-52 |
-| PUT | `/tutores/{id}` | Modifica los datos de contacto del tutor. | Admin | RN-26 |
-| POST | `/grupos-familiares` | Crea un grupo familiar con los alumnos que son hermanos. | Admin | CU-07, RN-06 |
-| GET | `/grupos-familiares/{id}` | Devuelve los alumnos de un grupo familiar. | Admin | CU-07, RN-06 |
-| PUT | `/grupos-familiares/{id}/alumnos/{alumnoId}` | Agrega un alumno al grupo familiar. | Admin | CU-07, RN-06 |
-| DELETE | `/grupos-familiares/{id}/alumnos/{alumnoId}` | Quita un alumno del grupo familiar. | Admin | CU-07, RN-06 |
+| PUT | `/tutores/{id}` | Modifica los datos del tutor, menos el DNI. Es una sola persona en la plataforma: el cambio vale en todas sus escuelas. | Admin | CU-07, RN-45 |
+| POST | `/alumnos/{id}/hermanos` | Marca a otro alumno como hermano. Si los dos ya tenían grupo familiar, los grupos se unen. | Admin | CU-07, RN-06 |
+| DELETE | `/alumnos/{id}/grupo-familiar` | Quita al alumno de su grupo familiar. Si queda uno solo, el grupo se borra. | Admin | CU-07, RN-06 |
 | GET | `/categorias` | Lista las categorías (años de nacimiento) con la cantidad de alumnos activos de cada una. | Admin | RN-36, RN-49 |
 
 ## 4. Preinscripciones
@@ -234,7 +231,8 @@ Decididas el 2026-12-04, al revisar esta lista:
 - **Exportación al dar de baja una escuela.** El superadministrador genera un archivo con una planilla por tema, en el hito M3 (RN-42).
 - **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda la fila de la planilla de la que salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9).
 - **Preinscripción de un alumno que ya existe.** La aprobación reactiva ese alumno y la preinscripción queda aprobada (RN-29, CU-05).
-- **Tutor que ya existe en otra escuela.** El administrador ve solo su nombre y apellido para confirmar el vínculo (RN-29).
+- **Tutor que ya existe en otra escuela.** El administrador ve solo su nombre y apellido para confirmar el vínculo (RN-29). La consulta de alguien de otra escuela queda en la auditoría.
+- **Tutores y hermanos desde la ficha del alumno.** Precisado el 2026-12-27 (#62). Se agregan y se quitan sobre el alumno, y cada pedido devuelve su ficha actualizada. El grupo familiar no tiene dirección propia: se crea al marcar al primer hermano y se borra cuando queda uno solo.
 - **Consulta de la auditoría.** En la v1.0 no hay pantalla de auditoría, salvo los accesos en modo soporte. Quedó en el [backlog futuro](../01-vision-y-alcance/backlog-futuro.md).
 - **Datos públicos de la escuela.** `GET /publico/{escuela}` se mantiene, porque la pantalla de ingreso al portal muestra el nombre, el logo y los colores de la escuela.
 
@@ -248,7 +246,7 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-04 | Descargar un recibo | `GET /portal/recibos`, `GET /portal/recibos/{id}/pdf` |
 | CU-05 | Revisar y aprobar o rechazar una preinscripción | `POST /preinscripciones/importacion`, `GET /preinscripciones`, `GET /preinscripciones/{id}`, `GET /preinscripciones/{id}/duplicados`, `PUT /preinscripciones/{id}`, `POST /preinscripciones/{id}/aprobacion`, `POST /preinscripciones/{id}/rechazo`, `POST /tutores/{id}/envio-acceso` |
 | CU-06 | Dar de alta un alumno directamente | `POST /alumnos`, `PUT /alumnos/{id}/salud`, `PUT /alumnos/{id}/salud/apto-medico`, `POST /tutores`, `PUT /alumnos/{id}/tutores/{tutorId}` |
-| CU-07 | Vincular tutores y hermanos | `GET /alumnos/{id}/tutores`, `PUT /alumnos/{id}/tutores/{tutorId}`, `DELETE /alumnos/{id}/tutores/{tutorId}`, `POST /grupos-familiares`, `GET /grupos-familiares/{id}`, `PUT /grupos-familiares/{id}/alumnos/{alumnoId}`, `DELETE /grupos-familiares/{id}/alumnos/{alumnoId}` |
+| CU-07 | Vincular tutores y hermanos | `GET /alumnos/{id}`, `POST /tutores/busqueda-por-dni`, `POST /alumnos/{id}/tutores`, `DELETE /alumnos/{id}/tutores/{tutorId}`, `GET /tutores`, `GET /tutores/{id}`, `PUT /tutores/{id}`, `POST /alumnos/{id}/hermanos`, `DELETE /alumnos/{id}/grupo-familiar` |
 | CU-08 | Dar de baja o reactivar a un alumno | `POST /alumnos/{id}/baja`, `POST /alumnos/{id}/reactivacion`, `GET /alumnos/{id}/permanencias` |
 | CU-09 | Actualizar el monto de la cuota | `GET /montos-cuota`, `POST /montos-cuota` |
 | CU-10 | Abrir el mes y anular la apertura | `GET /meses`, `GET /meses/{periodo}`, `POST /meses/{periodo}/apertura`, `POST /meses/{periodo}/apertura/anulacion` |

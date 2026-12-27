@@ -69,6 +69,16 @@ select pg_temp.debe_dar('Escuela 2 vincula a un tutor que ya existe en la 1',
 select pg_temp.debe_fallar('Escuela 2 registra auditoría de la escuela 1',
   $$insert into auditoria (fecha, escuela_id, entidad, entidad_id, accion) values (now(), 1, 'alumno', '1', 'prueba')$$);
 
+-- Búsqueda y tutores de otras escuelas (V13)
+select pg_temp.debe_dar('Escuela 2: de un tutor de la 1 ve solo quién es',
+  $$select nombre || ' ' || apellido || ' ' || en_la_escuela from identidad_de_tutor('20333333')$$, 'Sofía Prueba false');
+select pg_temp.debe_dar('Escuela 2: no ve su contacto', $$select telefono from tutor where dni = '20333333'$$, null);
+select pg_temp.debe_dar('Escuela 2: un DNI que no existe', $$select nombre from identidad_de_tutor('29999999')$$, null);
+reset app.escuela_id;
+select pg_temp.debe_dar('Sin escuela activa no se puede identificar a nadie', $$select nombre from identidad_de_tutor('20333333')$$, null);
+set app.escuela_id = '2';
+select pg_temp.debe_dar('Buscar sin acentos ni mayúsculas', $$select para_buscar('ÁNGEL Ñandú Güemes')$$, 'angel nandu guemes');
+
 -- Portal (RN-45): misma cuenta, cada escuela muestra solo sus hijos
 select pg_temp.debe_dar('Portal escuela 2: Sofía no entra', $$select usuario_id_tutor('20333333')::text$$, null);
 select pg_temp.debe_dar('Portal escuela 2: Laura entra', $$select usuario_id_tutor('20111111')::text$$, '3');

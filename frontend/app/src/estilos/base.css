@@ -229,3 +229,10 @@ input[type='color'] { width: 4rem; height: 2.75rem; padding: 0.1875rem; backgrou
 .solo-lectura { min-width: 0; margin: 0; padding: 0; border: 0; }
 .solo-lectura button.boton { display: none; }
 .acciones-de-fila { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Alumnos y tutores */
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
+.filtros .campo { margin: 0; min-width: 11rem; }
+.filtros .campo:first-child { flex: 1 1 16rem; }
+.resultados { list-style: none; margin: 0.75rem 0; padding: 0; }
+.resultados li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.375rem 0; border-bottom: 1px solid var(--borde); }
