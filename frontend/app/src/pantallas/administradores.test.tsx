@@ -17,7 +17,7 @@ const YO: Administrador = { id: '2', nombre: 'Marta', apellido: 'Ejemplo', mail:
 const ANA: Administrador = { ...YO, id: '5', nombre: 'Ana', mail: 'ana@club.test', estado: 'invitado', invitacionVencida: true };
 const CLUB: Esquemas['DetalleDeEscuela'] = {
   id: '7', codigo: 'club-vecino', nombre: 'Club Vecino', estado: 'activa', fechaAlta: '2026-12-24', fechaBaja: null, fechaLimite: null,
-  telefono: null, mail: null, direccion: null, puedeReactivarse: false,
+  telefono: null, mail: null, direccion: null, puedeReactivarse: false, fechaAnonimizacion: null,
 };
 
 type Respuesta = object | (() => object);

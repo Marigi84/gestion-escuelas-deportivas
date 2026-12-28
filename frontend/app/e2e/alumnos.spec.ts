@@ -17,6 +17,8 @@ const RESPUESTAS: Record<string, object> = {
     permanencias: [{ fechaAlta: '2026-03-01', fechaBaja: null, motivoBaja: null }, { fechaAlta: '2025-03-01', fechaBaja: '2025-12-01', motivoBaja: 'Se mudó por un año a otra ciudad' }],
     deuda: { total: '27000.00', aFavor: '0.00' },
   },
+  '/alumnos/1/salud': { alergias: 'Penicilina', condicionesMedicas: null, tieneAptoMedico: true },
+  '/alumnos/1/salud/apto-medico': { alergias: 'Penicilina', condicionesMedicas: null, tieneAptoMedico: true },
   '/alumnos/busqueda-por-dni': { alumno: null },
   '/tutores': { datos: [{ ...LAURA, ...contacto, dni: '20111111', alumnos: [TOMAS, LUCAS] }], pagina: 0, tamano: 50, total: 1 },
   '/tutores/1': { ...LAURA, ...contacto, dni: '20111111', telefonoEmergencia: null, alumnos: [{ ...TOMAS, parentesco: 'Madre' }] },
@@ -44,6 +46,7 @@ for (const [ruta, titulo] of [
   ['/alumnos', 'Alumnos'],
   ['/alumnos/1', 'Tomás Ejemplo'],
   ['/alumnos/1/familia', 'Hermanos en la escuela'],
+  ['/alumnos/1/salud', 'Apto médico'],
   ['/alumnos/1/permanencias', 'Permanencias'],
   ['/alumnos/nuevo', 'Datos del alumno'],
   ['/tutores', 'Tutores'],
@@ -97,4 +100,34 @@ test('alta: cada paso es accesible, con el foco en su título', async ({ page })
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('heading', { name: 'Hermanos en la escuela' })).toBeFocused();
   await revisar(page);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Datos de salud' })).toBeFocused();
+  await revisar(page);
+});
+
+test('una foto grande del apto médico se achica antes de subirla', async ({ page }) => {
+  await abrir(page, '/alumnos/1/salud');
+  // Una foto con ruido, que casi no se comprime: pesa varios MB, como la de un celular.
+  const foto = await page.evaluate(async () => {
+    const lienzo = document.createElement('canvas');
+    [lienzo.width, lienzo.height] = [3000, 1500];
+    const dibujo = lienzo.getContext('2d')!;
+    const imagen = dibujo.createImageData(lienzo.width, lienzo.height);
+    for (let i = 0; i < imagen.data.length; i += 1) imagen.data[i] = i % 4 === 3 ? 255 : (i * 7919) % 251;
+    dibujo.putImageData(imagen, 0, 0);
+    return lienzo.toDataURL('image/jpeg', 1).split(',')[1]!;
+  });
+  const original = Buffer.from(foto, 'base64');
+  expect(original.length).toBeGreaterThan(1024 * 1024);
+  const subida = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/salud/apto-medico'));
+  await page.getByLabel('Archivo del apto médico').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: original });
+  const cuerpo = (await subida).postDataBuffer()!;
+  const inicio = cuerpo.indexOf(Buffer.from([0xff, 0xd8, 0xff]));
+  expect(cuerpo.length).toBeLessThan(original.length);
+  const [ancho, alto] = await page.evaluate(async (datos) => {
+    const mapa = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${datos}`)).blob());
+    return [mapa.width, mapa.height];
+  }, cuerpo.subarray(inicio).toString('base64'));
+  expect([ancho, alto]).toEqual([2000, 1000]);
+  await expect(page.getByText('El apto médico quedó guardado.')).toBeVisible();
 });

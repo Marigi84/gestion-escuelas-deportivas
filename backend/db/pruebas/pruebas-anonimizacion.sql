@@ -56,6 +56,7 @@ update escuela set fecha_baja = current_date - interval '7 months' where id = 1;
 
 set role gestion_app;
 select pg_temp.debe_dar('Anonimizar la escuela 1 (alumnos)', $$select anonimizar_escuela(1)::text$$, '6');
+select pg_temp.debe_fallar('Anonimizar dos veces la misma escuela', $$select anonimizar_escuela(1)$$);
 reset role;
 
 -- Resultados (consultados como dueño, que ve todas las escuelas)
@@ -75,6 +76,8 @@ select pg_temp.debe_dar('Descripciones de operaciones vacías', $$select count(*
 select pg_temp.debe_dar('Total pagado sin cambios', $$select ((select sum(importe) from pago where escuela_id = 1) = pagado)::text from antes$$, 'true');
 select pg_temp.debe_dar('Recibos y numeración sin cambios', $$select ((select string_agg(numero::text, ',' order by numero) from recibo where escuela_id = 1) = numeros)::text from antes$$, 'true');
 select pg_temp.debe_dar('Queda registrada en la auditoría', $$select accion || ' ' || (detalle->>'alumnos') from auditoria where escuela_id = 1 order by id desc limit 1$$, 'anonimizacion 6');
+select pg_temp.debe_dar('Queda la fecha de la anonimización', $$select (fecha_anonimizacion is not null)::text from escuela where id = 1$$, 'true');
+select pg_temp.debe_fallar('Reactivar una escuela anonimizada', $$update escuela set estado = 'activa', fecha_baja = null where id = 1$$);
 reset role;
 
 -- Laura sigue entrando al portal de la escuela 2

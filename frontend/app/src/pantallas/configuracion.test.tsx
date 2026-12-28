@@ -18,7 +18,7 @@ const ESCUELA: Esquemas['Escuela'] = {
 };
 const CLUB: Esquemas['DetalleDeEscuela'] = {
   id: '7', codigo: 'club-vecino', nombre: 'Club Vecino', estado: 'activa', fechaAlta: '2026-12-24', fechaBaja: null, fechaLimite: null,
-  telefono: null, mail: null, direccion: null, puedeReactivarse: false,
+  telefono: null, mail: null, direccion: null, puedeReactivarse: false, fechaAnonimizacion: null,
 };
 const DE_BAJA = { ...CLUB, estado: 'baja' as const, fechaBaja: '2026-12-24', fechaLimite: '2027-06-24', puedeReactivarse: true };
 
@@ -240,7 +240,7 @@ describe('escuelas de la plataforma (P-27 y P-28)', () => {
   it('pasado el plazo no ofrece reactivarla', async () => {
     respuestas['GET /plataforma/escuelas/7'] = { ...DE_BAJA, puedeReactivarse: false };
     await abrir('/plataforma/escuelas/7', 'superadmin');
-    expect(await screen.findByText('El plazo para reactivarla terminó el 24/06/2027.')).toBeTruthy();
+    expect(await screen.findByText('El plazo para reactivarla terminó el 24/06/2027. Sus datos personales se borran en la próxima tarea diaria.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reactivar escuela' })).toBeNull();
   });
 });

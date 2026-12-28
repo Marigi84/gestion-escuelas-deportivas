@@ -69,10 +69,11 @@ Si falta una variable o no es válida, la API no arranca y el error dice cuál e
 - **Inicio de sesión** ([ADR-011](../docs/adr/0011-inicio-de-sesion.md), [`sesion/`](src/sesion/)). `POST /api/v1/sesion` verifica la contraseña (BCrypt), guarda la sesión en la tabla `sesion` y pone su identificador en una cookie; en la base queda solo el hash. Vence a los 30 minutos sin actividad, que se anota como mucho una vez por minuto, y siempre a las 8 horas. Las respuestas de un ingreso rechazado son iguales exista o no el mail.
 - **Contraseñas** ([`contrasena/`](src/contrasena/)). El enlace por mail y el cambio propio cierran las sesiones que correspondan y anulan los enlaces pendientes. Pedir un enlace tarda siempre 1,5 segundos como mínimo, para que la demora no revele si el mail tiene cuenta.
 - **Correo** ([`correo/`](src/correo/correo.service.ts)). Los mails salen con Resend. En desarrollo, sin `RESEND_API_KEY`, el mail se muestra en la consola con su enlace. A direcciones ficticias (`.test`) nunca se envía.
-- **Archivos** ([`archivos/`](src/archivos/archivos.service.ts)). Los escudos van a un depósito privado compatible con S3 (`ARCHIVOS_*`) y los sirve la API. Sin esas variables la API arranca igual y la carga responde 503. El tipo se controla por el contenido, no por la extensión.
+- **Archivos** ([`archivos/`](src/archivos/archivos.service.ts)). Los escudos y los aptos médicos van a un depósito privado compatible con S3 (`ARCHIVOS_*`). Los escudos los sirve la API; un apto médico se baja con un enlace firmado que vence en 5 minutos. Sin esas variables la API arranca igual y la carga responde 503. El tipo se controla por el contenido, no por la extensión.
 - **Alta de escuelas** ([`plataforma/`](src/plataforma/)). Crea la escuela, su configuración inicial y su primer administrador en una transacción, y recién después envía la invitación: si el mail falla, la escuela queda creada y el administrador puede usar "Olvidé mi contraseña".
 - **Registro de una escuela** ([`registro/`](src/registro/)). Es público y responde siempre igual, con una demora mínima, exista o no el mail. Usa la misma alta que la plataforma.
-- **Modo soporte** ([`plataforma/soporte.service.ts`](src/plataforma/soporte.service.ts)). El superadministrador entra a una escuela con una sesión que solo admite `GET`. Lo que se permite además se marca con `@PermitidoEnSoporte()`. La hora de salida la anota la base al borrarse la sesión (V12). Un endpoint `GET` con datos de salud tiene que rechazar el modo soporte (RNF-10).
+- **Modo soporte** ([`plataforma/soporte.service.ts`](src/plataforma/soporte.service.ts)). El superadministrador entra a una escuela con una sesión que solo admite `GET`. Lo que se permite además se marca con `@PermitidoEnSoporte()`. La hora de salida la anota la base al borrarse la sesión (V12). Un controlador con datos de salud lleva `@ProhibidoEnSoporte()`, que rechaza también las consultas (RNF-10).
+- **Tareas programadas** ([`tareas/`](src/tareas/)). Las llama GitHub Actions todos los días con `Authorization: Bearer` y la clave `TAREAS_CLAVE`, sin sesión ni token CSRF. Tienen que poder repetirse sin efectos y responder solo cantidades.
 - **Alumnos y tutores** ([`alumnos/`](src/alumnos/), [`tutores/`](src/tutores/)). Los listados buscan en la base con `contiene()` ([`comun/busqueda.ts`](src/comun/busqueda.ts)): todas las palabras, en cualquier orden y sin distinguir acentos. Los tutores vienen en la misma consulta, no en una por alumno (ADR-015). Los cambios de la familia toman las filas antes de controlar las reglas, para que dos pedidos a la vez no dejen a un alumno sin tutores ni un grupo partido. El alta crea el alumno, su permanencia, sus tutores y su grupo en una sola transacción.
 - **Acceso.** `GuardiaDeSesion` vale para todos los endpoints: **si no indican nada, exigen un administrador con una escuela activa**. Las excepciones se marcan con `@SinSesion()`, `@CualquierSesion()` o `@SoloRol('superadmin')`. La escuela y el usuario llegan con `@Contexto()`, nunca en los datos del pedido.
 
@@ -137,7 +138,7 @@ test/
   integracion/               con PostgreSQL 16 en Testcontainers
 prisma/schema.prisma         modelo leído de la base
 db/
-  migraciones/               V1 a V13, en SQL
+  migraciones/               V1 a V14, en SQL
   datos-prueba/              datos ficticios (V100), solo local y pruebas
   pruebas/                   pruebas SQL de la base y datos de volumen
 scripts/                     usuarios de la base, migraciones, pruebas SQL y lectura del esquema

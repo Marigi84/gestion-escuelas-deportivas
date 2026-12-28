@@ -70,7 +70,7 @@ Reglas que valen para todos los endpoints:
 | POST | `/alumnos/{id}/reactivacion` | Reactiva al alumno con sus datos y muestra la deuda anterior. | Admin | CU-08, RN-34, RN-35 |
 | GET | `/alumnos/{id}/salud` | Devuelve alergias, condiciones médicas y si tiene apto médico cargado. | Admin | RN-26, RNF-10 |
 | PUT | `/alumnos/{id}/salud` | Guarda alergias y condiciones médicas. | Admin | CU-06, RN-26, RNF-10 |
-| PUT | `/alumnos/{id}/salud/apto-medico` | Sube o reemplaza el apto médico (multipart, hasta 5 MB, PDF, JPG o PNG). | Admin | RN-26, RNF-10, ADR-013 |
+| PUT | `/alumnos/{id}/salud/apto-medico` | Sube o reemplaza el apto médico (multipart, hasta 4 MB, PDF, JPG o PNG). | Admin | RN-26, RNF-10, ADR-013 |
 | GET | `/alumnos/{id}/salud/apto-medico` | Devuelve un enlace firmado al apto médico, que vence en 5 minutos. | Admin | RN-26, RNF-10, ADR-013 |
 | DELETE | `/alumnos/{id}/salud/apto-medico` | Borra el apto médico. | Admin | RN-26, ADR-013 |
 | POST | `/alumnos/{id}/tutores` | Vincula un tutor por su DNI, con su parentesco. Los datos se mandan solo si no hay nadie con ese DNI en la plataforma, y entonces se crea con su usuario. | Admin | CU-07, RN-29, RN-45 |

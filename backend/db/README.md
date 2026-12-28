@@ -19,6 +19,7 @@ El esquema de PostgreSQL se crea solo con migraciones SQL, aplicadas con Flyway 
 | V11 | Distinguir los enlaces para restablecer la contraseña de las invitaciones | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 | V12 | Modo soporte: acceso que abrió cada sesión, hora de salida y listado de todos los accesos | Ídem y [modelo físico](../../docs/04-modelo-de-datos/modelo-fisico.md) |
 | V13 | Búsqueda sin acentos e identidad de un tutor de otra escuela | Ídem |
+| V14 | Fecha en que se anonimizó cada escuela | Ídem |
 | R (`R__catalogos.sql`) | Catálogos de la plataforma: disciplinas y formas de pago | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 
 `R__catalogos.sql` es una migración *repetible*: Flyway la corre después de las demás, y de nuevo cada vez que cambia. Solo agrega lo que falta; no borra ni renombra. Para sumar una disciplina, se agrega a la lista.
@@ -47,7 +48,7 @@ Usa la extensión `pgcrypto` para generar las contraseñas.
 |---|---|
 | `pruebas-restricciones.sql` | 34 casos válidos e inválidos de las restricciones. Se ejecuta sobre una base vacía con las migraciones y muestra cuáles pasaron. |
 | `pruebas-seguridad.sql` | 33 casos de aislamiento entre escuelas y permisos, con los datos ficticios de V100. Las consultas corren como `gestion_app`. |
-| `pruebas-anonimizacion.sql` | 20 casos de la anonimización y del borrado de preinscripciones rechazadas, con los datos ficticios de V100. |
+| `pruebas-anonimizacion.sql` | 24 casos de la anonimización y del borrado de preinscripciones rechazadas, con los datos ficticios de V100. |
 | `pruebas-restauracion.sql` | 12 comprobaciones de una base restaurada, que no dependen de los datos. La corren `backend/scripts/restaurar-base.sh` y `probar-base.sh`. |
 | `volumen-referencia.sql` | Datos ficticios con el volumen de referencia de los RNF, en 5 escuelas (500.000 cuotas). |
 

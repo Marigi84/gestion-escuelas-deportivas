@@ -45,6 +45,7 @@ export const esquemaDeDetalleDeEscuela = z
     mail: z.string().nullable(),
     direccion: z.string().nullable(),
     puedeReactivarse: z.boolean(),
+    fechaAnonimizacion: z.string().nullable().meta({ description: 'El día en que se borraron sus datos personales (RN-42).' }),
   })
   .meta({ id: 'DetalleDeEscuela' });
 

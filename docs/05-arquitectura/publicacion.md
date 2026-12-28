@@ -59,9 +59,10 @@ Los secretos están solo en GitHub y en el proveedor, nunca en el repositorio. S
 | `B2_ENDPOINT` | Variable | La misma de los respaldos: los dos depósitos están en la misma cuenta. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Secretos | Los mismos que publican los sitios. |
 | `NEON_HOST` | Variable | Host directo de Neon, por ejemplo `ep-algo-123.sa-east-1.aws.neon.tech`. El del pooler se arma agregando `-pooler`. |
+| `TAREAS_CLAVE` | Secreto | La clave con la que GitHub Actions llama a las [tareas programadas](#tareas-programadas). Al azar, de 32 caracteres o más. Sin ella, la API las rechaza. |
 | `ENTORNO_API` | Variable (opcional) | `prueba` (si no está) o `produccion`. |
 
-Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`, `ARCHIVOS_*`, `REGISTRO_ABIERTO`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
+Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITIDOS`, `URL_APP`, `RESEND_API_KEY`, `ARCHIVOS_*`, `TAREAS_CLAVE`, `REGISTRO_ABIERTO`) **las escribe `publicar-api.yml` en cada publicación**, a partir de los secretos de GitHub. Si cambia una contraseña, alcanza con cambiarla en la base y en GitHub y volver a publicar.
 
 ## Configuración inicial (una sola vez)
 
@@ -72,7 +73,18 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 5. **Primera publicación:** correr a mano "Publicar la API" y, en "Aplicación web", *Run workflow* sobre `main`.
 6. **Cloudflare Pages:** en el proyecto `app-sportgestor`, *Custom domains → Set up a domain* → `app.sportgestor.com.ar`. Cloudflare crea el registro DNS solo.
 
-7. **Backblaze B2 (archivos):** crear un depósito privado para los escudos, que conserve las versiones anteriores 30 días, y una clave *Read and Write* limitada a ese depósito. Cargar `B2_ARCHIVOS_KEY_ID`, `B2_ARCHIVOS_APPLICATION_KEY` y `B2_ARCHIVOS_DEPOSITO`. Hasta que estén, la API funciona y solo la carga del escudo responde que no está disponible.
+7. **Backblaze B2 (archivos):** crear un depósito privado para los escudos y los aptos médicos, que conserve las versiones anteriores 30 días, y una clave *Read and Write* limitada a ese depósito. Cargar `B2_ARCHIVOS_KEY_ID`, `B2_ARCHIVOS_APPLICATION_KEY` y `B2_ARCHIVOS_DEPOSITO`. Hasta que estén, la API funciona y solo la carga de archivos responde que no está disponible.
+8. **Tareas programadas:** crear una clave al azar de 32 caracteres o más, por ejemplo con un administrador de contraseñas, y cargarla en `TAREAS_CLAVE`. Correr a mano "Publicar la API", para que llegue a Vercel, y después "Tareas diarias" para comprobarla.
+
+## Tareas programadas
+
+`tareas-diarias.yml` corre todos los días a las 3:47 de Argentina, después del respaldo, y llama con `TAREAS_CLAVE` a rutas de la API que no aceptan una sesión (ADR-016).
+
+| Ruta | Qué hace | Si falla |
+|---|---|---|
+| `POST /tareas/anonimizacion` | Borra la carpeta privada de archivos de cada escuela dada de baja hace 6 meses y después anonimiza sus datos (RN-42, #57). | La escuela queda como estaba y se reintenta al día siguiente. La corrida queda en rojo. |
+
+La API responde solo cantidades, porque el registro de GitHub Actions es público. El motivo de una falla está en el registro de la API, en Vercel. Para cambiar la clave: cambiar el secreto y volver a correr "Publicar la API".
 
 ## Verificar
 
@@ -84,5 +96,5 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 - **Vercel Hobby** es de uso no comercial: se usa mientras SportGestor no cobre (R-18). Una función dura hasta 5 minutos por pedido (R-19).
 - **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más.
 - **Resend gratis** envía hasta 100 mails por día. A las direcciones ficticias (`.test`, `example.com`) no se envía nada, porque los rebotes perjudican la reputación del dominio.
-- **Vercel** recibe hasta 4,5 MB por pedido. Alcanza para el escudo (2 MB); el apto médico, de hasta 5 MB, necesita otra vía (#61).
-- Las tareas programadas se configuran con los issues que las usan (#57, #65 y #71).
+- **Vercel** recibe hasta 4,5 MB por pedido. Alcanza para el escudo (2 MB) y el apto médico (4 MB).
+- Faltan sumar a las tareas programadas el borrado de preinscripciones rechazadas (#65) y los recargos (#71).

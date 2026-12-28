@@ -36,7 +36,7 @@ Las claves primarias, foráneas y únicas usan los nombres que les da PostgreSQL
 
 | ID | Tabla | Restricción | Tipo | Regla |
 |---|---|---|---|---|
-| R-01 | escuela | Estado `activa` o `baja`. Tiene fecha de baja si y solo si está dada de baja, y no es anterior al alta. | CHECK | RN-42 |
+| R-01 | escuela | Estado `activa` o `baja`. Tiene fecha de baja si y solo si está dada de baja, y no es anterior al alta. Solo una escuela dada de baja puede tener fecha de anonimización. | CHECK | RN-42 |
 | R-02 | configuracion | Día de vencimiento entre 1 y 31. | CHECK | RN-05 |
 | R-03 | configuracion | Descuento por hermanos entre 0 y 100 %. | CHECK | RN-06 |
 | R-04 | configuracion | Colores en formato hexadecimal (`#RRGGBB`). | CHECK | ADR-004 |

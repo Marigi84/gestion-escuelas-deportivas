@@ -83,6 +83,7 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 | estado | varchar(20) | No | | `activa`, `baja` (RN-42) |
 | fecha_alta | date | No | | RN-41 |
 | fecha_baja | date | Sí | | Inicia el plazo de anonimización (RN-42) |
+| fecha_anonimizacion | date | Sí | | El día en que se borraron sus datos personales. Solo si está dada de baja (V14) |
 
 #### configuracion
 
@@ -618,6 +619,7 @@ erDiagram
         varchar estado
         date fecha_alta
         date fecha_baja
+        date fecha_anonimizacion
     }
     configuracion {
         bigint escuela_id PK,FK
@@ -1064,6 +1066,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V11 | El tipo de cada enlace para la contraseña: restablecimiento o invitación (#50). |
 | V12 | El modo soporte: el acceso que abrió la sesión, la hora de salida automática y el listado de todos los accesos (#52). |
 | V13 | Búsqueda sin distinguir acentos ni mayúsculas (`para_buscar`) e identidad de un tutor de otra escuela (#58, #62). |
+| V14 | La fecha en que se anonimizó cada escuela (#57). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

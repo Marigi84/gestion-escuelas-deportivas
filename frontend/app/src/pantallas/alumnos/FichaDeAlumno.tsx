@@ -4,6 +4,7 @@ import { api, datosDe } from '../../api/cliente.ts';
 import { ContenidoDePedido } from '../../componentes/ui/Estados.tsx';
 import { formatearPesos } from '../../formato/importes.ts';
 import { usePedido } from '../../componentes/usePedido.ts';
+import { useSesion } from '../../sesion/contexto.ts';
 import { VolverAlListado } from '../VolverAlListado.tsx';
 import { EstadoDeAlumno } from './Alumnos.tsx';
 import { debe, type ContextoDeFicha, type Ficha } from './ficha.ts';
@@ -25,6 +26,7 @@ export function FichaDeAlumno() {
 
 function Contenido({ inicial }: { inicial: Ficha }) {
   const [ficha, setFicha] = useState(inicial);
+  const { sesion } = useSesion();
   return (
     <>
       <h1>{ficha.nombre} {ficha.apellido}</h1>
@@ -38,6 +40,7 @@ function Contenido({ inicial }: { inicial: Ficha }) {
       <nav className="pestanas" aria-label="Secciones de la ficha">
         <NavLink to={`/alumnos/${ficha.id}`} end>Datos</NavLink>
         <NavLink to={`/alumnos/${ficha.id}/familia`}>Familia</NavLink>
+        {!sesion?.modoSoporte && <NavLink to={`/alumnos/${ficha.id}/salud`}>Salud</NavLink>}
         <NavLink to={`/alumnos/${ficha.id}/permanencias`}>Permanencias</NavLink>
       </nav>
       <Outlet context={{ ficha, alCambiar: setFicha } satisfies ContextoDeFicha} />

@@ -79,6 +79,7 @@ Institución que usa la plataforma (RN-40).
 | Estado | Activa o dada de baja (RN-42). |
 | Fecha de alta | RN-41 |
 | Fecha de baja | Vacía mientras está activa. Inicia el plazo de 6 meses para la anonimización (RN-42). |
+| Fecha de anonimización | Vacía hasta que se borran sus datos personales. Desde ese día no se puede reactivar. |
 
 #### Configuración (entidad débil de Escuela)
 

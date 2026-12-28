@@ -116,7 +116,7 @@ export class EscuelasService {
 
   private async leer(tx: Transaccion, id: bigint): Promise<DetalleDeEscuela> {
     const [escuela] = await tx.$queryRaw<Omit<DetalleDeEscuela, 'puedeReactivarse'>[]>`
-      select ${COLUMNAS}, c.telefono, c.mail, c.direccion
+      select ${COLUMNAS}, e.fecha_anonimizacion::text as "fechaAnonimizacion", c.telefono, c.mail, c.direccion
       from escuela e left join configuracion c on c.escuela_id = e.id where e.id = ${id}`;
     if (!escuela) throw new NoEncontradoError('No existe esa escuela.');
     return { ...escuela, puedeReactivarse: escuela.fechaLimite !== null && this.reloj.hoy() < escuela.fechaLimite };

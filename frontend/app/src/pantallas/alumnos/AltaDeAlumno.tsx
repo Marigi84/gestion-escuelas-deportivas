@@ -13,6 +13,8 @@ import { VolverAlListado } from '../VolverAlListado.tsx';
 import { AgregarHermano } from './AgregarHermano.tsx';
 import { AgregarTutor, type TutorParaVincular } from './AgregarTutor.tsx';
 import { ALUMNO_VACIO, alumnoEsValido, alumnoParaEnviar, CamposDeAlumno, type Alumno } from './CamposDeAlumno.tsx';
+import { CamposDeSalud, ElegirApto, guardarSalud, SALUD_VACIA, subirApto, tieneDatosDeSalud, type Salud } from './CamposDeSalud.tsx';
+import { SALUD_SIN_GUARDAR } from './SaludDelAlumno.tsx';
 
 interface Persona {
   nombre: string;
@@ -21,7 +23,7 @@ interface Persona {
 type TutorElegido = Persona & { tutor: TutorParaVincular };
 type Hermano = Persona & { id: string };
 
-const PASOS = ['Datos', 'Tutores', 'Hermanos'];
+const PASOS = ['Datos', 'Tutores', 'Hermanos', 'Salud'];
 
 /** P-05: el alta directa de un alumno, en pasos (CU-06, RN-28, #59). No se guarda nada hasta el final. */
 export function AltaDeAlumno() {
@@ -31,6 +33,8 @@ export function AltaDeAlumno() {
   const [datos, setDatos] = useState(ALUMNO_VACIO);
   const [tutores, setTutores] = useState<TutorElegido[]>([]);
   const [hermano, setHermano] = useState<Hermano | null>(null);
+  const [salud, setSalud] = useState(SALUD_VACIA);
+  const [apto, setApto] = useState<File | null>(null);
   const { ocupado, error, enviar } = useEnvio();
   if (sesion?.modoSoporte) return <Navigate to="/alumnos" replace />;
 
@@ -39,6 +43,13 @@ export function AltaDeAlumno() {
       const { id } = await datosDe(
         api.POST('/api/v1/alumnos', { body: { ...alumnoParaEnviar(datos), tutores: tutores.map(({ tutor }) => tutor), hermanoId: hermano?.id ?? null } }),
       );
+      // El alumno ya está creado: si falla su salud, se completa en la ficha en lugar de repetir el alta.
+      try {
+        if (tieneDatosDeSalud(salud)) await guardarSalud(id, salud);
+        if (apto) await subirApto(id, apto);
+      } catch {
+        return navegar(`/alumnos/${id}/salud`, { replace: true, state: SALUD_SIN_GUARDAR });
+      }
       await navegar(`/alumnos/${id}`, { replace: true });
     });
 
@@ -52,13 +63,16 @@ export function AltaDeAlumno() {
       {paso === 0 && <Datos valor={datos} alCambiar={setDatos} alSeguir={() => setPaso(1)} />}
       {paso === 1 && <Tutores tutores={tutores} alCambiar={setTutores} alVolver={() => setPaso(0)} alSeguir={() => setPaso(2)} />}
       {paso === 2 && (
-        <Hermanos nombre={datos.nombre.trim()} apellido={datos.apellido.trim()} hermano={hermano} alCambiar={setHermano}>
+        <Hermanos nombre={datos.nombre.trim()} apellido={datos.apellido.trim()} hermano={hermano} alCambiar={setHermano} alVolver={() => setPaso(1)} alSeguir={() => setPaso(3)} />
+      )}
+      {paso === 3 && (
+        <DatosDeSalud salud={salud} alCambiar={setSalud} apto={apto} alElegirApto={setApto}>
           <AvisoDeError error={error} />
           <div className="acciones">
-            <Boton onClick={() => setPaso(1)} disabled={ocupado}>Atrás</Boton>
+            <Boton onClick={() => setPaso(2)} disabled={ocupado}>Atrás</Boton>
             <Boton variante="principal" ocupado={ocupado} textoOcupado="Guardando…" onClick={guardar}>Dar de alta</Boton>
           </div>
-        </Hermanos>
+        </DatosDeSalud>
       )}
     </>
   );
@@ -160,14 +174,15 @@ function Tutores({ tutores, alCambiar, alVolver, alSeguir }: PropsTutores) {
 interface PropsHermanos extends Persona {
   hermano: Hermano | null;
   alCambiar: (hermano: Hermano | null) => void;
-  children: ReactNode;
+  alVolver: () => void;
+  alSeguir: () => void;
 }
 
-function Hermanos({ nombre, apellido, hermano, alCambiar, children }: PropsHermanos) {
+function Hermanos({ nombre, apellido, hermano, alCambiar, alVolver, alSeguir }: PropsHermanos) {
   const [eligiendo, setEligiendo] = useState(false);
   return (
     <Paso titulo="Hermanos en la escuela">
-      <p>Si {nombre} tiene un hermano en la escuela, elegilo para que se aplique el descuento. Si no, dalo de alta así.</p>
+      <p>Si {nombre} tiene un hermano en la escuela, elegilo para que se aplique el descuento. Si no, seguí.</p>
       {hermano ? (
         <ul className="resultados">
           <li>
@@ -178,7 +193,10 @@ function Hermanos({ nombre, apellido, hermano, alCambiar, children }: PropsHerma
       ) : (
         <Boton icono={<IconPlus aria-hidden="true" />} onClick={() => setEligiendo(true)}>Elegir hermano</Boton>
       )}
-      {children}
+      <div className="acciones">
+        <Boton onClick={alVolver}>Atrás</Boton>
+        <Boton variante="principal" onClick={alSeguir}>Continuar</Boton>
+      </div>
       <Dialogo abierto={eligiendo} titulo="Elegir hermano" alCerrar={() => setEligiendo(false)}>
         <AgregarHermano
           apellido={apellido}
@@ -189,6 +207,36 @@ function Hermanos({ nombre, apellido, hermano, alCambiar, children }: PropsHerma
           }}
         />
       </Dialogo>
+    </Paso>
+  );
+}
+
+interface PropsDeSalud {
+  salud: Salud;
+  alCambiar: (salud: Salud) => void;
+  apto: File | null;
+  alElegirApto: (apto: File | null) => void;
+  children: ReactNode;
+}
+
+function DatosDeSalud({ salud, alCambiar, apto, alElegirApto, children }: PropsDeSalud) {
+  const [rechazo, setRechazo] = useState<string | null>(null);
+  return (
+    <Paso titulo="Datos de salud">
+      <p>Es todo opcional y se puede completar después. Solo lo ven los administradores de la escuela.</p>
+      <CamposDeSalud valor={salud} alCambiar={alCambiar} />
+      <h3>Apto médico (opcional)</h3>
+      {apto && (
+        <ul className="resultados">
+          <li>
+            <span>{apto.name}</span>
+            <Boton aria-label="Quitar el apto médico" onClick={() => alElegirApto(null)}>Quitar</Boton>
+          </li>
+        </ul>
+      )}
+      <ElegirApto alElegir={alElegirApto} alRechazar={setRechazo}>{apto ? 'Elegir otro' : 'Elegir archivo'}</ElegirApto>
+      {rechazo && <Aviso tipo="error">{rechazo}</Aviso>}
+      {children}
     </Paso>
   );
 }

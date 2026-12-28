@@ -9,6 +9,7 @@ import { DatosDelAlumno } from '../pantallas/alumnos/DatosDelAlumno.tsx';
 import { Familia } from '../pantallas/alumnos/Familia.tsx';
 import { FichaDeAlumno } from '../pantallas/alumnos/FichaDeAlumno.tsx';
 import { Permanencias } from '../pantallas/alumnos/Permanencias.tsx';
+import { SaludDelAlumno } from '../pantallas/alumnos/SaludDelAlumno.tsx';
 import { CambiarContrasena } from '../pantallas/CambiarContrasena.tsx';
 import { Cobro } from '../pantallas/configuracion/Cobro.tsx';
 import { Configuracion } from '../pantallas/configuracion/Configuracion.tsx';
@@ -64,6 +65,7 @@ export const rutas: RouteObject[] = [
             children: [
               { index: true, element: <DatosDelAlumno /> },
               { path: 'familia', element: <Familia /> },
+              { path: 'salud', element: <SaludDelAlumno /> },
               { path: 'permanencias', element: <Permanencias /> },
             ],
           },

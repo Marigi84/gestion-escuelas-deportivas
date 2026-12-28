@@ -1,12 +1,13 @@
-import { IconUpload } from '@tabler/icons-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { api, datosDe, type Esquemas } from '../../api/cliente.ts';
+import { conArchivo } from '../../api/formulario.ts';
 import { AvisoDeError } from '../../componentes/AvisoDeError.tsx';
 import { Escudo } from '../../componentes/Escudo.tsx';
 import { Aviso } from '../../componentes/ui/Aviso.tsx';
 import { Boton } from '../../componentes/ui/Boton.tsx';
 import { Campo } from '../../componentes/ui/Campo.tsx';
 import { ContenidoDePedido } from '../../componentes/ui/Estados.tsx';
+import { SelectorDeArchivo } from '../../componentes/ui/SelectorDeArchivo.tsx';
 import { irAlPrimerError, useEnvio } from '../../componentes/useEnvio.ts';
 import { usePedido } from '../../componentes/usePedido.ts';
 import { COLOR_SPORTGESTOR, crearTema, variablesDelTema } from '../../estilos/tema.ts';
@@ -36,29 +37,17 @@ const TAMANO_MAXIMO = 2 * 1024 * 1024;
 
 function CargaDelEscudo({ escuela }: { escuela: Escuela }) {
   const { recargar } = useSesion();
-  const selector = useRef<HTMLInputElement>(null);
   const [escudo, setEscudo] = useState(escuela.escudo);
   const [rechazo, setRechazo] = useState<string | null>(null);
   const { ocupado, listo, error, enviar } = useEnvio();
 
-  function elegir(archivo: File | undefined) {
-    if (!archivo) return;
+  function elegir(archivo: File) {
     // El servidor lo vuelve a controlar: acá se avisa sin esperar la subida.
     if (!['image/png', 'image/jpeg'].includes(archivo.type)) return setRechazo('El escudo tiene que ser una imagen JPG o PNG.');
     if (archivo.size > TAMANO_MAXIMO) return setRechazo('El escudo pesa más de 2 MB. Elegí una imagen más chica.');
     setRechazo(null);
     void enviar(async () => {
-      const respuesta = await datosDe(
-        api.PUT('/api/v1/escuela/logo', {
-          // El contrato describe el archivo como texto; viaja como un formulario.
-          body: { archivo: '' },
-          bodySerializer: () => {
-            const formulario = new FormData();
-            formulario.append('archivo', archivo);
-            return formulario;
-          },
-        }),
-      );
+      const respuesta = await datosDe(api.PUT('/api/v1/escuela/logo', conArchivo(archivo)));
       setEscudo(respuesta.escudo);
       await recargar();
     });
@@ -71,20 +60,9 @@ function CargaDelEscudo({ escuela }: { escuela: Escuela }) {
         <Escudo nombre={escuela.nombre} imagen={escudo} />
         <div>
           <p className="pantalla__nota" id="ayuda-escudo">Una imagen JPG o PNG de hasta 2 MB. Se ve mejor si es cuadrada.</p>
-          <input
-            ref={selector}
-            type="file"
-            accept="image/png,image/jpeg"
-            hidden
-            aria-label="Archivo del escudo"
-            onChange={(e) => {
-              elegir(e.target.files?.[0]);
-              e.target.value = ''; // Para poder elegir otra vez el mismo archivo.
-            }}
-          />
-          <Boton icono={<IconUpload aria-hidden="true" />} aria-describedby="ayuda-escudo" ocupado={ocupado} textoOcupado="Subiendo…" onClick={() => selector.current?.click()}>
+          <SelectorDeArchivo etiqueta="Archivo del escudo" acepta="image/png,image/jpeg" descripcion="ayuda-escudo" ocupado={ocupado} alElegir={elegir}>
             {escudo ? 'Cambiar escudo' : 'Subir escudo'}
-          </Boton>
+          </SelectorDeArchivo>
         </div>
       </div>
       {rechazo ? <Aviso tipo="error">{rechazo}</Aviso> : <AvisoDeError error={error} />}

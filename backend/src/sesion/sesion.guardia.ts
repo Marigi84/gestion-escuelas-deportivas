@@ -29,6 +29,10 @@ const EN_SOPORTE = 'en-soporte';
 /** Se puede usar en modo soporte aunque no sea una consulta: salir de él y cerrar la sesión. */
 export const PermitidoEnSoporte = (): MethodDecorator => SetMetadata(EN_SOPORTE, true);
 
+const SIN_SOPORTE = 'sin-soporte';
+/** Ni siquiera se puede consultar en modo soporte: los datos de salud son solo de la escuela (RN-26, RNF-10). */
+export const ProhibidoEnSoporte = (): ClassDecorator => SetMetadata(SIN_SOPORTE, true);
+
 type PedidoConSesion = Request & { sesion?: Sesion };
 
 /**
@@ -36,6 +40,7 @@ type PedidoConSesion = Request & { sesion?: Sesion };
  * escuela activa: olvidarse de protegerlo lo deja cerrado, no abierto. La escuela sale siempre de la sesión.
  *
  * En modo soporte el superadministrador consulta lo mismo que el administrador, y todo lo que modifica se rechaza (RN-43).
+ * Los datos de salud no se consultan.
  */
 @Injectable()
 export class GuardiaDeSesion implements CanActivate {
@@ -58,6 +63,10 @@ export class GuardiaDeSesion implements CanActivate {
     const soporte = enModoSoporte(sesion);
     if (soporte && !['GET', 'HEAD'].includes(pedido.method) && !this.reflector.get<boolean | undefined>(EN_SOPORTE, contexto.getHandler())) {
       throw new AccesoDenegadoError('En modo soporte solo se puede consultar.', 'RN-43');
+    }
+
+    if (soporte && this.reflector.get<boolean | undefined>(SIN_SOPORTE, contexto.getClass())) {
+      throw new AccesoDenegadoError('En modo soporte no se ven los datos de salud.', 'RN-26');
     }
 
     if (acceso === 'cualquier-sesion') return true;

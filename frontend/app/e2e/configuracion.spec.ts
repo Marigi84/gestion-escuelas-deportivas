@@ -8,7 +8,7 @@ const ESCUELA = {
 };
 const CLUB = {
   id: '7', codigo: 'club-vecino', nombre: 'Club Vecino', estado: 'baja', fechaAlta: '2026-12-24', fechaBaja: '2026-12-24', fechaLimite: '2027-06-24',
-  telefono: null, mail: null, direccion: null, puedeReactivarse: true,
+  telefono: null, mail: null, direccion: null, puedeReactivarse: true, fechaAnonimizacion: null,
 };
 const persona = { apellido: 'Ejemplo', fechaAlta: '2026-12-24', invitacionVencida: false };
 const ADMINISTRADORES = {

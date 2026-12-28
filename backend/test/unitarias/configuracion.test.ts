@@ -62,6 +62,13 @@ describe('leerConfiguracion', () => {
     expect(() => leerConfiguracion({ ...base, ...archivos, ARCHIVOS_CLAVE: '' })).toThrow(/van las cuatro o ninguna/);
   });
 
+  it('la clave de las tareas programadas es opcional, pero no puede ser corta', () => {
+    const base = { ...PRODUCCION, RESEND_API_KEY: 'x' };
+    expect(leerConfiguracion({ ...base, TAREAS_CLAVE: '' }).claveDeTareas).toBeUndefined();
+    expect(leerConfiguracion({ ...base, TAREAS_CLAVE: ` ${'a'.repeat(32)}\n` }).claveDeTareas).toBe('a'.repeat(32));
+    expect(() => leerConfiguracion({ ...base, TAREAS_CLAVE: 'corta' })).toThrow(/32 caracteres/);
+  });
+
   it('no arranca sin entorno', () => {
     expect(() => leerConfiguracion({ DATABASE_URL: 'postgresql://x@y/z' })).toThrow(/ENTORNO/);
   });

@@ -115,7 +115,9 @@ function Vigencia({ escuela, alCambiar }: { escuela: Escuela; alCambiar: (escuel
         <Aviso tipo="atencion">
           {escuela.puedeReactivarse
             ? `Se puede reactivar antes del ${limite}. Desde ese día, los datos personales se anonimizan y no hay vuelta atrás.`
-            : `El plazo para reactivarla terminó el ${limite}.`}
+            : `El plazo para reactivarla terminó el ${limite}. ${
+                escuela.fechaAnonimizacion ? `Sus datos personales se borraron el ${formatearFecha(escuela.fechaAnonimizacion)}.` : 'Sus datos personales se borran en la próxima tarea diaria.'
+              }`}
         </Aviso>
       )}
       <AvisoDeError error={error} />
