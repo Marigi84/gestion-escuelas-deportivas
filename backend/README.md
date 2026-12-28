@@ -75,7 +75,7 @@ Si falta una variable o no es válida, la API no arranca y el error dice cuál e
 - **Modo soporte** ([`plataforma/soporte.service.ts`](src/plataforma/soporte.service.ts)). El superadministrador entra a una escuela con una sesión que solo admite `GET`. Lo que se permite además se marca con `@PermitidoEnSoporte()`. La hora de salida la anota la base al borrarse la sesión (V12). Un controlador con datos de salud lleva `@ProhibidoEnSoporte()`, que rechaza también las consultas (RNF-10).
 - **Tareas programadas** ([`tareas/`](src/tareas/)). Las llama GitHub Actions todos los días con `Authorization: Bearer` y la clave `TAREAS_CLAVE`, sin sesión ni token CSRF. Tienen que poder repetirse sin efectos y responder solo cantidades.
 - **Alumnos y tutores** ([`alumnos/`](src/alumnos/), [`tutores/`](src/tutores/)). Los listados buscan en la base con `contiene()` ([`comun/busqueda.ts`](src/comun/busqueda.ts)): todas las palabras, en cualquier orden y sin distinguir acentos. Los tutores vienen en la misma consulta, no en una por alumno (ADR-015). Los cambios de la familia toman las filas antes de controlar las reglas, para que dos pedidos a la vez no dejen a un alumno sin tutores ni un grupo partido. El alta crea el alumno, su permanencia, sus tutores y su grupo en una sola transacción.
-- **Preinscripciones** ([`preinscripciones/`](src/preinscripciones/)). La planilla de cada escuela se lee con la cuenta de servicio de `GOOGLE_CUENTA_DE_SERVICIO`, con permiso de solo lectura. `respuestas.ts` reconoce las preguntas por su título ([lista](../docs/05-arquitectura/formulario-de-preinscripcion.md)) y controla cada fila con el mismo esquema que la corrección. Google se consulta fuera de la transacción. La auditoría dice quién corrigió, sin los datos, que se tienen que poder borrar (RN-27).
+- **Preinscripciones** ([`preinscripciones/`](src/preinscripciones/)). La planilla de cada escuela se lee con la cuenta de servicio de `GOOGLE_CUENTA_DE_SERVICIO`, con permiso de solo lectura. `respuestas.ts` reconoce las preguntas por su título ([lista](../docs/05-arquitectura/formulario-de-preinscripcion.md)) y controla cada fila con el mismo esquema que la corrección. Google se consulta fuera de la transacción. Aprobar (`resolucion.service.ts`) reúne en una sola transacción lo mismo que usan el alta, la reactivación, la familia y la salud, con la preinscripción tomada. La auditoría dice quién corrigió, sin los datos, que se tienen que poder borrar (RN-27).
 - **Acceso.** `GuardiaDeSesion` vale para todos los endpoints: **si no indican nada, exigen un administrador con una escuela activa**. Las excepciones se marcan con `@SinSesion()`, `@CualquierSesion()` o `@SoloRol('superadmin')`. La escuela y el usuario llegan con `@Contexto()`, nunca en los datos del pedido.
 
 Para aplicar las migraciones en un servidor (por ejemplo, Neon) se usa la conexión directa, sin `-pooler`:
@@ -139,7 +139,7 @@ test/
   integracion/               con PostgreSQL 16 en Testcontainers
 prisma/schema.prisma         modelo leído de la base
 db/
-  migraciones/               V1 a V15, en SQL
+  migraciones/               V1 a V16, en SQL
   datos-prueba/              datos ficticios (V100), solo local y pruebas
   pruebas/                   pruebas SQL de la base y datos de volumen
 scripts/                     usuarios de la base, migraciones, pruebas SQL y lectura del esquema

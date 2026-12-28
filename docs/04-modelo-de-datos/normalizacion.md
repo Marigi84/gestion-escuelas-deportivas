@@ -60,7 +60,7 @@ En `tutor`, el mail es un dato de contacto y `usuario.mail` es el que usa un adm
 
 | Tabla | Claves candidatas | Dependencias funcionales | Forma normal |
 |---|---|---|---|
-| preinscripcion | id; alumno_id (cuando no es nulo) | CC → resto (`dni_alumno` es una copia del DNI que está en `datos`, para buscar duplicados; se vacían juntos) | FNBC (con la excepción de 1FN de la sección 2) |
+| preinscripcion | id | CC → resto (`dni_alumno` es una copia del DNI que está en `datos`, para buscar duplicados; se vacían juntos) | FNBC (con la excepción de 1FN de la sección 2) |
 | grupo_familiar | id | id → escuela_id | FNBC |
 | alumno | id; (escuela_id, dni) | CC → resto | FNBC |
 | datos_salud | alumno_id | alumno_id → resto | FNBC |

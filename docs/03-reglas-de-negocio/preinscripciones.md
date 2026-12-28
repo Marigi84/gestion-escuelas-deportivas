@@ -19,6 +19,6 @@ Para no duplicar datos, al aprobarla se borran los datos personales de la preins
 
 **RN-29 – Duplicados.** El DNI identifica al alumno dentro de su escuela y al tutor en toda la plataforma (RN-45). Se acepta escrito con puntos o espacios, y se guardan solo sus dígitos. Al revisar una preinscripción:
 
-- si ya existe un tutor con ese DNI, se vincula en lugar de crear uno nuevo. Si es de otra escuela, el administrador ve solo su nombre y apellido para confirmar, sin sus datos de contacto ni nada de la otra escuela;
-- si el alumno ya existe en la escuela, el sistema lo advierte y ofrece reactivarlo (RN-34): al aprobar, se reactiva ese alumno y la preinscripción queda aprobada;
+- si ya existe un tutor con ese DNI, se vincula en lugar de crear uno nuevo, y conserva los datos de contacto que ya tenía. Si es de otra escuela, el administrador ve solo su nombre y apellido para confirmar, sin sus datos de contacto ni nada de la otra escuela;
+- si el alumno ya existe en la escuela, el sistema lo advierte y ofrece reactivarlo (RN-34): al aprobar, se reactiva ese alumno, sus datos se actualizan con los que la familia acaba de completar y la preinscripción queda aprobada. Conserva sus tutores, su deuda y su historial, y un dato de salud en blanco no borra el que estaba. Si el alumno está activo, no se puede aprobar;
 - si hay otra preinscripción pendiente con el mismo DNI de alumno, el sistema lo advierte.

@@ -10,7 +10,7 @@ import { SESIONES_DE_EJEMPLO } from '../sesion/fuentes.ts';
 import { ProveedorSesion } from '../sesion/ProveedorSesion.tsx';
 import { ProveedorSinConexion } from '../sin-conexion/useSinConexion.tsx';
 
-/** Preinscripciones (P-03, #63), con la API simulada. */
+/** Preinscripciones (P-03, #63, #64), con la API simulada. */
 type Preinscripcion = Esquemas['Preinscripcion'];
 const RESUMEN = { id: '7', estado: 'pendiente', recibidaEn: '2026-12-31T15:00:00Z', alumno: { nombre: 'Sofía', apellido: 'Inventada', categoria: 2015 }, alumnoId: null, resuelta: null } as const;
 const ELENA = { dni: '30123456', nombre: 'Elena', apellido: 'Inventada', parentesco: 'Madre', telefono: '1155550101', mail: null, telefonoEmergencia: null };
@@ -52,6 +52,8 @@ async function abrir(ruta: string, como = 'admin') {
 const tocar = async (nombre: string | RegExp) => userEvent.click(await screen.findByRole('button', { name: nombre }));
 
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
   olvidarTokenCsrf();
   respuestas = {
     'GET /preinscripciones/planilla': PLANILLA,
@@ -116,7 +118,7 @@ describe('listado e importación', () => {
 describe('revisión', () => {
   it('muestra los datos y avisa los duplicados (RN-29)', async () => {
     respuestas['GET /preinscripciones/7/duplicados'] = {
-      alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'baja' },
+      alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'baja', deuda: '15000.00' },
       tutores: [{ dni: '30123456', nombre: 'Rosa', apellido: 'Vecina', enLaEscuela: false }],
       pendientes: [{ id: '9', nombre: 'Sofi', apellido: 'Inventada', recibidaEn: '2026-12-30T15:00:00Z' }],
     };
@@ -124,10 +126,10 @@ describe('revisión', () => {
     const panel = await screen.findByRole('region', { name: 'Preinscripción elegida' });
     expect(await within(panel).findByText('55.123.456')).toBeDefined();
     expect(within(panel).getByText('Penicilina')).toBeDefined();
-    expect((await within(panel).findByText(/Ya hay un alumno con ese DNI/)).textContent).toBe('Ya hay un alumno con ese DNI: Tomás Ejemplo, dado de baja.');
+    expect((await within(panel).findByText(/Ya hay un alumno con ese DNI/)).textContent).toMatch(/Tomás Ejemplo, dado de baja\. Al aprobar, vuelve .* deuda anterior de \$\s15\.000,00: vos decidís/);
     expect(within(panel).getByRole('link', { name: 'Ver la ficha' }).getAttribute('href')).toBe('/alumnos/1');
     expect(within(panel).getByRole('link', { name: 'Ver la otra' }).getAttribute('href')).toBe('/preinscripciones/9');
-    expect(within(panel).getByText(/ya existe/).textContent).toBe('El tutor con DNI 30.123.456 ya existe: Rosa Vecina. Se va a vincular, sin crear otro.');
+    expect(within(panel).getByText(/ya existe/).textContent).toBe('El tutor con DNI 30.123.456 ya existe: Rosa Vecina. Se va a vincular, con los datos de contacto que ya tenía.');
   });
 
   it('se corrigen los datos, con los del segundo tutor, y se vuelven a buscar duplicados', async () => {
@@ -148,7 +150,7 @@ describe('revisión', () => {
     fireEvent.change(alumno.getByLabelText('DNI'), { target: { value: '55.000.111' } });
     fireEvent.change(segundo.getByLabelText('DNI'), { target: { value: '29000112' } });
     respuestas['PUT /preinscripciones/7'] = SOFIA;
-    respuestas['GET /preinscripciones/7/duplicados'] = { ...SIN_DUPLICADOS, alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'activo' } };
+    respuestas['GET /preinscripciones/7/duplicados'] = { ...SIN_DUPLICADOS, alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'activo', deuda: '0.00' } };
     await tocar('Guardar correcciones');
     expect(await screen.findByText('Los datos quedaron corregidos.')).toBeDefined();
     expect(pedidos).toEqual([{ ruta: 'PUT /preinscripciones/7', cuerpo: { ...DATOS, alumno: { ...DATOS.alumno, dni: '55000111' }, tutores: [ELENA, { ...raul, dni: '29000112' }] } }]);
@@ -160,7 +162,80 @@ describe('revisión', () => {
     await abrir('/preinscripciones/7', 'soporte');
     expect(await screen.findByText('55.123.456')).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'Salud' })).toBeNull();
-    for (const boton of ['Corregir datos', 'Importar respuestas nuevas']) expect(screen.queryByRole('button', { name: boton })).toBeNull();
+    for (const boton of ['Aprobar', 'Rechazar', 'Corregir datos', 'Importar respuestas nuevas']) expect(screen.queryByRole('button', { name: boton })).toBeNull();
+  });
+});
+
+describe('aprobación y rechazo (#64)', () => {
+  const RESUELTA = { en: '2026-12-31T18:00:00Z', por: 'Marcos Prueba' };
+  const APROBADA = { ...SOFIA, estado: 'aprobada', alumnoId: '40', resuelta: RESUELTA, datos: null };
+
+  it('al aprobar se crea el alumno, lleva a su ficha y sale de las pendientes', async () => {
+    respuestas['POST /preinscripciones/7/aprobacion'] = APROBADA;
+    await abrir('/preinscripciones/7');
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Aprobar' }).disabled).toBe(false));
+    respuestas['GET /preinscripciones?estado=pendiente&pagina=0'] = listado([]);
+    await tocar('Aprobar');
+    expect(await screen.findByText('Sofía ya está en el listado de alumnos. Si tiene hermanos acá, agregalos en su ficha.')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Ver la ficha del alumno' }).getAttribute('href')).toBe('/alumnos/40');
+    expect(pedidos).toEqual([{ ruta: 'POST /preinscripciones/7/aprobacion', cuerpo: { reactivar: null, tutoresExistentes: [] } }]);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Sofía Inventada' }));
+    expect(await screen.findByText('No hay preinscripciones para revisar')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).toBeNull();
+  });
+
+  it('si el alumno estaba dado de baja lo reactiva, y vincula a los tutores que ya existen', async () => {
+    respuestas['GET /preinscripciones/7/duplicados'] = {
+      alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'baja', deuda: '0.00' },
+      tutores: [{ dni: '30123456', nombre: 'Elena', apellido: 'Inventada', enLaEscuela: true }],
+      pendientes: [],
+    };
+    respuestas['POST /preinscripciones/7/aprobacion'] = { ...APROBADA, alumnoId: '1' };
+    await abrir('/preinscripciones/7');
+    await tocar('Aprobar y reactivar');
+    expect(await screen.findByText(/Sofía volvió a la escuela, con su historial/)).toBeDefined();
+    expect(pedidos).toEqual([{ ruta: 'POST /preinscripciones/7/aprobacion', cuerpo: { reactivar: '1', tutoresExistentes: ['30123456'] } }]);
+  });
+
+  it('si el alumno ya está activo no se puede aprobar', async () => {
+    respuestas['GET /preinscripciones/7/duplicados'] = { ...SIN_DUPLICADOS, alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'activo', deuda: '0.00' } };
+    await abrir('/preinscripciones/7');
+    expect(await screen.findByText(/que está activo. Corregí el DNI si está mal, o rechazala/)).toBeDefined();
+    expect(screen.queryByRole('button', { name: /Aprobar/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeDefined();
+  });
+
+  it('rechazar se confirma antes', async () => {
+    respuestas['POST /preinscripciones/7/rechazo'] = { ...SOFIA, estado: 'rechazada', resuelta: RESUELTA };
+    await abrir('/preinscripciones/7');
+    await tocar('Rechazar');
+    expect(pedidos).toEqual([]);
+    const dialogo = screen.getByRole('dialog', { name: '¿Rechazar la preinscripción de Sofía Inventada?' });
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Rechazar' }));
+    expect(await screen.findByText('La preinscripción quedó rechazada.')).toBeDefined();
+    expect(screen.getByText('La resolvió Marcos Prueba el 31/12/2026 15:00.')).toBeDefined();
+    expect(screen.getByText('Sus datos se borran solos a los 30 días del rechazo.')).toBeDefined();
+  });
+
+  it('si otra persona la resolvió primero, muestra cómo quedó', async () => {
+    respuestas['POST /preinscripciones/7/aprobacion'] = { status: 409, detail: 'La preinscripción ya está rechazada. Actualizá la página.' };
+    await abrir('/preinscripciones/7');
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Aprobar' }).disabled).toBe(false));
+    respuestas['GET /preinscripciones/7'] = { ...SOFIA, estado: 'rechazada', resuelta: RESUELTA };
+    await tocar('Aprobar');
+    expect(await screen.findByText('Otra persona la resolvió mientras la revisabas. Así quedó.')).toBeDefined();
+    expect(screen.getByText('La resolvió Marcos Prueba el 31/12/2026 15:00.')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).toBeNull();
+  });
+
+  it('si los datos cambiaron, dice por qué no se aprobó y vuelve a buscar duplicados', async () => {
+    respuestas['POST /preinscripciones/7/aprobacion'] = { status: 409, detail: 'Los datos cambiaron mientras la revisabas. Volvé a mirarlos antes de aprobar.' };
+    await abrir('/preinscripciones/7');
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Aprobar' }).disabled).toBe(false));
+    respuestas['GET /preinscripciones/7/duplicados'] = { ...SIN_DUPLICADOS, tutores: [{ dni: '30123456', nombre: 'Rosa', apellido: 'Vecina', enLaEscuela: false }] };
+    await tocar('Aprobar');
+    expect((await screen.findByRole('alert')).textContent).toContain('Los datos cambiaron mientras la revisabas');
+    expect(await screen.findByText(/Rosa Vecina/)).toBeDefined();
   });
 });
 

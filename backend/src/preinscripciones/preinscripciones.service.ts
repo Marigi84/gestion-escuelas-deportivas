@@ -9,6 +9,7 @@ import { TutoresService } from '../tutores/tutores.service.js';
 import type { DatosDePreinscripcion, Duplicados, FiltroDePreinscripciones, ListadoDePreinscripciones, Preinscripcion } from './preinscripciones.esquemas.js';
 
 export const NO_EXISTE_LA_PREINSCRIPCION = 'No existe esa preinscripción.';
+export const yaEsta = (estado: Preinscripcion['estado']): string => `La preinscripción ya está ${estado}. Actualizá la página.`;
 
 /** El nombre sale del formulario mientras estén sus datos y, si se aprobó, del alumno. */
 const RESUMEN = Prisma.sql`
@@ -59,7 +60,7 @@ export class PreinscripcionesService {
         data: { datos, dni_alumno: datos.alumno.dni },
       });
       const corregida = await this.leer(tx, contexto.escuelaId, id);
-      if (count === 0) throw new ConflictoError(`La preinscripción ya está ${corregida.estado}. Actualizá la página.`);
+      if (count === 0) throw new ConflictoError(yaEsta(corregida.estado));
       await this.auditoria.registrar(tx, contexto, { entidad: 'preinscripcion', entidadId: id, accion: 'corregir_preinscripcion' });
       return corregida;
     });
@@ -77,7 +78,8 @@ export class PreinscripcionesService {
     });
     // Una vez resuelta ya no hay nada que avisar.
     if (!datos || estado !== 'pendiente') return { alumno: null, tutores: [], pendientes: [] };
-    const { alumno } = await this.alumnos.identificar(contexto, datos.alumno.dni);
+    const { alumno: encontrado } = await this.alumnos.identificar(contexto, datos.alumno.dni);
+    const alumno = encontrado && { ...encontrado, deuda: (await this.alumnos.consultar(contexto, BigInt(encontrado.id))).deuda.total };
     const tutores: Duplicados['tutores'] = [];
     for (const { dni } of datos.tutores) {
       const { tutor } = await this.tutores.identificar(contexto, dni);
@@ -86,7 +88,7 @@ export class PreinscripcionesService {
     return { alumno, tutores, pendientes };
   }
 
-  private async leer(tx: Transaccion, escuelaId: bigint, id: bigint): Promise<Preinscripcion> {
+  async leer(tx: Transaccion, escuelaId: bigint, id: bigint): Promise<Preinscripcion> {
     const [preinscripcion] = await tx.$queryRaw<Preinscripcion[]>`
       select ${RESUMEN}, p.datos from ${ORIGEN} where p.escuela_id = ${escuelaId} and p.id = ${id}`;
     // ADR-014: no se revela si es de otra escuela.

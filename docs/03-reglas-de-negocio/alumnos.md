@@ -12,7 +12,7 @@
 
 ## Reincorporación
 
-**RN-34 – Reactivación.** Cuando un alumno vuelve, el administrador lo reactiva con los datos que ya estaban cargados; no se repite el formulario de inscripción. Al reactivarlo, el sistema muestra la deuda anterior y el administrador decide si exige saldarla.
+**RN-34 – Reactivación.** Cuando un alumno vuelve, el administrador lo reactiva con los datos que ya estaban cargados; no hace falta repetir el formulario de inscripción. Si la familia lo completa igual, vuelve al aprobar esa preinscripción (RN-29). Al reactivarlo, el sistema muestra la deuda anterior y el administrador decide si exige saldarla.
 
 **RN-35 – Historial de permanencias.** Cada período en que el alumno estuvo activo (fecha de alta y de baja) queda registrado. Las bajas y reincorporaciones no borran información.
 

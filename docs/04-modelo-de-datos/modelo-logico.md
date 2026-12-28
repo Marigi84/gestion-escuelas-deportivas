@@ -240,7 +240,7 @@ Sesiones abiertas en el servidor ([ADR-011](../adr/0011-inicio-de-sesion.md)). E
 | datos | jsonb | Sí | | Datos del formulario, ya controlados: `alumno`, `salud` y `tutores`, con los nombres de la API. Se pueden corregir mientras está pendiente. Se vacía al aprobar, y en las rechazadas a los 30 días (RN-27). |
 | resuelta_por | bigint | Sí | FK → usuario | |
 | resuelta_en | timestamptz | Sí | | |
-| alumno_id | bigint | Sí | FK → alumno, UK | Alumno creado o reactivado al aprobarla |
+| alumno_id | bigint | Sí | FK → alumno | Alumno creado o reactivado al aprobarla. Puede repetirse: quien se fue y vuelve completa otra vez el formulario (V16) |
 | origen_fila | varchar(100) | Sí | UK (escuela_id, origen_fila) | La planilla y la marca temporal de la respuesta, para no importarla dos veces (V9) |
 
 #### grupo_familiar
@@ -766,7 +766,7 @@ erDiagram
         jsonb datos
         bigint resuelta_por FK
         timestamptz resuelta_en
-        bigint alumno_id FK,UK
+        bigint alumno_id FK
         varchar origen_fila
     }
     grupo_familiar {
@@ -1070,6 +1070,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V13 | Búsqueda sin distinguir acentos ni mayúsculas (`para_buscar`) e identidad de un tutor de otra escuela (#58, #62). |
 | V14 | La fecha en que se anonimizó cada escuela (#57). |
 | V15 | La planilla de preinscripciones de cada escuela (#63). |
+| V16 | Un alumno puede tener más de una preinscripción aprobada (#64). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.
