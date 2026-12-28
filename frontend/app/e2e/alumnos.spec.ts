@@ -106,9 +106,17 @@ test('alta: cada paso es accesible, con el foco en su título', async ({ page })
 });
 
 test('una foto grande del apto médico se achica antes de subirla', async ({ page }) => {
+  // Se mira el archivo en la página y no en el pedido: WebKit no entrega los archivos de un formulario a la prueba.
+  await page.addInitScript(() => {
+    const agregar = FormData.prototype.append as (nombre: string, valor: File) => void;
+    FormData.prototype.append = function (this: FormData, nombre: string, valor: File) {
+      (window as unknown as { subido: File }).subido = valor;
+      agregar.call(this, nombre, valor);
+    } as typeof FormData.prototype.append;
+  });
   await abrir(page, '/alumnos/1/salud');
   // Una foto con ruido, que casi no se comprime: pesa varios MB, como la de un celular.
-  const foto = await page.evaluate(async () => {
+  const foto = await page.evaluate(() => {
     const lienzo = document.createElement('canvas');
     [lienzo.width, lienzo.height] = [3000, 1500];
     const dibujo = lienzo.getContext('2d')!;
@@ -119,15 +127,13 @@ test('una foto grande del apto médico se achica antes de subirla', async ({ pag
   });
   const original = Buffer.from(foto, 'base64');
   expect(original.length).toBeGreaterThan(1024 * 1024);
-  const subida = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/salud/apto-medico'));
   await page.getByLabel('Archivo del apto médico').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: original });
-  const cuerpo = (await subida).postDataBuffer()!;
-  const inicio = cuerpo.indexOf(Buffer.from([0xff, 0xd8, 0xff]));
-  expect(cuerpo.length).toBeLessThan(original.length);
-  const [ancho, alto] = await page.evaluate(async (datos) => {
-    const mapa = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${datos}`)).blob());
-    return [mapa.width, mapa.height];
-  }, cuerpo.subarray(inicio).toString('base64'));
-  expect([ancho, alto]).toEqual([2000, 1000]);
   await expect(page.getByText('El apto médico quedó guardado.')).toBeVisible();
+  const subido = await page.evaluate(async () => {
+    const { subido: archivo } = window as unknown as { subido: File };
+    const { width, height } = await createImageBitmap(archivo);
+    return { tipo: archivo.type, peso: archivo.size, width, height };
+  });
+  expect(subido).toMatchObject({ tipo: 'image/jpeg', width: 2000, height: 1000 });
+  expect(subido.peso).toBeLessThan(original.length);
 });
