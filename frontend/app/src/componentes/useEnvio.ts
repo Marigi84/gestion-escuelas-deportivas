@@ -22,7 +22,10 @@ export function useEnvio() {
   return { ocupado, listo, error, enviar };
 }
 
-/** Lleva el foco al primer campo con error, cuando React ya los marcó. */
+/**
+ * Lleva el foco al primer campo con error, apenas React los marca. No espera al próximo cuadro de la pantalla: en un
+ * equipo lento llegaría tarde y le sacaría el foco a quien ya está escribiendo en otro campo.
+ */
 export function irAlPrimerError(formulario: HTMLFormElement): void {
-  requestAnimationFrame(() => formulario.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+  queueMicrotask(() => formulario.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
 }

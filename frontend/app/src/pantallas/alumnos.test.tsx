@@ -144,6 +144,8 @@ describe('familia del alumno (P-06, #62)', () => {
     const dialogo = within(screen.getByRole('dialog', { name: 'Agregar tutor' }));
     await userEvent.click(dialogo.getByRole('button', { name: 'Agregar tutor' }));
     expect(pedidos).toHaveLength(1);
+    // Enseguida: si el foco llegara más tarde, le sacaría el campo a quien ya está escribiendo.
+    expect(document.activeElement).toBe(screen.getByLabelText('Apellido'));
     await userEvent.type(screen.getByLabelText('Apellido'), 'Vecina');
     await userEvent.type(screen.getByLabelText('Teléfono'), '011 5555-7777');
     await userEvent.type(screen.getByLabelText('Parentesco'), 'Tía');
