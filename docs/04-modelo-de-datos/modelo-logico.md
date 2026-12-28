@@ -98,6 +98,7 @@ Abreviaturas: **PK** clave primaria, **FK** clave foránea, **UK** clave única.
 | direccion | varchar(200) | Sí | | |
 | dia_vencimiento | smallint | No | | Sugerido al abrir el mes (RN-05) |
 | descuento_hermanos | numeric(5,2) | No | | Porcentaje (RN-06) |
+| planilla_id | varchar(100) | Sí | UK | La planilla de Google con las respuestas del formulario de preinscripción (RN-25, V15). Única en la plataforma: ninguna escuela puede leer la de otra. |
 
 #### configuracion_recargo
 
@@ -236,11 +237,11 @@ Sesiones abiertas en el servidor ([ADR-011](../adr/0011-inicio-de-sesion.md)). E
 | recibida_en | timestamptz | No | | |
 | estado | varchar(20) | No | | `pendiente`, `aprobada`, `rechazada` (RN-27) |
 | dni_alumno | varchar(12) | Sí | | Copia del DNI del formulario, para avisar si hay otra preinscripción pendiente del mismo alumno (RN-29). Se vacía junto con `datos`. |
-| datos | jsonb | Sí | | Datos del formulario tal como llegaron. Se vacía al aprobar, y en las rechazadas a los 30 días (RN-27). |
+| datos | jsonb | Sí | | Datos del formulario, ya controlados: `alumno`, `salud` y `tutores`, con los nombres de la API. Se pueden corregir mientras está pendiente. Se vacía al aprobar, y en las rechazadas a los 30 días (RN-27). |
 | resuelta_por | bigint | Sí | FK → usuario | |
 | resuelta_en | timestamptz | Sí | | |
 | alumno_id | bigint | Sí | FK → alumno, UK | Alumno creado o reactivado al aprobarla |
-| origen_fila | varchar(100) | Sí | UK (escuela_id, origen_fila) | Fila de la planilla de la que se importó, para no importarla dos veces (V9) |
+| origen_fila | varchar(100) | Sí | UK (escuela_id, origen_fila) | La planilla y la marca temporal de la respuesta, para no importarla dos veces (V9) |
 
 #### grupo_familiar
 
@@ -631,6 +632,7 @@ erDiagram
         varchar direccion
         smallint dia_vencimiento
         numeric descuento_hermanos
+        varchar planilla_id
     }
     configuracion_recargo {
         bigint escuela_id PK,FK
@@ -1067,6 +1069,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V12 | El modo soporte: el acceso que abrió la sesión, la hora de salida automática y el listado de todos los accesos (#52). |
 | V13 | Búsqueda sin distinguir acentos ni mayúsculas (`para_buscar`) e identidad de un tutor de otra escuela (#58, #62). |
 | V14 | La fecha en que se anonimizó cada escuela (#57). |
+| V15 | La planilla de preinscripciones de cada escuela (#63). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

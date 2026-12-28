@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Levanta una base PostgreSQL 16 para las pruebas de punta a punta contra el backend REAL (#39):
-# crea los usuarios, aplica las migraciones y los datos ficticios V100, como gestion_owner.
+# crea los usuarios, aplica las migraciones y los datos ficticios (V100 en adelante), como gestion_owner.
 # Es lo mismo que hace `docker compose up -d` (compose.yaml), pero sin Flyway ni SeaweedFS y en otro
 # puerto, para no pisar el entorno de desarrollo.
 #
@@ -37,7 +37,7 @@ docker exec "$CONTENEDOR" psql -q -v ON_ERROR_STOP=1 -U postgres -d gestion \
   -v base=gestion -v clave_owner="$CLAVE_OWNER" -v clave_app="$CLAVE_APP" -f /tmp/crear-usuarios.sql
 
 archivos="$(cd "$BACKEND/db/migraciones" && ls V*.sql | sort -V | sed "s|^|$BACKEND/db/migraciones/|")"
-archivos="$archivos"$'\n'"$BACKEND/db/datos-prueba/V100__datos_ficticios.sql"$'\n'"$(ls "$BACKEND"/db/migraciones/R__*.sql)"
+archivos="$archivos"$'\n'"$(ls "$BACKEND"/db/datos-prueba/V*.sql | sort -V)"$'\n'"$(ls "$BACKEND"/db/migraciones/R__*.sql)"
 for archivo in $archivos; do
   docker cp "$archivo" "$CONTENEDOR:/tmp/migracion.sql"
   docker exec -e PGPASSWORD="$CLAVE_OWNER" "$CONTENEDOR" psql -q -v ON_ERROR_STOP=1 --single-transaction \

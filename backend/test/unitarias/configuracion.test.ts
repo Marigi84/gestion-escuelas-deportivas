@@ -69,6 +69,17 @@ describe('leerConfiguracion', () => {
     expect(() => leerConfiguracion({ ...base, TAREAS_CLAVE: 'corta' })).toThrow(/32 caracteres/);
   });
 
+  it('la cuenta de Google es el archivo JSON completo de la clave', () => {
+    const base = { ...PRODUCCION, RESEND_API_KEY: 'x' };
+    const clavePrivada = '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n';
+    const archivo = JSON.stringify({ type: 'service_account', client_email: 'lectura@p.iam.gserviceaccount.com', private_key: clavePrivada }, null, 2);
+    expect(leerConfiguracion({ ...base, GOOGLE_CUENTA_DE_SERVICIO: archivo }).cuentaDeGoogle).toEqual({ mail: 'lectura@p.iam.gserviceaccount.com', clavePrivada });
+    expect(leerConfiguracion({ ...base, GOOGLE_CUENTA_DE_SERVICIO: '' }).cuentaDeGoogle).toBeUndefined();
+    for (const mala of ['lectura@p.iam.gserviceaccount.com', '{}', clavePrivada]) {
+      expect(() => leerConfiguracion({ ...base, GOOGLE_CUENTA_DE_SERVICIO: mala })).toThrow(/archivo JSON completo/);
+    }
+  });
+
   it('no arranca sin entorno', () => {
     expect(() => leerConfiguracion({ DATABASE_URL: 'postgresql://x@y/z' })).toThrow(/ENTORNO/);
   });

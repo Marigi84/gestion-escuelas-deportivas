@@ -46,7 +46,7 @@ Estos wireframes son de baja fidelidad: están en gris y sin diseño final, y si
 
 ![Preinscripciones, en escritorio](wireframes/p03-preinscripciones.png)
 
-1. Importa las respuestas nuevas del formulario con `POST /preinscripciones/importacion`.
+1. Importa las respuestas nuevas del formulario con `POST /preinscripciones/importacion`. La primera vez, antes se conecta la planilla en una pantalla aparte.
 2. Filtro por estado, con la cantidad de pendientes. Usa `GET /preinscripciones`.
 3. Lista de preinscripciones pendientes. La elegida se resalta.
 4. Panel de detalle con los datos del alumno y de sus tutores, que sale de `GET /preinscripciones/{id}`.

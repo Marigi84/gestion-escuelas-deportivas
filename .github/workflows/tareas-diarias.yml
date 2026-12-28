@@ -2,6 +2,7 @@ name: Tareas diarias
 
 # Lo que el sistema hace solo una vez por día (ADR-016): llama a rutas protegidas de la API con la clave TAREAS_CLAVE.
 #   - Anonimizar las escuelas dadas de baja hace 6 meses (#57, RN-42).
+#   - Borrar los datos de las preinscripciones rechazadas hace más de 30 días (#65, RN-27).
 # El registro de estas corridas es público: la API responde solo cantidades.
 # Ver docs/05-arquitectura/publicacion.md.
 on:
@@ -18,28 +19,38 @@ concurrency:
 env:
   API: https://api.sportgestor.com.ar/api/v1
 
+# Son independientes: si una falla, la otra corre igual. Lo que no se hizo se vuelve a intentar al día siguiente.
 jobs:
-  anonimizar:
-    name: Anonimizar escuelas dadas de baja
+  tarea:
+    name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Anonimizar escuelas dadas de baja
+            ruta: anonimizacion
+            resumen: '"Escuelas anonimizadas: \(.anonimizadas). Con error: \(.fallidas)."'
+          - nombre: Borrar preinscripciones rechazadas
+            ruta: preinscripciones-rechazadas
+            resumen: '"Preinscripciones rechazadas con los datos borrados: \(.borradas)."'
     steps:
-      # Si no corre o falla para alguna escuela, no se pierde nada: se vuelve a intentar al día siguiente.
       - name: Llamar a la API
         env:
           TAREAS_CLAVE: ${{ secrets.TAREAS_CLAVE }}
+          RUTA: ${{ matrix.ruta }}
+          RESUMEN: ${{ matrix.resumen }}
         run: |
           if [ -z "$TAREAS_CLAVE" ]; then
             echo "::error::Falta el secreto TAREAS_CLAVE (ver docs/05-arquitectura/publicacion.md)."; exit 1
           fi
           estado=$(curl -sS -X POST -H @- -o respuesta.json -w '%{http_code}' --max-time 300 --retry 2 --retry-delay 20 \
-            "$API/tareas/anonimizacion" <<< "Authorization: Bearer $TAREAS_CLAVE")
+            "$API/tareas/$RUTA" <<< "Authorization: Bearer $TAREAS_CLAVE")
           if [ "$estado" != 200 ]; then
             echo "::error::La API respondió $estado. Con 401, la clave no coincide: volver a correr 'Publicar la API'."; exit 1
           fi
-          anonimizadas=$(jq -e .anonimizadas respuesta.json)
-          fallidas=$(jq -e .fallidas respuesta.json)
-          echo "Escuelas anonimizadas: $anonimizadas. Con error: $fallidas." | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$fallidas" != 0 ]; then
-            echo "::error::$fallidas escuelas no se pudieron anonimizar. Mañana se reintenta; el motivo está en el registro de la API, en Vercel."; exit 1
+          jq -er "$RESUMEN" respuesta.json | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$(jq '.fallidas // 0' respuesta.json)" != 0 ]; then
+            echo "::error::Algunas no se pudieron completar. Mañana se reintenta; el motivo está en el registro de la API, en Vercel."; exit 1
           fi

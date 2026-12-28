@@ -27,6 +27,10 @@ import { EscuelasController } from './plataforma/escuelas.controller.js';
 import { EscuelasService } from './plataforma/escuelas.service.js';
 import { SoporteController } from './plataforma/soporte.controller.js';
 import { SoporteService } from './plataforma/soporte.service.js';
+import { ImportacionService } from './preinscripciones/importacion.service.js';
+import { PlanillasDeGoogle } from './preinscripciones/planillas-de-google.js';
+import { PreinscripcionesController } from './preinscripciones/preinscripciones.controller.js';
+import { PreinscripcionesService } from './preinscripciones/preinscripciones.service.js';
 import { RegistroController } from './registro/registro.controller.js';
 import { RegistroService } from './registro/registro.service.js';
 import { SaludController } from './salud/salud.controller.js';
@@ -44,7 +48,7 @@ import { TutoresService } from './tutores/tutores.service.js';
 
 // El código se organiza por módulo de negocio (salud, sesion, pagos, sincronizacion, y después alumnos, cuotas...).
 @Module({
-  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, AlumnosController, SaludDelAlumnoController, CategoriasController, TutoresController, PagosController, SincronizacionController, TareasController],
+  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, AlumnosController, SaludDelAlumnoController, CategoriasController, TutoresController, PreinscripcionesController, PagosController, SincronizacionController, TareasController],
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
@@ -65,9 +69,12 @@ import { TutoresService } from './tutores/tutores.service.js';
     EscuelaService,
     EscuelasService,
     FamiliaService,
+    ImportacionService,
     IngresoService,
     IntentosService,
     PagosService,
+    PlanillasDeGoogle,
+    PreinscripcionesService,
     RegistroService,
     SaludDelAlumnoService,
     SesionesService,

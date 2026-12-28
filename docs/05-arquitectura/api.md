@@ -85,13 +85,15 @@ Reglas que valen para todos los endpoints:
 
 ## 4. Preinscripciones
 
-Los datos personales de una preinscripción se borran al aprobarla y, si se rechaza, a los 30 días. Ese borrado lo hace una tarea programada (CU-25) y no tiene endpoint.
+Los datos personales de una preinscripción se borran al aprobarla y, si se rechaza, a los 30 días. Ese borrado lo hace una tarea programada (CU-25) y no es parte del contrato. Qué se importa y cómo está en [Formulario de preinscripción](formulario-de-preinscripcion.md).
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
 | POST | `/preinscripciones/importacion` | Importa las respuestas nuevas de la planilla del formulario. Cada una queda como preinscripción pendiente, y una fila ya importada no se vuelve a importar. | Admin | CU-05, RN-25, ADR-002 |
-| GET | `/preinscripciones` | Lista preinscripciones, con filtro por estado. | Admin | CU-05, RN-27 |
-| GET | `/preinscripciones/{id}` | Devuelve los datos de una preinscripción. | Admin | CU-05, RN-27 |
+| GET | `/preinscripciones/planilla` | Devuelve la planilla conectada y la dirección con la que hay que compartirla. | Admin | CU-05, RN-25 |
+| PUT | `/preinscripciones/planilla` | Conecta la planilla de la escuela, después de comprobar que se puede leer y que tiene las preguntas. | Admin | CU-05, RN-25, RN-26 |
+| GET | `/preinscripciones` | Lista preinscripciones, con filtro por estado y la cantidad de pendientes. Sin datos de salud. | Admin | CU-05, RN-27 |
+| GET | `/preinscripciones/{id}` | Devuelve los datos de una preinscripción. En modo soporte, sin los de salud. | Admin | CU-05, RN-27 |
 | GET | `/preinscripciones/{id}/duplicados` | Busca tutores, alumnos y otras preinscripciones pendientes con el mismo DNI. | Admin | CU-05, RN-29 |
 | PUT | `/preinscripciones/{id}` | Corrige los datos de una preinscripción pendiente. | Admin | CU-05, RN-26 |
 | POST | `/preinscripciones/{id}/aprobacion` | Aprueba la preinscripción: crea el alumno, o reactiva el existente si se indica, y crea o vincula sus tutores, todo en una transacción. | Admin | CU-05, RN-27, RN-29, ADR-002 |
@@ -229,7 +231,7 @@ Decididas el 2026-12-04, al revisar esta lista:
 - **Registro de una escuela.** Precisado el 2026-12-26 (#56). El formulario no pide contraseña: el enlace del mail, de 48 horas, confirma la dirección y fija la contraseña a la vez, con el mismo mecanismo de las invitaciones. Por eso no hay un endpoint aparte para verificar el mail. El código de la escuela sale del nombre (`club-ejemplo`, `club-ejemplo-2`). Si el mail ya tiene cuenta no se crea nada y se le avisa a esa dirección; la respuesta y la demora son iguales, para no revelar qué mails existen. Se aceptan 20 registros por día como máximo. La variable `REGISTRO_ABIERTO` lo abre o lo cierra ([publicación](publicacion.md)).
 - **Modo soporte.** Es de solo lectura (RN-43): con la sesión de soporte, el backend solo acepta pedidos `GET`, salir del modo soporte y cerrar la sesión. A lo demás responde 403 con el código `RN-43`. La salida no lleva el id de la escuela, porque sale de la sesión.
 - **Exportación al dar de baja una escuela.** El superadministrador genera un archivo con una planilla por tema, en el hito M3 (RN-42).
-- **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda la fila de la planilla de la que salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9).
+- **Importación de preinscripciones.** El administrador la dispara con un botón. Cada preinscripción guarda de qué respuesta de la planilla salió, para no importarla dos veces (`preinscripcion.origen_fila`, V9). Precisado el 2026-12-28 (#63): la respuesta se identifica por su marca temporal y no por el número de fila, que cambia al ordenar o borrar. Las respuestas con problemas no se guardan: se informan con su fila y se reintentan en la importación siguiente.
 - **Preinscripción de un alumno que ya existe.** La aprobación reactiva ese alumno y la preinscripción queda aprobada (RN-29, CU-05).
 - **Tutor que ya existe en otra escuela.** El administrador ve solo su nombre y apellido para confirmar el vínculo (RN-29). La consulta de alguien de otra escuela queda en la auditoría.
 - **Tutores y hermanos desde la ficha del alumno.** Precisado el 2026-12-27 (#62). Se agregan y se quitan sobre el alumno, y cada pedido devuelve su ficha actualizada. El grupo familiar no tiene dirección propia: se crea al marcar al primer hermano y se borra cuando queda uno solo.

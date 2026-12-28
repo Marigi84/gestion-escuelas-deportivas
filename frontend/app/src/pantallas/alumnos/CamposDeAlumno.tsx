@@ -36,8 +36,16 @@ export const alumnoParaEnviar = ({ dni, nombre, apellido, fechaNacimiento, domic
   escuelaAsiste: escuelaAsiste.trim() || null, observaciones: observaciones.trim() || null,
 });
 
-/** Los datos de un alumno (RN-26): los usan el alta (P-05) y su ficha (P-06). */
-export function CamposDeAlumno({ valor, alCambiar, revisado }: { valor: Alumno; alCambiar: (valor: Alumno) => void; revisado: boolean }) {
+interface Props {
+  valor: Alumno;
+  alCambiar: (valor: Alumno) => void;
+  revisado: boolean;
+  /** Las observaciones son de la escuela: el formulario de preinscripción no las tiene. */
+  sinObservaciones?: boolean;
+}
+
+/** Los datos de un alumno (RN-26): los usan el alta (P-05), su ficha (P-06) y las preinscripciones (P-03). */
+export function CamposDeAlumno({ valor, alCambiar, revisado, sinObservaciones = false }: Props) {
   const errores = erroresDe(valor);
   const errorDe = (campo: keyof Alumno) => (revisado ? errores[campo] : null);
   const cambiar = (campo: keyof Alumno) => (e: { target: { value: string } }) => alCambiar({ ...valor, [campo]: e.target.value });
@@ -61,9 +69,11 @@ export function CamposDeAlumno({ valor, alCambiar, revisado }: { valor: Alumno; 
       <Campo etiqueta="Escuela a la que asiste (opcional)">
         {(c) => <input {...c} autoComplete="off" maxLength={120} value={valor.escuelaAsiste} onChange={cambiar('escuelaAsiste')} />}
       </Campo>
-      <Campo etiqueta="Observaciones (opcional)" ayuda="No escribas acá datos de salud: van aparte, en Salud.">
-        {(c) => <textarea {...c} rows={3} maxLength={1000} value={valor.observaciones} onChange={cambiar('observaciones')} />}
-      </Campo>
+      {!sinObservaciones && (
+        <Campo etiqueta="Observaciones (opcional)" ayuda="No escribas acá datos de salud: van aparte, en Salud.">
+          {(c) => <textarea {...c} rows={3} maxLength={1000} value={valor.observaciones} onChange={cambiar('observaciones')} />}
+        </Campo>
+      )}
     </>
   );
 }

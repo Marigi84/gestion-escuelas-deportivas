@@ -5,7 +5,7 @@
 set -euo pipefail
 R="$(cd "$(dirname "$0")/.." && pwd)"
 MIG="$R/db/migraciones"
-DEMO="$R/db/datos-prueba/V100__datos_ficticios.sql"
+DEMO="$(ls "$R"/db/datos-prueba/V*.sql | sort -V)"
 PRU="$R/db/pruebas"
 CLAVE_OWNER="prueba-owner-$RANDOM"
 CLAVE_APP="prueba-app-$RANDOM"
