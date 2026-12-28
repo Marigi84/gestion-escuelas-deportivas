@@ -46,7 +46,7 @@ Se escriben una vez como pruebas genéricas que recorren todos los endpoints.
 Los casos se diseñan con técnicas de caja negra, a partir de las reglas de negocio:
 
 - **Partición de equivalencia:** se agrupan los datos que el sistema debería tratar igual y se prueba uno de cada grupo. Por ejemplo, para el DNI: válidos de 7 u 8 dígitos y no válidos por largo o por letras.
-- **Valores límite:** se prueban los bordes. Por ejemplo, el día del vencimiento, el anterior y el siguiente, a la medianoche de Argentina (RNF-24). También los archivos de 5 MB exactos y apenas más grandes.
+- **Valores límite:** se prueban los bordes. Por ejemplo, el día del vencimiento, el anterior y el siguiente, a la medianoche de Argentina (RNF-24). También los archivos de 4 MB exactos y apenas más grandes.
 - **Tabla de decisión:** se combinan las condiciones de una regla con varias entradas. Por ejemplo, para los recargos: cuota vencida o no, escalón alcanzado, recargo condonado y pago con fecha anterior al vencimiento.
 
 Las reglas más complejas, como la imputación, los recargos y la apertura del mes, además tienen pruebas unitarias con cada combinación de la tabla de decisión.
@@ -109,7 +109,7 @@ Ya están automatizadas. `backend/scripts/probar-base.sh` crea los usuarios, apl
 |---|---|
 | `pruebas-restricciones.sql` | 34 |
 | `pruebas-seguridad.sql` | 33 |
-| `pruebas-anonimizacion.sql` | 20 |
+| `pruebas-anonimizacion.sql` | 24 |
 
 ## Integración continua
 

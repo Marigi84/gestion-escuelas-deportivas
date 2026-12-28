@@ -124,7 +124,7 @@ Las tablas que se creen en migraciones futuras reciben los mismos permisos bási
 
 ### 3.1 Escuela dada de baja (RN-42)
 
-Seis meses después de la baja de una escuela, una tarea programada del backend llama a `anonimizar_escuela(id)`. Antes de llamarla, borra del almacenamiento los archivos de la escuela, como los aptos médicos. Todo se hace en una transacción. Si la escuela no está dada de baja hace 6 meses o más, la función da error y no toca nada.
+Seis meses después de la baja de una escuela, la [tarea diaria](../05-arquitectura/publicacion.md#tareas-programadas) llama a `anonimizar_escuela(id)`. Antes de llamarla, borra del almacenamiento la carpeta privada de la escuela, con los aptos médicos; si no puede, no la anonimiza y lo reintenta al día siguiente. Todo se hace en una transacción. Si la escuela no está dada de baja hace 6 meses o más, la función da error y no toca nada. Al terminar queda la fecha en `escuela.fecha_anonimizacion` (V14), así que no se repite. Si se restaura una copia anterior, esa fecha vuelve a estar vacía y la tarea la anonimiza de nuevo.
 
 | Datos | Qué pasa |
 |---|---|
@@ -170,7 +170,7 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 | Archivo | Casos | Resultado |
 |---|---|---|
 | [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-seguridad.sql) | 36 | Pasan los 36 |
-| [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-anonimizacion.sql) | 21 | Pasan los 21 |
+| [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-anonimizacion.sql) | 24 | Pasan los 24 |
 | [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-restricciones.sql), con V5 a V10 aplicadas | 34 | Pasan los 34 |
 
 | Grupo | Casos |
@@ -189,5 +189,5 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 
 - Elegir el proveedor de PostgreSQL administrado y verificar que ofrezca respaldos diarios, recuperación a un minuto y la extensión `btree_gist`.
 - Los archivos (logos y aptos médicos) y su borrado al anonimizar quedan definidos en [ADR-013](../adr/0013-archivos-y-despliegue.md).
-- Programar las tareas: anonimización (mensual), preinscripciones rechazadas (diaria), copia lógica (diaria) y restauración de prueba (mensual).
+- Programar las tareas: anonimización (diaria, hecha en #57), preinscripciones rechazadas (diaria), copia lógica (diaria) y restauración de prueba (mensual).
 - Definir la conservación y el archivado de la auditoría ([ADR-008](../adr/0008-historial-y-auditoria.md)).

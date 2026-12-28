@@ -25,6 +25,7 @@ const esquema = z.object({
   ARCHIVOS_DEPOSITO: opcional,
   ARCHIVOS_CLAVE_ID: opcional,
   ARCHIVOS_CLAVE: opcional,
+  TAREAS_CLAVE: opcional.pipe(z.string().min(32, 'TAREAS_CLAVE tiene que tener 32 caracteres o más.').optional()),
   REGISTRO_ABIERTO: opcional.pipe(z.enum(['si', 'no'], { error: 'REGISTRO_ABIERTO tiene que ser si o no.' }).default('no')),
 }).refine((datos) => datos.ENTORNO === 'local' || datos.URL_APP !== undefined, {
   error: 'Falta URL_APP: la dirección de la aplicación web, para los enlaces de los mails.',
@@ -59,6 +60,8 @@ export interface Configuracion {
   archivos?: ConfiguracionDeArchivos;
   /** Cualquiera puede registrar su escuela (RN-41). Si no se indica, está cerrado. */
   registroAbierto?: boolean;
+  /** La clave con la que GitHub Actions llama a las tareas programadas (ADR-016). Sin esto, se rechazan todas. */
+  claveDeTareas?: string;
 }
 
 /**
@@ -78,6 +81,7 @@ export function leerConfiguracion(entorno: NodeJS.ProcessEnv): Configuracion {
     origenesPermitidos: datos.ORIGENES_PERMITIDOS,
     registroAbierto: datos.REGISTRO_ABIERTO === 'si',
     urlDeLaApp: datos.URL_APP ?? 'http://localhost:5173',
+    ...(datos.TAREAS_CLAVE === undefined ? {} : { claveDeTareas: datos.TAREAS_CLAVE }),
     ...(datos.RESEND_API_KEY === undefined ? {} : { correo: { clave: datos.RESEND_API_KEY, remitente: datos.CORREO_REMITENTE } }),
     ...(datos.ARCHIVOS_ENDPOINT && datos.ARCHIVOS_DEPOSITO && datos.ARCHIVOS_CLAVE_ID && datos.ARCHIVOS_CLAVE
       ? { archivos: { endpoint: datos.ARCHIVOS_ENDPOINT, deposito: datos.ARCHIVOS_DEPOSITO, claveId: datos.ARCHIVOS_CLAVE_ID, clave: datos.ARCHIVOS_CLAVE } }

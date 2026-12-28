@@ -61,7 +61,7 @@ export function CamposDeAlumno({ valor, alCambiar, revisado }: { valor: Alumno; 
       <Campo etiqueta="Escuela a la que asiste (opcional)">
         {(c) => <input {...c} autoComplete="off" maxLength={120} value={valor.escuelaAsiste} onChange={cambiar('escuelaAsiste')} />}
       </Campo>
-      <Campo etiqueta="Observaciones (opcional)" ayuda="No escribas acá datos de salud: tienen su propio lugar, más protegido.">
+      <Campo etiqueta="Observaciones (opcional)" ayuda="No escribas acá datos de salud: van aparte, en Salud.">
         {(c) => <textarea {...c} rows={3} maxLength={1000} value={valor.observaciones} onChange={cambiar('observaciones')} />}
       </Campo>
     </>

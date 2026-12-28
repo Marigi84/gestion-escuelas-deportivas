@@ -200,26 +200,27 @@ model disciplina {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model escuela {
-  id                 BigInt               @id @default(autoincrement())
-  nombre             String               @db.VarChar(120)
-  estado             String               @db.VarChar(20)
-  fecha_alta         DateTime             @db.Date
-  fecha_baja         DateTime?            @db.Date
-  codigo             String               @unique(map: "escuela_codigo_uk") @db.VarChar(40)
-  acceso_soporte     acceso_soporte[]
-  alumno             alumno[]
-  auditoria          auditoria[]
-  configuracion      configuracion?
-  escuela_disciplina escuela_disciplina[]
-  escuela_forma_pago escuela_forma_pago[]
-  evento             evento[]
-  grupo_familiar     grupo_familiar[]
-  mes                mes[]
-  monto_cuota        monto_cuota[]
-  numerador_recibo   numerador_recibo?
-  preinscripcion     preinscripcion[]
-  sesion             sesion[]
-  usuario_escuela    usuario_escuela[]
+  id                  BigInt               @id @default(autoincrement())
+  nombre              String               @db.VarChar(120)
+  estado              String               @db.VarChar(20)
+  fecha_alta          DateTime             @db.Date
+  fecha_baja          DateTime?            @db.Date
+  codigo              String               @unique(map: "escuela_codigo_uk") @db.VarChar(40)
+  fecha_anonimizacion DateTime?            @db.Date
+  acceso_soporte      acceso_soporte[]
+  alumno              alumno[]
+  auditoria           auditoria[]
+  configuracion       configuracion?
+  escuela_disciplina  escuela_disciplina[]
+  escuela_forma_pago  escuela_forma_pago[]
+  evento              evento[]
+  grupo_familiar      grupo_familiar[]
+  mes                 mes[]
+  monto_cuota         monto_cuota[]
+  numerador_recibo    numerador_recibo?
+  preinscripcion      preinscripcion[]
+  sesion              sesion[]
+  usuario_escuela     usuario_escuela[]
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.

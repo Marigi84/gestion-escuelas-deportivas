@@ -5,22 +5,16 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  PayloadTooLargeException,
   Put,
   Res,
   StreamableFile,
   UploadedFile,
-  UseFilters,
-  UseInterceptors,
-  type ArgumentsHost,
-  Catch,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiResponse } from '@nestjs/swagger';
+import { ApiResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { CargaDeArchivo } from '../archivos/carga-de-archivo.js';
 import type { ContextoDeEscuela } from '../comun/base-de-datos.js';
-import { FiltroDeErrores } from '../comun/filtro-de-errores.js';
 import { ApiErrores } from '../contrato/api-errores.js';
 import { Contexto, SinSesion } from '../sesion/sesion.guardia.js';
 import { EscudoService, TAMANO_MAXIMO_DEL_ESCUDO } from './escudo.service.js';
@@ -43,14 +37,6 @@ import {
 import { EscuelaService } from './escuela.service.js';
 
 const esquemaDeEscudo = z.object({ escudo: z.string().nullable() }).meta({ id: 'Escudo' });
-
-/** Pone en castellano el error que da el servidor cuando el archivo pasa del máximo. */
-@Catch(PayloadTooLargeException)
-class FiltroDeTamano extends FiltroDeErrores {
-  override catch(_: PayloadTooLargeException, host: ArgumentsHost): void {
-    super.catch(new PayloadTooLargeException('El escudo pesa más de 2 MB. Elegí una imagen más chica.'), host);
-  }
-}
 
 /** Configuración de la escuela activa (CU-21, P-20). */
 @Controller()
@@ -83,10 +69,7 @@ export class EscuelaController {
 
   /** Un JPG o PNG de hasta 2 MB. El anterior se borra. */
   @Put('escuela/logo')
-  @UseInterceptors(FileInterceptor('archivo', { limits: { fileSize: TAMANO_MAXIMO_DEL_ESCUDO, files: 1 } }))
-  @UseFilters(FiltroDeTamano)
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({ schema: { type: 'object', required: ['archivo'], properties: { archivo: { type: 'string', format: 'binary' } } } })
+  @CargaDeArchivo(TAMANO_MAXIMO_DEL_ESCUDO, 'El escudo pesa más de 2 MB. Elegí una imagen más chica.')
   @ApiResponse({ status: 200, description: 'La dirección del escudo nuevo.', standardSchema: esquemaDeEscudo })
   @ApiErrores(400, 401, 403, 413, 503)
   cambiarEscudo(@Contexto() contexto: ContextoDeEscuela, @UploadedFile() archivo?: { buffer: Buffer }): Promise<{ escudo: string | null }> {

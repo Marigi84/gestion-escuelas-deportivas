@@ -24,11 +24,14 @@ test('el portal lleva a su propio ingreso', async ({ page }) => {
 
 test('con la sesión simulada de administrador vuelve a donde quería ir', async ({ page }) => {
   const lista = errores(page);
+  // Acá no hay backend: sin estas respuestas, la consola muestra los 404 del listado.
+  await page.route('**/api/v1/alumnos?*', (r) => r.fulfill({ json: { datos: [], pagina: 0, tamano: 50, total: 0 } }));
+  await page.route('**/api/v1/categorias', (r) => r.fulfill({ json: { categorias: [] } }));
   await page.goto('/alumnos');
   await expect(page).toHaveURL(/\/ingreso$/);
   await page.getByLabel('Sesión simulada').selectOption('admin');
   await expect(page).toHaveURL(/\/alumnos$/);
-  await expect(page.getByRole('heading', { name: 'Alumnos' })).toBeVisible();
+  await expect(page.getByText('No hay alumnos activos')).toBeVisible();
   expect(lista).toEqual([]);
 });
 

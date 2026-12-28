@@ -128,12 +128,17 @@ jobs:
           B2_ARCHIVOS_DEPOSITO: ${{ vars.B2_ARCHIVOS_DEPOSITO }}
           B2_ARCHIVOS_KEY_ID: ${{ secrets.B2_ARCHIVOS_KEY_ID }}
           B2_ARCHIVOS_APPLICATION_KEY: ${{ secrets.B2_ARCHIVOS_APPLICATION_KEY }}
+          # Clave de las tareas programadas (tareas-diarias.yml). Sin ella, la API las rechaza.
+          TAREAS_CLAVE: ${{ secrets.TAREAS_CLAVE }}
           # Registro público de escuelas: cerrado hasta que la variable de GitHub diga "si".
           REGISTRO_ABIERTO: ${{ vars.REGISTRO_ABIERTO || 'no' }}
         run: |
           if [ -z "$B2_ARCHIVOS_DEPOSITO" ] || [ -z "$B2_ARCHIVOS_KEY_ID" ] || [ -z "$B2_ARCHIVOS_APPLICATION_KEY" ]; then
-            echo "::warning::Falta configurar el depósito de archivos (B2_ARCHIVOS_*): no se van a poder cargar escudos."
+            echo "::warning::Falta configurar el depósito de archivos (B2_ARCHIVOS_*): no se van a poder cargar escudos ni aptos médicos."
             B2_ENDPOINT="" B2_ARCHIVOS_DEPOSITO="" B2_ARCHIVOS_KEY_ID="" B2_ARCHIVOS_APPLICATION_KEY=""
+          fi
+          if [ -z "$TAREAS_CLAVE" ]; then
+            echo "::warning::Falta el secreto TAREAS_CLAVE: la API va a rechazar las tareas programadas."
           fi
           host_pooler="${NEON_HOST/./-pooler.}"
           jq -n \
@@ -142,12 +147,14 @@ jobs:
             --arg origenes "$ORIGEN_APP" \
             --arg correo "$RESEND_API_KEY" \
             --arg registro "$REGISTRO_ABIERTO" \
+            --arg tareas "$TAREAS_CLAVE" \
             --arg a_endpoint "$B2_ENDPOINT" --arg a_deposito "$B2_ARCHIVOS_DEPOSITO" \
             --arg a_id "$B2_ARCHIVOS_KEY_ID" --arg a_clave "$B2_ARCHIVOS_APPLICATION_KEY" \
             '[{key:"ENTORNO",value:$entorno},{key:"DATABASE_URL",value:$url},
               {key:"ORIGENES_PERMITIDOS",value:$origenes},
               {key:"URL_APP",value:$origenes},{key:"REGISTRO_ABIERTO",value:$registro}]
              + (if $correo == "" then [] else [{key:"RESEND_API_KEY",value:$correo}] end)
+             + (if $tareas == "" then [] else [{key:"TAREAS_CLAVE",value:$tareas}] end)
              + (if $a_deposito == "" then [] else
                  [{key:"ARCHIVOS_ENDPOINT",value:$a_endpoint},{key:"ARCHIVOS_DEPOSITO",value:$a_deposito},
                   {key:"ARCHIVOS_CLAVE_ID",value:$a_id},{key:"ARCHIVOS_CLAVE",value:$a_clave}] end)

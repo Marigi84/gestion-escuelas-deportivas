@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,6 +23,7 @@ const ROSA = { id: '9', nombre: 'Rosa', apellido: 'Vecina', parentesco: 'Tía', 
 const TUTORA: Esquemas['FichaDeTutor'] = {
   ...LAURA, dni: '20111111', telefono: '011 5555-0101', mail: 'laura@correo.test', telefonoEmergencia: null, alumnos: [{ id: '1', nombre: 'Tomás', apellido: 'Ejemplo', parentesco: 'Madre', estado: 'activo' }],
 };
+const SALUD: Esquemas['SaludDelAlumno'] = { alergias: 'Penicilina', condicionesMedicas: null, tieneAptoMedico: false };
 const pagina = <F,>(datos: F[], total = datos.length, numero = 0) => ({ datos, pagina: numero, tamano: 50, total });
 
 let respuestas: Record<string, object>;
@@ -144,6 +145,8 @@ describe('familia del alumno (P-06, #62)', () => {
     const dialogo = within(screen.getByRole('dialog', { name: 'Agregar tutor' }));
     await userEvent.click(dialogo.getByRole('button', { name: 'Agregar tutor' }));
     expect(pedidos).toHaveLength(1);
+    // Enseguida: si el foco llegara más tarde, le sacaría el campo a quien ya está escribiendo.
+    expect(document.activeElement).toBe(screen.getByLabelText('Apellido'));
     await userEvent.type(screen.getByLabelText('Apellido'), 'Vecina');
     await userEvent.type(screen.getByLabelText('Teléfono'), '011 5555-7777');
     await userEvent.type(screen.getByLabelText('Parentesco'), 'Tía');
@@ -223,7 +226,7 @@ describe('alta de alumno (P-05, #59)', () => {
     await userEvent.type(screen.getByLabelText('Domicilio'), 'Calle 1');
   };
 
-  it('recorre los tres pasos y recién al final guarda todo junto', async () => {
+  it('recorre los cuatro pasos y recién al final guarda todo junto', async () => {
     respuestas['POST /alumnos/busqueda-por-dni'] = { alumno: null };
     respuestas['POST /tutores/busqueda-por-dni'] = { tutor: { nombre: 'Laura', apellido: 'Ejemplo', enLaEscuela: true } };
     respuestas['GET /alumnos?texto=Ejemplo&tamano=50'] = pagina([JULIA]);
@@ -248,6 +251,7 @@ describe('alta de alumno (P-05, #59)', () => {
 
     await tocar('Elegir hermano');
     await tocar('Elegir a Julia Ejemplo');
+    await tocar('Continuar');
     expect(pedidos.map(({ ruta }) => ruta)).not.toContain('POST /alumnos');
     await tocar('Dar de alta');
     await waitFor(() => expect(router.state.location.pathname).toBe('/alumnos/1'));
@@ -255,6 +259,52 @@ describe('alta de alumno (P-05, #59)', () => {
       dni: '51234567', nombre: 'Nico', apellido: 'Ejemplo', fechaNacimiento: '2016-06-01', domicilio: 'Calle 1', escuelaAsiste: null, observaciones: null,
       tutores: [{ dni: '20111111', parentesco: 'Madre', datos: null }], hermanoId: '2',
     });
+  });
+
+  /** Del segundo paso al último, con un tutor que ya existe y sin hermano. */
+  const llegarASalud = async () => {
+    respuestas['POST /alumnos/busqueda-por-dni'] = { alumno: null };
+    respuestas['POST /tutores/busqueda-por-dni'] = { tutor: { nombre: 'Laura', apellido: 'Ejemplo', enLaEscuela: true } };
+    respuestas['POST /alumnos'] = FICHA;
+    const router = await abrir('/alumnos/nuevo');
+    await completarDatos();
+    await tocar('Continuar');
+    await tocar('Agregar tutor');
+    const dialogo = within(screen.getByRole('dialog', { name: 'Agregar tutor' }));
+    await userEvent.type(dialogo.getByLabelText('DNI del tutor'), '20111111');
+    await userEvent.click(dialogo.getByRole('button', { name: 'Continuar' }));
+    await userEvent.type(await dialogo.findByLabelText('Parentesco'), 'Madre');
+    await tocar('Sí, agregar');
+    await tocar('Continuar');
+    await tocar('Continuar');
+    expect(document.activeElement).toBe(await screen.findByRole('heading', { name: 'Datos de salud' }));
+    await userEvent.type(screen.getByLabelText('Alergias (opcional)'), 'Penicilina');
+    fireEvent.change(screen.getByLabelText('Archivo del apto médico'), { target: { files: [new File(['x'], 'apto de Nico.pdf', { type: 'application/pdf' })] } });
+    expect(await screen.findByText('apto de Nico.pdf')).toBeTruthy();
+    return router;
+  };
+
+  it('guarda también los datos de salud y el apto médico', async () => {
+    respuestas['PUT /alumnos/1/salud'] = SALUD;
+    respuestas['PUT /alumnos/1/salud/apto-medico'] = { ...SALUD, tieneAptoMedico: true };
+    const router = await llegarASalud();
+    await tocar('Dar de alta');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/alumnos/1'));
+    expect(pedidos.slice(-3)).toMatchObject([
+      { ruta: 'POST /alumnos' },
+      { ruta: 'PUT /alumnos/1/salud', cuerpo: { alergias: 'Penicilina', condicionesMedicas: null } },
+      { ruta: 'PUT /alumnos/1/salud/apto-medico' },
+    ]);
+  });
+
+  it('si falla la salud, el alta no se repite: lleva a completarla en la ficha', async () => {
+    respuestas['PUT /alumnos/1/salud'] = SALUD;
+    respuestas['GET /alumnos/1/salud'] = SALUD;
+    const router = await llegarASalud();
+    await tocar('Dar de alta');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/alumnos/1/salud'));
+    expect(await screen.findByText(/no se pudieron guardar todos sus datos de salud/)).toBeTruthy();
+    expect(pedidos.filter(({ ruta }) => ruta === 'POST /alumnos')).toHaveLength(1);
   });
 
   it('si el DNI ya está, no sigue: lleva a la ficha para reactivarlo', async () => {
@@ -319,5 +369,76 @@ describe('ficha del alumno (P-06, #60)', () => {
     await abrir('/alumnos/1', 'soporte');
     expect(await screen.findByText('Calle Falsa 123')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Modificar|Dar de baja/ })).toBeNull();
+  });
+});
+
+describe('salud del alumno (P-06, #61)', () => {
+  const RUTA = '/alumnos/1/salud';
+  const elegir = async (archivo: File) => fireEvent.change(await screen.findByLabelText('Archivo del apto médico'), { target: { files: [archivo] } });
+  const pdf = (tamano = 10) => new File([new Uint8Array(tamano)], 'apto.pdf', { type: 'application/pdf' });
+
+  it('guarda las alergias y condiciones', async () => {
+    respuestas[`GET ${RUTA}`] = SALUD;
+    respuestas[`PUT ${RUTA}`] = { ...SALUD, alergias: null, condicionesMedicas: 'Asma' };
+    await abrir(RUTA);
+    await userEvent.clear(await screen.findByLabelText('Alergias (opcional)'));
+    await userEvent.type(screen.getByLabelText('Condiciones médicas (opcional)'), ' Asma ');
+    await tocar('Guardar datos');
+    expect(await screen.findByText('Los datos de salud quedaron guardados.')).toBeTruthy();
+    expect(pedidos).toEqual([{ ruta: `PUT ${RUTA}`, cuerpo: { alergias: null, condicionesMedicas: 'Asma' } }]);
+  });
+
+  it('sube, abre y borra el apto médico', async () => {
+    respuestas[`GET ${RUTA}`] = SALUD;
+    respuestas[`PUT ${RUTA}/apto-medico`] = { ...SALUD, tieneAptoMedico: true };
+    respuestas[`GET ${RUTA}/apto-medico`] = { enlace: 'https://archivos.test/apto?firma=1' };
+    respuestas[`DELETE ${RUTA}/apto-medico`] = SALUD;
+    const pestana = { opener: window, location: { replace: vi.fn() }, close: vi.fn() };
+    const abrirPestana = vi.fn((): unknown => pestana);
+    vi.stubGlobal('open', abrirPestana);
+    await abrir(RUTA);
+    expect(await screen.findByText('Todavía no tiene un apto médico cargado.')).toBeTruthy();
+    await elegir(pdf());
+    expect(await screen.findByText('El apto médico quedó guardado.')).toBeTruthy();
+
+    await tocar('Ver apto médico');
+    await waitFor(() => expect(pestana.location.replace).toHaveBeenCalledWith('https://archivos.test/apto?firma=1'));
+    expect(pestana.opener).toBeNull();
+    // Si el navegador bloquea la pestaña, queda el enlace a mano.
+    abrirPestana.mockReturnValue(null);
+    await tocar('Ver apto médico');
+    expect((await screen.findByRole('link', { name: 'Abrir el apto médico' })).getAttribute('href')).toBe('https://archivos.test/apto?firma=1');
+    // Si falla, la pestaña vacía se cierra.
+    abrirPestana.mockReturnValue(pestana);
+    respuestas[`GET ${RUTA}/apto-medico`] = { status: 404, detail: 'El alumno no tiene un apto médico cargado.' };
+    await tocar('Ver apto médico');
+    expect(await screen.findByText('El alumno no tiene un apto médico cargado.')).toBeTruthy();
+    expect(pestana.close).toHaveBeenCalledOnce();
+
+    await tocar('Borrar');
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Borrar' }));
+    expect(await screen.findByText('El apto médico quedó borrado.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ver apto médico' })).toBeNull();
+  });
+
+  it('rechaza lo que no sirve sin subirlo', async () => {
+    respuestas[`GET ${RUTA}`] = SALUD;
+    await abrir(RUTA);
+    await elegir(new File(['x'], 'apto.docx', { type: 'application/msword' }));
+    expect(await screen.findByText(/tiene que ser un PDF o una foto/)).toBeTruthy();
+    await elegir(pdf(4 * 1024 * 1024 + 1));
+    expect(await screen.findByText(/pesa más de 4 MB/)).toBeTruthy();
+    vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('formato desconocido')));
+    await elegir(new File(['x'], 'apto.heic', { type: 'image/heic' }));
+    expect(await screen.findByText(/No se pudo abrir la foto/)).toBeTruthy();
+    expect(pedidos).toEqual([]);
+  });
+
+  it('en modo soporte la pestaña no existe y no se pide nada', async () => {
+    const router = await abrir(RUTA, 'soporte');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/alumnos/1'));
+    expect(await screen.findByRole('link', { name: 'Familia' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Salud' })).toBeNull();
+    expect(consultas.filter((ruta) => ruta.includes('salud'))).toEqual([]);
   });
 });

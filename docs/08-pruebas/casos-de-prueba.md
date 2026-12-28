@@ -20,7 +20,7 @@ Las columnas **Resultado obtenido**, **Estado** y **Evidencia** no figuran en la
 ## Técnicas
 
 - **Partición de equivalencia:** se divide el dominio de un dato en clases que el sistema trata igual (por ejemplo, el DNI válido y el inválido) y se prueba un representante de cada clase.
-- **Valores límite:** se prueba en el borde de cada clase y a los costados (el día anterior al vencimiento, el mismo día y el siguiente; $0, $0,01 y la deuda exacta; 5 MB y 5 MB más 1 byte).
+- **Valores límite:** se prueba en el borde de cada clase y a los costados (el día anterior al vencimiento, el mismo día y el siguiente; $0, $0,01 y la deuda exacta; 4 MB y 4 MB más 1 byte).
 - **Tabla de decisión:** se combinan las condiciones que determinan una acción, como los recargos, y se prueba cada regla de la tabla.
 - **Escenario:** recorrido de un criterio de aceptación de las [historias de usuario](../02-requisitos/historias-de-usuario.md), con sus casos negativos.
 
@@ -204,12 +204,12 @@ El DNI de alumnos y de tutores debe tener 7 u 8 dígitos (R-11, R-18). Cada caso
 
 ## Archivos: valores límite y tipos
 
-Aplica al logo de la escuela y al apto médico (RNF-31, ADR-013). El límite de 5 MB son 5.242.880 bytes (RNF-31).
+Aplica al logo de la escuela y al apto médico (RNF-31, ADR-013). Los límites son 2 MB (2.097.152 bytes) para el logo y 4 MB (4.194.304 bytes) para el apto médico (RNF-31).
 
 | ID | Requisito / regla | Técnica | Precondiciones y datos | Pasos | Resultado esperado |
 |---|---|---|---|---|---|
-| PR-ARC-01 | RNF-31, RN-26, ADR-013 | Valores límite | Un PDF de 5.242.880 bytes y un PNG de 5.242.880 bytes. | 1. Subir el PDF como apto médico.<br>2. Subir el PNG como logo. | Ambos se aceptan y quedan guardados. |
-| PR-ARC-02 | RNF-31, ADR-013 | Valores límite | Un PDF y un PNG de 5.242.881 bytes (5 MB más 1 byte). | Intentar subir cada uno. | Ambos se rechazan con un mensaje claro sobre el tamaño. No se guarda nada y el archivo anterior no se reemplaza. |
+| PR-ARC-01 | RNF-31, RN-26, ADR-013 | Valores límite | Un PDF de 4.194.304 bytes y un PNG de 2.097.152 bytes. | 1. Subir el PDF como apto médico.<br>2. Subir el PNG como logo. | Ambos se aceptan y quedan guardados. |
+| PR-ARC-02 | RNF-31, ADR-013 | Valores límite | Un PDF de 4.194.305 bytes y un PNG de 2.097.153 bytes (1 byte más que su límite). | Intentar subir cada uno. | Ambos se rechazan con un mensaje claro sobre el tamaño. No se guarda nada y el archivo anterior no se reemplaza. |
 | PR-ARC-03 | RNF-31, RN-26 | Partición de equivalencia | Archivos de 100 KB en formato PDF, JPG y PNG. | Subir cada uno como apto médico. | Los tres se aceptan. |
 | PR-ARC-04 | RNF-31, ADR-013 | Partición de equivalencia | Archivos de 100 KB en formato GIF, DOCX y TXT. | Intentar subir cada uno. | Los tres se rechazan por tipo no permitido. |
 | PR-ARC-05 | RNF-31, ADR-013 | Partición de equivalencia | Un archivo ejecutable renombrado como apto.pdf. | Intentar subirlo como apto médico. | Se rechaza: el tipo se verifica por el contenido y no por la extensión. |

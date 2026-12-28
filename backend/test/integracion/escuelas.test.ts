@@ -101,6 +101,7 @@ describe('escuelas desde la plataforma (#55)', () => {
         escuela: {
           id: expect.any(String) as string, codigo: `club-${numero}`, nombre: `Club ${numero}`, estado: 'activa', fechaAlta: '2027-03-10',
           fechaBaja: null, fechaLimite: null, telefono: null, mail: null, direccion: null, puedeReactivarse: false,
+          fechaAnonimizacion: null,
         },
       });
       expect(enviados).toMatchObject([{ para: `ana${numero}@club.test`, asunto: 'Te invitaron a SportGestor' }]);
