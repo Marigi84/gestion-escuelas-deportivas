@@ -131,14 +131,14 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.4.3.2 | Alta directa de alumno | Alta en pasos con datos personales, tutores existentes o nuevos con confirmación por DNI repetido, grupo familiar y datos de salud (RN-28) | CU-06, CU-07, P-05 | 1.4.3.1, 1.4.3.5 |
 | 1.4.3.3 | Ficha del alumno, baja y reactivación | Datos, modificación, baja con motivo, reactivación y permanencias (RN-31 a RN-35) | CU-06, CU-08, P-06 | 1.4.3.2 |
 | 1.4.3.4 | Datos de salud y apto médico | Alergias y condiciones, apto médico en carpeta privada con enlace firmado de 5 minutos, borrado y ocultamiento en modo soporte (RNF-10) | CU-06, P-06, P-05 | 1.4.3.2, 1.4.1.1 |
-| 1.4.3.5 | Tutores y grupo familiar | Búsqueda de tutores, vínculo y desvinculación, hermanos, corrección de contacto y restablecimiento de contraseña al DNI (RN-29, RN-47) | CU-07, P-07, P-06 | 1.4.3.1, 1.4.2.2 |
+| 1.4.3.5 | Tutores y grupo familiar | Búsqueda de tutores, vínculo y desvinculación, hermanos y corrección de contacto (RN-29) | CU-07, P-07, P-06 | 1.4.3.1, 1.4.2.2 |
 
 #### Módulo 4, Preinscripciones
 
 | Código | Paquete de trabajo | Incluye | Casos de uso / pantallas | Depende de |
 |---|---|---|---|---|
 | 1.4.4.1 | Importación y revisión de preinscripciones | Importación de las respuestas del formulario sin repetir filas, filtro por estado, detalle, corrección y control de duplicados (RN-25, RN-26) | CU-05, P-03 | 1.4.3.1 |
-| 1.4.4.2 | Aprobación y rechazo | Aprobar creando o reactivando el alumno con sus tutores, rechazar con motivo, y compartir u enviar el acceso al portal (RN-29, RN-44) | CU-05, P-03, P-07 | 1.4.4.1, 1.4.3.2, 1.4.3.5 |
+| 1.4.4.2 | Aprobación y rechazo | Aprobar creando o reactivando el alumno con sus tutores, y rechazar (RN-29) | CU-05, P-03, P-07 | 1.4.4.1, 1.4.3.2, 1.4.3.5 |
 | 1.4.4.3 | Tarea programada de borrado de rechazadas | Borra los datos de las preinscripciones rechazadas a los 30 días (RN-27) | CU-25 | 1.4.4.1, 1.2.1.1 |
 
 #### Módulo 5, Cuotas
@@ -192,7 +192,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | Código | Paquete de trabajo | Incluye | Casos de uso / pantallas | Depende de |
 |---|---|---|---|---|
 | 1.5.1.1 | Exportación de datos de una escuela dada de baja | Archivo con una planilla por tema, generado por el superadministrador antes de anonimizar (RN-42) | CU-22, P-28 | 1.4.1.3 |
-| 1.5.9.1 | Ingreso al portal y cambio de contraseña inicial | Ingreso con DNI en el portal de cada escuela, que se identifica por su código, con nombre, logo y colores, y cambio obligatorio en el primer ingreso (RN-45 a RN-47) | CU-01, P-35, P-26 | 1.4.2.2, 1.4.1.2 |
+| 1.5.9.1 | Ingreso al portal y cambio de contraseña inicial | Ingreso con DNI en el portal de cada escuela, que se identifica por su código, con nombre, logo y colores, cambio obligatorio en el primer ingreso, compartir o enviar el acceso y restablecer la contraseña del tutor a su DNI (RN-44 a RN-47) | CU-01, P-35, P-26 | 1.4.2.2, 1.4.1.2 |
 | 1.5.9.2 | Mis alumnos y deuda | Alumnos vinculados, datos y deuda separada en cuotas, eventos e indumentaria, solo lectura (RN-48, RN-60) | CU-02, P-23 | 1.5.9.1, 1.4.6.2 |
 | 1.5.9.3 | Historial de pagos y recibos | Pagos con filtro por alumno y descarga del PDF de cada recibo | CU-03, CU-04, P-24, P-25 | 1.5.9.1, 1.4.6.3 |
 | 1.5.9.4 | PWA instalable | Manifiesto, íconos, instalación en el dispositivo y aviso de que el portal necesita conexión | Sin CU ni pantallas | 1.5.9.1, 1.4.10.1 |

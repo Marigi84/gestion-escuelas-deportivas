@@ -1063,6 +1063,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V10 | Las sesiones abiertas y el nombre de los administradores (#49). |
 | V11 | El tipo de cada enlace para la contraseña: restablecimiento o invitación (#50). |
 | V12 | El modo soporte: el acceso que abrió la sesión, la hora de salida automática y el listado de todos los accesos (#52). |
+| V13 | Búsqueda sin distinguir acentos ni mayúsculas (`para_buscar`) e identidad de un tutor de otra escuela (#58, #62). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

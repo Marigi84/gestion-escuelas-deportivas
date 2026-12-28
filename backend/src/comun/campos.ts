@@ -15,3 +15,12 @@ export const contacto = {
   mail: mail.nullable(),
   direccion: texto(200).nullable(),
 };
+
+/** Un DNI escrito con puntos o espacios, o sin ellos. Se guardan solo sus dígitos (RN-29). */
+export const dni = z
+  .string()
+  .transform((escrito) => escrito.replace(/[.\s]/g, ''))
+  .pipe(z.string().regex(/^\d{7,8}$/, 'El DNI tiene 7 u 8 números.'));
+
+/** Un identificador en el cuerpo de un pedido. Viajan como texto (ADR-014). */
+export const identificador = z.string().regex(/^[1-9]\d{0,17}$/, 'No es un identificador válido.');

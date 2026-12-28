@@ -3,6 +3,10 @@ import { MarcoAbierto, MarcoZona } from '../componentes/MarcoZona.tsx';
 import { Cargando } from '../componentes/ui/Estados.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
 import { Administradores } from '../pantallas/administradores/Administradores.tsx';
+import { Alumnos } from '../pantallas/alumnos/Alumnos.tsx';
+import { DatosDelAlumno } from '../pantallas/alumnos/DatosDelAlumno.tsx';
+import { Familia } from '../pantallas/alumnos/Familia.tsx';
+import { FichaDeAlumno } from '../pantallas/alumnos/FichaDeAlumno.tsx';
 import { CambiarContrasena } from '../pantallas/CambiarContrasena.tsx';
 import { Cobro } from '../pantallas/configuracion/Cobro.tsx';
 import { Configuracion } from '../pantallas/configuracion/Configuracion.tsx';
@@ -19,6 +23,8 @@ import { DetalleDeEscuela } from '../pantallas/plataforma/DetalleDeEscuela.tsx';
 import { Escuelas } from '../pantallas/plataforma/Escuelas.tsx';
 import { RegistrarPago } from '../pantallas/RegistrarPago.tsx';
 import { Registro } from '../pantallas/Registro.tsx';
+import { FichaDeTutor } from '../pantallas/tutores/FichaDeTutor.tsx';
+import { Tutores } from '../pantallas/tutores/Tutores.tsx';
 import { RutaProtegida } from './RutaProtegida.tsx';
 import { CAMBIAR_CONTRASENA, ELEGIR_ESCUELA } from './zonas.ts';
 
@@ -48,8 +54,17 @@ export const rutas: RouteObject[] = [
         element: <MarcoZona nombre="Administración" />,
         children: [
           { path: '/', element: <PantallaProvisoria id="P-02" titulo="Inicio" issue={80} /> },
-          { path: '/alumnos', element: <PantallaProvisoria id="P-04" titulo="Alumnos" issue={58} /> },
-          { path: '/tutores', element: <PantallaProvisoria id="P-07" titulo="Tutores" issue={62} /> },
+          { path: '/alumnos', element: <Alumnos /> },
+          {
+            path: '/alumnos/:id',
+            element: <FichaDeAlumno />,
+            children: [
+              { index: true, element: <DatosDelAlumno /> },
+              { path: 'familia', element: <Familia /> },
+            ],
+          },
+          { path: '/tutores', element: <Tutores /> },
+          { path: '/tutores/:id', element: <FichaDeTutor /> },
           { path: '/preinscripciones', element: <PantallaProvisoria id="P-03" titulo="Preinscripciones" issue={63} /> },
           { path: '/cuotas/meses', element: <PantallaProvisoria id="P-08" titulo="Meses y monto" issue={67} /> },
           { path: '/cuotas', element: <PantallaProvisoria id="P-10" titulo="Cuotas" issue={69} /> },

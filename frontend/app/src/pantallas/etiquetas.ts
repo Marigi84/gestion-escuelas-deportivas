@@ -1,5 +1,5 @@
 import type { TipoAviso } from '../componentes/ui/Aviso.tsx';
-import type { AlumnoCopia, Concepto, EstadoOperacion } from '../sin-conexion/tipos.ts';
+import type { Concepto, EstadoOperacion } from '../sin-conexion/tipos.ts';
 
 export const NOMBRE_DE_ESTADO: Record<EstadoOperacion, string> = {
   pendiente: 'Pendiente',
@@ -24,6 +24,6 @@ export const NOMBRE_DE_CONCEPTO: Record<Concepto, string> = {
   indumentaria: 'Indumentaria',
 };
 
-export function nombreCompleto(alumno: AlumnoCopia): string {
-  return `${alumno.apellido}, ${alumno.nombre}`;
+export function nombreCompleto({ apellido, nombre }: { apellido: string; nombre: string }): string {
+  return `${apellido}, ${nombre}`;
 }

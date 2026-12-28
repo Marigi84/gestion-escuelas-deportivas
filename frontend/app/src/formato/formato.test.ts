@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatearFecha, formatearFechaHora, hoyEnArgentina } from './fechas.ts';
 import { aCentavos, deCentavos, formatearPesos, sumar } from './importes.ts';
+import { formatearDni, leerDni } from './numeros.ts';
 
 describe('importes', () => {
   it('convierte a centavos sin errores de punto flotante', () => {
@@ -33,5 +34,12 @@ describe('fechas de Argentina', () => {
 
   it('"hoy" es el de Argentina aunque en UTC ya sea el día siguiente', () => {
     expect(hoyEnArgentina(new Date('2026-12-19T01:00:00Z'))).toBe('2026-12-18');
+  });
+});
+
+describe('DNI', () => {
+  it('se muestra con puntos y se lee sin ellos', () => {
+    expect(['50111111', '9876543'].map(formatearDni)).toEqual(['50.111.111', '9.876.543']);
+    expect(leerDni(' 20.111 111 ')).toBe('20111111');
   });
 });

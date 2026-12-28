@@ -1,0 +1,69 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Alumnos y tutores (#58, #62) en un celular: sin faltas de accesibilidad ni desplazamiento horizontal. La API se simula. */
+const LAURA = { id: '1', nombre: 'Laura', apellido: 'Ejemplo' };
+const TOMAS = { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', dni: '50111111', categoria: 2015, estado: 'activo', tutores: [LAURA] };
+const LUCAS = { id: '5', nombre: 'Lucas Maximiliano', apellido: 'Fernández de la Prueba', dni: '50555555', categoria: 2014, estado: 'baja', tutores: [] };
+const contacto = { telefono: '011 5555-0101', mail: 'laura.con.un.mail.bastante.largo@correo-demo.test' };
+const RESPUESTAS: Record<string, object> = {
+  '/csrf': { token: 't' },
+  '/categorias': { categorias: [{ categoria: 2014, activos: 0 }, { categoria: 2015, activos: 1 }] },
+  '/alumnos': { datos: [TOMAS, LUCAS], pagina: 0, tamano: 1, total: 2 },
+  '/alumnos/1': {
+    ...TOMAS, fechaNacimiento: '2015-04-12', domicilio: 'Calle Falsa 123', escuelaAsiste: null, observaciones: null,
+    tutores: [{ ...LAURA, ...contacto, parentesco: 'Madre' }, { id: '2', nombre: 'Martín', apellido: 'Muestra', parentesco: 'Padre', telefono: '011 5555-0202', mail: null }],
+    hermanos: [LUCAS],
+  },
+  '/tutores': { datos: [{ ...LAURA, ...contacto, dni: '20111111', alumnos: [TOMAS, LUCAS] }], pagina: 0, tamano: 50, total: 1 },
+  '/tutores/1': { ...LAURA, ...contacto, dni: '20111111', telefonoEmergencia: null, alumnos: [{ ...TOMAS, parentesco: 'Madre' }] },
+  '/tutores/busqueda-por-dni': { tutor: { nombre: 'Rosa', apellido: 'Vecina', enLaEscuela: false } },
+};
+
+async function abrir(page: Page, ruta: string) {
+  await page.addInitScript(() => localStorage.setItem('sesion-simulada', 'admin'));
+  await page.route('**/api/v1/**', (r) => {
+    const respuesta = RESPUESTAS[new URL(r.request().url()).pathname.replace('/api/v1', '')];
+    return respuesta ? r.fulfill({ json: respuesta }) : r.fulfill({ status: 404, json: {} });
+  });
+  await page.goto(ruta);
+}
+
+async function revisar(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('.simulador').analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+}
+
+for (const [ruta, titulo] of [
+  ['/alumnos', 'Alumnos'],
+  ['/alumnos/1', 'Tomás Ejemplo'],
+  ['/alumnos/1/familia', 'Hermanos en la escuela'],
+  ['/tutores', 'Tutores'],
+  ['/tutores/1', 'Laura Ejemplo'],
+] as const) {
+  test(`${ruta} es accesible y entra en un celular`, async ({ page }) => {
+    await abrir(page, ruta);
+    await expect(page.getByRole('heading', { name: titulo, exact: true })).toBeVisible();
+    await expect(page.locator('.esqueleto')).toHaveCount(0);
+    await revisar(page);
+  });
+}
+
+test('agregar un tutor: el foco va al DNI con error y la confirmación dice quién es', async ({ page }) => {
+  await abrir(page, '/alumnos/1/familia');
+  await page.getByRole('button', { name: 'Agregar tutor' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByLabel('DNI del tutor')).toBeFocused();
+  await page.getByLabel('DNI del tutor').fill('20.777.777');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByText('Rosa Vecina')).toBeVisible();
+  await revisar(page);
+});
+
+test('agregar un hermano: los resultados entran en el diálogo', async ({ page }) => {
+  await abrir(page, '/alumnos/1/familia');
+  await page.getByRole('button', { name: 'Agregar hermano' }).click();
+  await expect(page.getByText('No encontramos otros alumnos')).toBeVisible();
+  await revisar(page);
+});

@@ -9,8 +9,8 @@ interface PropsMenu {
   enLinea: boolean;
 }
 
-/** Opciones que siguen marcadas en las pantallas de adentro: las pestañas de la configuración. */
-const CON_SUBPANTALLAS = ['/configuracion'];
+/** Opciones que siguen marcadas en las pantallas de adentro: las pestañas de la configuración y las fichas. */
+const CON_SUBPANTALLAS = ['/configuracion', '/alumnos', '/tutores'];
 const esLaActual = (ruta: string, pathname: string) => pathname === ruta || (CON_SUBPANTALLAS.includes(ruta) && pathname.startsWith(`${ruta}/`));
 
 export function Menu({ menu, enLinea }: PropsMenu) {

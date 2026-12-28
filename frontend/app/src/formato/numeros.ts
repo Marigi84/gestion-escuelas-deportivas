@@ -7,6 +7,12 @@ export function leerPorcentaje(texto: string): number | null {
 /** 12.5 → "12,5" */
 export const formatearPorcentaje = (valor: number): string => String(valor).replace('.', ',');
 
+/** Lo que se escribe como DNI, sin puntos ni espacios: "20.111.111" → "20111111" */
+export const leerDni = (texto: string): string => texto.replace(/[.\s]/g, '');
+
+/** "20111111" → "20.111.111" */
+export const formatearDni = (dni: string): string => dni.replace(/\B(?=(\d{3})+$)/g, '.');
+
 /** Un día del mes, o `null` si no lo es. */
 export function leerDia(texto: string): number | null {
   const dia = /^\d{1,2}$/.test(texto.trim()) ? Number(texto) : 0;
