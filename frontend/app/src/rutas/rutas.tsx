@@ -4,9 +4,11 @@ import { Cargando } from '../componentes/ui/Estados.tsx';
 import { PantallaProvisoria } from '../componentes/PantallaProvisoria.tsx';
 import { Administradores } from '../pantallas/administradores/Administradores.tsx';
 import { Alumnos } from '../pantallas/alumnos/Alumnos.tsx';
+import { AltaDeAlumno } from '../pantallas/alumnos/AltaDeAlumno.tsx';
 import { DatosDelAlumno } from '../pantallas/alumnos/DatosDelAlumno.tsx';
 import { Familia } from '../pantallas/alumnos/Familia.tsx';
 import { FichaDeAlumno } from '../pantallas/alumnos/FichaDeAlumno.tsx';
+import { Permanencias } from '../pantallas/alumnos/Permanencias.tsx';
 import { CambiarContrasena } from '../pantallas/CambiarContrasena.tsx';
 import { Cobro } from '../pantallas/configuracion/Cobro.tsx';
 import { Configuracion } from '../pantallas/configuracion/Configuracion.tsx';
@@ -55,12 +57,14 @@ export const rutas: RouteObject[] = [
         children: [
           { path: '/', element: <PantallaProvisoria id="P-02" titulo="Inicio" issue={80} /> },
           { path: '/alumnos', element: <Alumnos /> },
+          { path: '/alumnos/nuevo', element: <AltaDeAlumno /> },
           {
             path: '/alumnos/:id',
             element: <FichaDeAlumno />,
             children: [
               { index: true, element: <DatosDelAlumno /> },
               { path: 'familia', element: <Familia /> },
+              { path: 'permanencias', element: <Permanencias /> },
             ],
           },
           { path: '/tutores', element: <Tutores /> },

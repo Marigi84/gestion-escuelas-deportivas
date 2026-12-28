@@ -24,7 +24,7 @@ Los rangos (por ejemplo, RN-11 a RN-18) incluyen todos los identificadores inter
 | RF-06 Importación genera preinscripciones | CU-05 | RN-25, RN-27 | 1.4.4.1 | P-03 | PR-CU05-01 |
 | RF-07 Revisar, detectar duplicados, aprobar o rechazar | CU-05, CU-25 | RN-27, RN-29, RN-34 | 1.4.4.1 a 1.4.4.3 | P-03 | PR-CU05-02; PR-CU05-04 a PR-CU05-06 |
 | RF-08 Aprobar crea alumno y vincula tutores | CU-05, CU-07 | RN-27, RN-29, RN-44 | 1.4.4.2, 1.4.3.5 | P-03, P-07 | PR-CU05-02, PR-CU05-03 |
-| RF-09 Gestión de alumnos | CU-06, CU-07, CU-08 | RN-28, RN-30 a RN-35, RN-63 | 1.4.3.1 a 1.4.3.5 | P-04 a P-07 | PR-DNI-01 a PR-DNI-05. Automáticas: `alumnos-y-familia.test.ts`, `alumnos.test.tsx` y `alumnos.spec.ts` |
+| RF-09 Gestión de alumnos | CU-06, CU-07, CU-08 | RN-28, RN-30 a RN-35, RN-63 | 1.4.3.1 a 1.4.3.5 | P-04 a P-07 | PR-DNI-01 a PR-DNI-06. Automáticas: `alumnos-y-familia.test.ts`, `altas-y-bajas.test.ts`, `alumnos.test.tsx` y `alumnos.spec.ts` |
 | RF-10 Varios tutores y varios alumnos | CU-06, CU-07 | RN-06, RN-29 | 1.4.3.2, 1.4.3.5 | P-05 a P-07 | PR-CU05-03. Automáticas: `alumnos-y-familia.test.ts` y `pruebas-seguridad.sql` |
 | RF-11 Cuotas, apertura del mes, deuda y recargos | CU-09 a CU-12, CU-24 | RN-01 a RN-10, RN-33, RN-61, RN-62 | 1.4.5.1 a 1.4.5.6 | P-08, P-09, P-10 | PR-CU10-01 a PR-CU10-08; PR-CU24-01 a PR-CU24-08; PR-CU24-12 a PR-CU24-14 |
 | RF-12 Registrar pagos con reparto | CU-15, CU-16, CU-17, CU-28 | RN-11 a RN-18, RN-62, RN-63 | 1.4.6.1, 1.4.6.2, 1.4.6.4, 1.4.6.5, 1.4.10.2, 1.4.10.3 | P-06, P-14 a P-16, P-18 | PR-CU15-01 a PR-CU15-10; PR-CU15-12; PR-CU15-14; PR-CU16-02; PR-CU24-09 a PR-CU24-11; PR-FP-01 a PR-FP-03; PR-IMP-01, PR-IMP-02; PR-IMP-04 |

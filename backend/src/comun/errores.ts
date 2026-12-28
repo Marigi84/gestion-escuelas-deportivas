@@ -1,3 +1,5 @@
+import { Prisma } from '../generado/prisma/client.js';
+
 /** Una regla de negocio no se cumple. Se responde 422 con su código (ADR-014). */
 export class ReglaDeNegocioError extends Error {
   constructor(
@@ -61,4 +63,9 @@ export class TokenCsrfError extends Error {
     super(mensaje);
     this.name = 'TokenCsrfError';
   }
+}
+
+/** La base rechazó una clave repetida (23505). En una consulta escrita a mano, Prisma lo avisa como P2010 con ese código adentro. */
+export function esRepetido(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2002' || JSON.stringify(error.meta ?? {}).includes('23505') || error.message.includes('23505'));
 }

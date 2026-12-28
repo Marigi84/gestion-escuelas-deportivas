@@ -60,10 +60,9 @@ function Tutores() {
       {modifica && <Boton icono={<IconPlus aria-hidden="true" />} onClick={() => setAgregando(true)}>Agregar tutor</Boton>}
       <Dialogo abierto={agregando} titulo="Agregar tutor" alCerrar={() => setAgregando(false)}>
         <AgregarTutor
-          alumnoId={ficha.id}
           alCancelar={() => setAgregando(false)}
-          alAgregar={(nueva, nombre) => {
-            alCambiar(nueva);
+          alAgregar={async (tutor, { nombre }) => {
+            alCambiar(await datosDe(api.POST('/api/v1/alumnos/{id}/tutores', { params: { path: { id: ficha.id } }, body: tutor })));
             setAviso(`${nombre} quedó como tutor de ${ficha.nombre}.`);
             setAgregando(false);
           }}
@@ -121,10 +120,11 @@ function Hermanos() {
       )}
       <Dialogo abierto={agregando} titulo="Agregar hermano" alCerrar={() => setAgregando(false)}>
         <AgregarHermano
-          ficha={ficha}
+          apellido={ficha.apellido}
+          menos={[ficha.id, ...ficha.hermanos.map(({ id }) => id)]}
           alCancelar={() => setAgregando(false)}
-          alAgregar={(nueva, nombre) => {
-            alCambiar(nueva);
+          alElegir={async ({ id, nombre }) => {
+            alCambiar(await datosDe(api.POST('/api/v1/alumnos/{id}/hermanos', { params: { path: { id: ficha.id } }, body: { alumnoId: id } })));
             setAviso(`${nombre} y ${ficha.nombre} quedaron como hermanos.`);
             setAgregando(false);
           }}

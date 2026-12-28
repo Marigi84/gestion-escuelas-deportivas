@@ -17,6 +17,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Ficha del alumno (#60): modificar los datos, dar de baja con motivo, reactivar con aviso de la deuda anterior e historial de permanencias.
+- Alta directa de alumnos (#59): en tres pasos (datos, tutores y hermanos), que se guardan juntos al final, con aviso si el DNI ya está en la escuela.
 - Tutores y hermanos (#62): agregar un tutor por su DNI, con confirmación si ya existe en la plataforma, quitarlo sin dejar al alumno sin ninguno, armar el grupo de hermanos y corregir los datos de contacto.
 - Listado y búsqueda de alumnos (#58): por nombre, apellido, DNI, categoría, estado o tutor, sin distinguir acentos, y ficha del alumno con sus datos y su familia.
 - Registro público de escuelas (#56): la escuela y su primer administrador se crean desde `/registro`, y el enlace del mail confirma la dirección y fija la contraseña. Se abre con la variable `REGISTRO_ABIERTO`; en producción empieza cerrado.

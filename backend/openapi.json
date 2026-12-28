@@ -2185,6 +2185,156 @@
         "tags": [
           "Alumnos"
         ]
+      },
+      "post": {
+        "operationId": "Alumnos_darDeAlta",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AltaDeAlumno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "El alumno quedó activo desde hoy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDeAlumno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Alumnos"
+        ]
+      }
+    },
+    "/api/v1/alumnos/busqueda-por-dni": {
+      "post": {
+        "operationId": "Alumnos_identificar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusquedaDeAlumno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quién es, para no cargarlo dos veces.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlumnoEncontrado"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Alumnos"
+        ]
       }
     },
     "/api/v1/alumnos/{id}": {
@@ -2234,6 +2384,267 @@
           },
           "404": {
             "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Alumnos"
+        ]
+      },
+      "put": {
+        "operationId": "Alumnos_modificar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiosDeAlumno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La ficha con los cambios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDeAlumno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Alumnos"
+        ]
+      }
+    },
+    "/api/v1/alumnos/{id}/baja": {
+      "post": {
+        "operationId": "Alumnos_darDeBaja",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BajaDeAlumno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El alumno quedó dado de baja desde hoy, con su deuda y su historial.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDeAlumno"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Alumnos"
+        ]
+      }
+    },
+    "/api/v1/alumnos/{id}/reactivacion": {
+      "post": {
+        "operationId": "Alumnos_reactivar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El alumno está activo otra vez, con sus datos y la deuda anterior.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDeAlumno"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4115,6 +4526,132 @@
         ],
         "additionalProperties": false
       },
+      "AltaDeAlumno": {
+        "type": "object",
+        "properties": {
+          "dni": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "apellido": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "domicilio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "escuelaAsiste": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "observaciones": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "tutores": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TutorDelAlumno"
+            }
+          },
+          "hermanoId": {
+            "nullable": true,
+            "description": "Un alumno de la escuela que es su hermano. Se suma a su grupo familiar.",
+            "type": "string",
+            "pattern": "^[1-9]\\d{0,17}$"
+          }
+        },
+        "required": [
+          "dni",
+          "nombre",
+          "apellido",
+          "fechaNacimiento",
+          "domicilio",
+          "escuelaAsiste",
+          "observaciones",
+          "tutores",
+          "hermanoId"
+        ],
+        "additionalProperties": false
+      },
+      "TutorDelAlumno": {
+        "type": "object",
+        "properties": {
+          "dni": {
+            "type": "string"
+          },
+          "parentesco": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "datos": {
+            "nullable": true,
+            "description": "Nulo para vincular a quien ya existe, después de confirmar quién es.",
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "apellido": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "telefono": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "mail": {
+                "nullable": true,
+                "type": "string",
+                "maxLength": 120
+              },
+              "telefonoEmergencia": {
+                "nullable": true,
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              }
+            },
+            "required": [
+              "nombre",
+              "apellido",
+              "telefono",
+              "mail",
+              "telefonoEmergencia"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "dni",
+          "parentesco",
+          "datos"
+        ],
+        "additionalProperties": false
+      },
       "FichaDeAlumno": {
         "type": "object",
         "properties": {
@@ -4232,6 +4769,50 @@
               "additionalProperties": false
             },
             "description": "Los demás alumnos de su grupo familiar (RN-06)."
+          },
+          "permanencias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fechaAlta": {
+                  "type": "string"
+                },
+                "fechaBaja": {
+                  "nullable": true,
+                  "description": "Nula si es la actual.",
+                  "type": "string"
+                },
+                "motivoBaja": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fechaAlta",
+                "fechaBaja",
+                "motivoBaja"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Cada período en que estuvo activo, del último al primero (RN-35)."
+          },
+          "deuda": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "string"
+              },
+              "aFavor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "total",
+              "aFavor"
+            ],
+            "additionalProperties": false,
+            "description": "Lo que debe por todo concepto (RN-32) y su saldo a favor (RN-63)."
           }
         },
         "required": [
@@ -4246,67 +4827,124 @@
           "escuelaAsiste",
           "observaciones",
           "tutores",
-          "hermanos"
+          "hermanos",
+          "permanencias",
+          "deuda"
         ],
         "additionalProperties": false
       },
-      "TutorDelAlumno": {
+      "BusquedaDeAlumno": {
         "type": "object",
         "properties": {
           "dni": {
             "type": "string"
-          },
-          "parentesco": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 30
-          },
-          "datos": {
+          }
+        },
+        "required": [
+          "dni"
+        ],
+        "additionalProperties": false
+      },
+      "AlumnoEncontrado": {
+        "type": "object",
+        "properties": {
+          "alumno": {
             "nullable": true,
-            "description": "Nulo para vincular a quien ya existe, después de confirmar quién es.",
+            "description": "Nulo si no hay ninguno con ese DNI en la escuela.",
             "type": "object",
             "properties": {
+              "id": {
+                "type": "string"
+              },
               "nombre": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 60
+                "type": "string"
               },
               "apellido": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 60
+                "type": "string"
               },
-              "telefono": {
+              "estado": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 30
-              },
-              "mail": {
-                "nullable": true,
-                "type": "string",
-                "maxLength": 120
-              },
-              "telefonoEmergencia": {
-                "nullable": true,
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 30
+                "enum": [
+                  "activo",
+                  "baja"
+                ]
               }
             },
             "required": [
+              "id",
               "nombre",
               "apellido",
-              "telefono",
-              "mail",
-              "telefonoEmergencia"
+              "estado"
             ],
             "additionalProperties": false
           }
         },
         "required": [
+          "alumno"
+        ],
+        "additionalProperties": false
+      },
+      "CambiosDeAlumno": {
+        "type": "object",
+        "properties": {
+          "dni": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "apellido": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "domicilio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "escuelaAsiste": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "observaciones": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
           "dni",
-          "parentesco",
-          "datos"
+          "nombre",
+          "apellido",
+          "fechaNacimiento",
+          "domicilio",
+          "escuelaAsiste",
+          "observaciones"
+        ],
+        "additionalProperties": false
+      },
+      "BajaDeAlumno": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "motivo"
         ],
         "additionalProperties": false
       },

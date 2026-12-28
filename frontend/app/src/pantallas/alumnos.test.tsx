@@ -17,6 +17,7 @@ const JULIA = { ...FILA, id: '2', nombre: 'Julia', dni: '50222222', categoria: 2
 const MADRE = { ...LAURA, parentesco: 'Madre', telefono: '011 5555-0101', mail: null };
 const FICHA: Esquemas['FichaDeAlumno'] = {
   ...FILA, fechaNacimiento: '2015-04-12', domicilio: 'Calle Falsa 123', escuelaAsiste: null, observaciones: null, tutores: [MADRE], hermanos: [],
+  permanencias: [{ fechaAlta: '2026-03-01', fechaBaja: null, motivoBaja: null }], deuda: { total: '0.00', aFavor: '0.00' },
 };
 const ROSA = { id: '9', nombre: 'Rosa', apellido: 'Vecina', parentesco: 'Tía', telefono: '011 5555-7777', mail: null };
 const TUTORA: Esquemas['FichaDeTutor'] = {
@@ -210,5 +211,113 @@ describe('tutores (P-07, #62)', () => {
     await tocar('Guardar datos');
     expect(await screen.findByText('Los datos quedaron guardados.')).toBeTruthy();
     expect(pedidos[0]?.cuerpo).toEqual({ nombre: 'Laura', apellido: 'Ejemplo', telefono: '011 5555-9999', mail: null, telefonoEmergencia: null });
+  });
+});
+
+describe('alta de alumno (P-05, #59)', () => {
+  const completarDatos = async () => {
+    await userEvent.type(await screen.findByLabelText('DNI'), '51.234.567');
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Nico');
+    await userEvent.type(screen.getByLabelText('Apellido'), 'Ejemplo');
+    await userEvent.type(screen.getByLabelText('Fecha de nacimiento'), '2016-06-01');
+    await userEvent.type(screen.getByLabelText('Domicilio'), 'Calle 1');
+  };
+
+  it('recorre los tres pasos y recién al final guarda todo junto', async () => {
+    respuestas['POST /alumnos/busqueda-por-dni'] = { alumno: null };
+    respuestas['POST /tutores/busqueda-por-dni'] = { tutor: { nombre: 'Laura', apellido: 'Ejemplo', enLaEscuela: true } };
+    respuestas['GET /alumnos?texto=Ejemplo&tamano=50'] = pagina([JULIA]);
+    respuestas['POST /alumnos'] = FICHA;
+    const router = await abrir('/alumnos/nuevo');
+    await tocar('Continuar');
+    expect(await screen.findByText('Falta completar la fecha.')).toBeTruthy();
+    await completarDatos();
+    await tocar('Continuar');
+
+    expect(document.activeElement).toBe(await screen.findByRole('heading', { name: 'Tutores' }));
+    await tocar('Continuar');
+    expect(screen.getByText('Agregá al menos un tutor para seguir.')).toBeTruthy();
+    await tocar('Agregar tutor');
+    const dialogo = within(screen.getByRole('dialog', { name: 'Agregar tutor' }));
+    await userEvent.type(dialogo.getByLabelText('DNI del tutor'), '20111111');
+    await userEvent.click(dialogo.getByRole('button', { name: 'Continuar' }));
+    await userEvent.type(await dialogo.findByLabelText('Parentesco'), 'Madre');
+    await tocar('Sí, agregar');
+    expect(await screen.findByText(/Laura Ejemplo, Madre/)).toBeTruthy();
+    await tocar('Continuar');
+
+    await tocar('Elegir hermano');
+    await tocar('Elegir a Julia Ejemplo');
+    expect(pedidos.map(({ ruta }) => ruta)).not.toContain('POST /alumnos');
+    await tocar('Dar de alta');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/alumnos/1'));
+    expect(pedidos.at(-1)?.cuerpo).toEqual({
+      dni: '51234567', nombre: 'Nico', apellido: 'Ejemplo', fechaNacimiento: '2016-06-01', domicilio: 'Calle 1', escuelaAsiste: null, observaciones: null,
+      tutores: [{ dni: '20111111', parentesco: 'Madre', datos: null }], hermanoId: '2',
+    });
+  });
+
+  it('si el DNI ya está, no sigue: lleva a la ficha para reactivarlo', async () => {
+    respuestas['POST /alumnos/busqueda-por-dni'] = { alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'baja' } };
+    await abrir('/alumnos/nuevo');
+    await completarDatos();
+    await tocar('Continuar');
+    expect((await screen.findByRole('link', { name: 'Ver la ficha y reactivarlo' })).getAttribute('href')).toBe('/alumnos/1');
+    expect(screen.queryByRole('heading', { name: 'Tutores' })).toBeNull();
+    await userEvent.type(screen.getByLabelText('DNI'), '{Backspace}');
+    expect(screen.queryByRole('link', { name: 'Ver la ficha y reactivarlo' })).toBeNull();
+  });
+
+  it('en modo soporte no se puede', async () => {
+    const router = await abrir('/alumnos/nuevo', 'soporte');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/alumnos'));
+    expect(screen.queryByRole('link', { name: 'Nuevo alumno' })).toBeNull();
+  });
+});
+
+describe('ficha del alumno (P-06, #60)', () => {
+  const DE_BAJA = { ...FICHA, estado: 'baja', permanencias: [{ fechaAlta: '2026-03-01', fechaBaja: '2026-12-01', motivoBaja: 'Se mudó' }], deuda: { total: '27000.00', aFavor: '0.00' } };
+
+  it('la baja avisa la deuda y pide el motivo', async () => {
+    respuestas['GET /alumnos/1'] = { ...FICHA, deuda: { total: '27000.00', aFavor: '0.00' } };
+    respuestas['POST /alumnos/1/baja'] = DE_BAJA;
+    await abrir('/alumnos/1/permanencias');
+    await tocar('Dar de baja');
+    const dialogo = within(screen.getByRole('dialog'));
+    expect(dialogo.getByText(/Debe \$ 27.000,00/)).toBeTruthy();
+    await userEvent.click(dialogo.getByRole('button', { name: 'Dar de baja' }));
+    expect(pedidos).toEqual([]);
+    await userEvent.type(dialogo.getByLabelText('Motivo'), 'Se mudó');
+    await userEvent.click(dialogo.getByRole('button', { name: 'Dar de baja' }));
+    expect(await screen.findByText('Dado de baja')).toBeTruthy();
+    expect(screen.getByText('Se mudó')).toBeTruthy();
+    expect(pedidos).toEqual([{ ruta: 'POST /alumnos/1/baja', cuerpo: { motivo: 'Se mudó' } }]);
+  });
+
+  it('al reactivar muestra la deuda anterior', async () => {
+    respuestas['GET /alumnos/1'] = DE_BAJA;
+    respuestas['POST /alumnos/1/reactivacion'] = { ...DE_BAJA, estado: 'activo' };
+    await abrir('/alumnos/1');
+    await tocar('Reactivar');
+    expect(await screen.findByText(/deuda anterior de \$ 27.000,00/)).toBeTruthy();
+  });
+
+  it('modifica los datos', async () => {
+    respuestas['PUT /alumnos/1'] = { ...FICHA, domicilio: 'Otra 9' };
+    await abrir('/alumnos/1');
+    await tocar('Modificar datos');
+    await userEvent.clear(screen.getByLabelText('Domicilio'));
+    await tocar('Guardar datos');
+    expect(pedidos).toEqual([]);
+    await userEvent.type(screen.getByLabelText('Domicilio'), 'Otra 9');
+    await tocar('Guardar datos');
+    expect(await screen.findByText('Los datos quedaron guardados.')).toBeTruthy();
+    expect(screen.getByText('Otra 9')).toBeTruthy();
+  });
+
+  it('en modo soporte se ve, sin nada para modificar', async () => {
+    await abrir('/alumnos/1', 'soporte');
+    expect(await screen.findByText('Calle Falsa 123')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Modificar|Dar de baja/ })).toBeNull();
   });
 });

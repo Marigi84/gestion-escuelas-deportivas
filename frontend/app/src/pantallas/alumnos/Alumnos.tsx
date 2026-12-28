@@ -1,3 +1,4 @@
+import { IconPlus } from '@tabler/icons-react';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { api, datosDe, type Esquemas } from '../../api/cliente.ts';
@@ -10,6 +11,7 @@ import { Tabla } from '../../componentes/ui/Tabla.tsx';
 import { useFiltros } from '../../componentes/useFiltros.ts';
 import { usePedido } from '../../componentes/usePedido.ts';
 import { formatearDni } from '../../formato/numeros.ts';
+import { useSesion } from '../../sesion/contexto.ts';
 import { nombreCompleto } from '../etiquetas.ts';
 
 type Estado = Esquemas['FichaDeAlumno']['estado'];
@@ -23,6 +25,7 @@ const pedirCategorias = () => datosDe(api.GET('/api/v1/categorias'));
 /** P-04: buscar alumnos (CU-08, CU-20, #58). Muestra los activos, salvo que se elija otra cosa. */
 export function Alumnos() {
   const { filtro, pagina, poner, irAPagina, paraVolver } = useFiltros();
+  const { sesion } = useSesion();
   const [texto, categoria, elegido] = [filtro('texto'), filtro('categoria'), filtro('estado')];
   const estado = elegido === 'baja' || elegido === 'todos' ? elegido : 'activo';
   const categorias = usePedido(pedirCategorias);
@@ -41,7 +44,10 @@ export function Alumnos() {
 
   return (
     <section className="panel">
-      <h1>Alumnos</h1>
+      <div className="barra-de-listado">
+        <h1>Alumnos</h1>
+        {!sesion?.modoSoporte && <Link to="/alumnos/nuevo" className="boton boton--principal"><IconPlus aria-hidden="true" />Nuevo alumno</Link>}
+      </div>
       <div className="filtros">
         <Buscador etiqueta="Buscar" ayuda="Nombre, apellido o DNI del alumno o de un tutor." inicial={texto} alBuscar={buscar} />
         <Campo etiqueta="Categoría">
@@ -76,7 +82,7 @@ export function Alumnos() {
           (texto || categoria || estado !== 'activo' ? (
             <Vacio titulo="No encontramos alumnos">Probá con otras palabras, otra categoría u otro estado.</Vacio>
           ) : (
-            <Vacio titulo="No hay alumnos activos">Cuando haya, van a aparecer acá.</Vacio>
+            <Vacio titulo="No hay alumnos activos">Cargá el primero con “Nuevo alumno”.</Vacio>
           ))
         }
       >

@@ -461,7 +461,23 @@ export interface paths {
         };
         get: operations["Alumnos_listar"];
         put?: never;
-        post?: never;
+        post: operations["Alumnos_darDeAlta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/busqueda-por-dni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Alumnos_identificar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -476,8 +492,40 @@ export interface paths {
             cookie?: never;
         };
         get: operations["Alumnos_consultar"];
-        put?: never;
+        put: operations["Alumnos_modificar"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}/baja": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Alumnos_darDeBaja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumnos/{id}/reactivacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Alumnos_reactivar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -898,6 +946,31 @@ export interface components {
             tamano: number;
             total: number;
         };
+        AltaDeAlumno: {
+            dni: string;
+            nombre: string;
+            apellido: string;
+            /** Format: date */
+            fechaNacimiento: string;
+            domicilio: string;
+            escuelaAsiste: string | null;
+            observaciones: string | null;
+            tutores: components["schemas"]["TutorDelAlumno"][];
+            /** @description Un alumno de la escuela que es su hermano. Se suma a su grupo familiar. */
+            hermanoId: string | null;
+        };
+        TutorDelAlumno: {
+            dni: string;
+            parentesco: string;
+            /** @description Nulo para vincular a quien ya existe, después de confirmar quién es. */
+            datos: {
+                nombre: string;
+                apellido: string;
+                telefono: string;
+                mail: string | null;
+                telefonoEmergencia: string | null;
+            } | null;
+        };
         FichaDeAlumno: {
             id: string;
             nombre: string;
@@ -930,18 +1003,44 @@ export interface components {
                 /** @enum {string} */
                 estado: "activo" | "baja";
             }[];
+            /** @description Cada período en que estuvo activo, del último al primero (RN-35). */
+            permanencias: {
+                fechaAlta: string;
+                /** @description Nula si es la actual. */
+                fechaBaja: string | null;
+                motivoBaja: string | null;
+            }[];
+            /** @description Lo que debe por todo concepto (RN-32) y su saldo a favor (RN-63). */
+            deuda: {
+                total: string;
+                aFavor: string;
+            };
         };
-        TutorDelAlumno: {
+        BusquedaDeAlumno: {
             dni: string;
-            parentesco: string;
-            /** @description Nulo para vincular a quien ya existe, después de confirmar quién es. */
-            datos: {
+        };
+        AlumnoEncontrado: {
+            /** @description Nulo si no hay ninguno con ese DNI en la escuela. */
+            alumno: {
+                id: string;
                 nombre: string;
                 apellido: string;
-                telefono: string;
-                mail: string | null;
-                telefonoEmergencia: string | null;
+                /** @enum {string} */
+                estado: "activo" | "baja";
             } | null;
+        };
+        CambiosDeAlumno: {
+            dni: string;
+            nombre: string;
+            apellido: string;
+            /** Format: date */
+            fechaNacimiento: string;
+            domicilio: string;
+            escuelaAsiste: string | null;
+            observaciones: string | null;
+        };
+        BajaDeAlumno: {
+            motivo: string;
         };
         Hermano: {
             alumnoId: string;
@@ -2900,6 +2999,135 @@ export interface operations {
             };
         };
     };
+    Alumnos_darDeAlta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AltaDeAlumno"];
+            };
+        };
+        responses: {
+            /** @description El alumno quedó activo desde hoy. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_identificar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusquedaDeAlumno"];
+            };
+        };
+        responses: {
+            /** @description Quién es, para no cargarlo dos veces. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlumnoEncontrado"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
     Alumnos_consultar: {
         parameters: {
             query?: never;
@@ -2940,6 +3168,215 @@ export interface operations {
             };
             /** @description No existe, o es de otra escuela. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_modificar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiosDeAlumno"];
+            };
+        };
+        responses: {
+            /** @description La ficha con los cambios. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_darDeBaja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BajaDeAlumno"];
+            };
+        };
+        responses: {
+            /** @description El alumno quedó dado de baja desde hoy, con su deuda y su historial. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Alumnos_reactivar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El alumno está activo otra vez, con sus datos y la deuda anterior. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDeAlumno"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
