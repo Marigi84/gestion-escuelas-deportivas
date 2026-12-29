@@ -11,7 +11,7 @@ Cada hito se cierra con una prueba de aceptación (UAT) con la escuela piloto. D
 
 ## Calendario
 
-Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de revisión y decisión, con la construcción delegada. El valor más probable es de unas 15 semanas; el rango va de 11 a 24 semanas, así que en el peor caso la v1.0 terminaría a fines de mayo de 2027. Cada sprint de M2 lleva entre 31 y 39 puntos, cerca de la capacidad estimada de unos 36 puntos por sprint. Se recalculan al cerrar cada sprint. El 27/12/2026 los sprints 4 a 8 se adelantaron cuatro semanas ([minuta](minutas/2026-12-27-cierre-sprint-3.md)).
+Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de revisión y decisión, con la construcción delegada. El valor más probable es de unas 17 semanas; el rango va de 12 a 27 semanas, así que en el peor caso la v1.0 terminaría a mediados de junio de 2027. Los sprints 5 a 7 llevan 37 o 38 puntos, lo mismo que se terminó en los sprints 3 y 4. Se recalculan al cerrar cada sprint. El 27/12/2026 los sprints 4 a 8 se adelantaron cuatro semanas ([minuta](minutas/2026-12-27-cierre-sprint-3.md)).
 
 | Sprint | Fechas | Hito | Objetivo |
 |---|---|---|---|
@@ -19,9 +19,9 @@ Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de 
 | 2 | Terminado el 23/12/2026 | M2 | Esqueleto del backend, integración continua, despliegue del backend y la base, y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
 | 3 | Terminado el 26/12/2026 | M2 | Usuarios y acceso, escuelas y configuración, auditoría |
 | 4 | 28/12/2026 al 8/1/2027 | M2 | Alumnos, tutores, categorías y preinscripciones |
-| 5 | 11/1/2027 al 22/1/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria |
-| 6 | 25/1/2027 al 5/2/2027 | M2 | Pagos y recibos |
-| 7 | 8/2/2027 al 19/2/2027 | M2 | Pagos sin conexión, dashboard, reportes y UAT de M2 |
+| 5 | 11/1/2027 al 22/1/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria, aviso de caídas y guía de incidentes |
+| 6 | 25/1/2027 al 5/2/2027 | M2 | Pagos y recibos, segundo factor y pruebas de ataques |
+| 7 | 8/2/2027 al 19/2/2027 | M2 | Pagos sin conexión, dashboard, reportes, prueba de carga, accesibilidad, manual de uso y UAT de M2 |
 | 8 | 22/2/2027 al 5/3/2027 | M3 | Portal de familias, PWA instalable, mensajes a los tutores y UAT de M3 (21 puntos) |
 
 La administración queda lista para la UAT en la segunda mitad de febrero, antes de que empiecen las actividades del año en las escuelas deportivas, que suele ser en marzo. Las fechas no descuentan los feriados: se compensan adelantando trabajo.
