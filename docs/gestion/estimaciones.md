@@ -157,6 +157,8 @@ El 24/12/2026, al planificar el Sprint 3, la barra y el menú (1.2.8.1) pasaron 
 
 Al cerrar el Sprint 3, el 27/12/2026, la velocidad fue de 38 puntos, igual a lo planificado. La dedicación fue de 1 a 2 horas por día, menos que las 3 previstas ([minuta](minutas/2026-12-27-cierre-sprint-3.md)).
 
+Al cerrar el Sprint 4, el 29/12/2026, la velocidad fue otra vez de 38 puntos, con unas 2 horas por día ([minuta](minutas/2026-12-29-cierre-sprint-4.md)).
+
 El 29/12/2026, al comparar el proyecto con la guía general para comenzar proyectos, se sumaron 13 paquetes de seguridad y operación (1.2.9, 26 puntos) y la consulta legal (1.6.4.1, unas 3 horas de Marina). El total pasó a 268 puntos. El calendario no cambia, porque entran en los sprints 5 a 7 sin superar los 38 puntos.
 
 Como referencia, la misma v1.0 desarrollada a mano por una sola persona, a 2,5 horas por punto, llevaría unas 43 semanas. Esa equivalencia sale de comparar los puntos de los paquetes con estimación PERT con sus horas esperadas.

@@ -18,7 +18,7 @@ Las fechas salen de las [estimaciones](estimaciones.md): 15 horas por semana de 
 | 1 | Terminado el 11/12/2026 | M1 | Esqueleto del frontend, proveedores, dominio y sitio público de Rojas FC publicado |
 | 2 | Terminado el 23/12/2026 | M2 | Esqueleto del backend, integración continua, despliegue del backend y la base, y pruebas de concepto de pagos sin conexión y simultáneos (ADR-010) |
 | 3 | Terminado el 26/12/2026 | M2 | Usuarios y acceso, escuelas y configuración, auditoría |
-| 4 | 28/12/2026 al 8/1/2027 | M2 | Alumnos, tutores, categorías y preinscripciones |
+| 4 | Terminado el 29/12/2026 | M2 | Alumnos, tutores, categorías y preinscripciones |
 | 5 | 11/1/2027 al 22/1/2027 | M2 | Cuotas, apertura del mes, eventos e indumentaria, aviso de caídas y guía de incidentes |
 | 6 | 25/1/2027 al 5/2/2027 | M2 | Pagos y recibos, segundo factor y pruebas de ataques |
 | 7 | 8/2/2027 al 19/2/2027 | M2 | Pagos sin conexión, dashboard, reportes, prueba de carga, accesibilidad, manual de uso y UAT de M2 |
