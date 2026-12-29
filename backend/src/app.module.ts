@@ -31,6 +31,7 @@ import { ImportacionService } from './preinscripciones/importacion.service.js';
 import { PlanillasDeGoogle } from './preinscripciones/planillas-de-google.js';
 import { PreinscripcionesController } from './preinscripciones/preinscripciones.controller.js';
 import { PreinscripcionesService } from './preinscripciones/preinscripciones.service.js';
+import { ResolucionService } from './preinscripciones/resolucion.service.js';
 import { RegistroController } from './registro/registro.controller.js';
 import { RegistroService } from './registro/registro.service.js';
 import { SaludController } from './salud/salud.controller.js';
@@ -75,6 +76,7 @@ import { TutoresService } from './tutores/tutores.service.js';
     PagosService,
     PlanillasDeGoogle,
     PreinscripcionesService,
+    ResolucionService,
     RegistroService,
     SaludDelAlumnoService,
     SesionesService,

@@ -8,7 +8,7 @@ import { respuesta, TITULOS } from '../planilla-de-prueba.js';
 import { AplicacionDePrueba } from './aplicacion-de-prueba.js';
 import { Navegador, SUPERADMIN_DE_PRUEBA } from './sesion-de-prueba.js';
 
-// Criterios de #63 y #65 (CU-05, CU-25). Google se reemplaza: cómo se leen las planillas se prueba en las unitarias.
+// Criterios de #63, #64 y #65 (CU-05, CU-25). Google se reemplaza: cómo se leen las planillas se prueba en las unitarias.
 const CLAVE = 'clave-de-las-tareas-para-las-pruebas';
 const PLANILLA = 'a'.repeat(44);
 const ENLACE = `https://docs.google.com/spreadsheets/d/${PLANILLA}/edit?gid=1#gid=1`;
@@ -20,7 +20,7 @@ const BRUNO = respuesta({ 'Marca temporal': 46388.25, 'Nombre del alumno': 'Brun
 /** Con el cuerpo como `unknown`, en lugar de `any`. */
 const datosDe = (respondida: Response): { status: number; body: unknown } => ({ status: respondida.status, body: respondida.body as unknown });
 
-describe('preinscripciones (#63, #65)', () => {
+describe('preinscripciones (#63, #64, #65)', () => {
   let prueba: AplicacionDePrueba;
   let admin: Navegador;
   let filas: Celda[][];
@@ -59,8 +59,8 @@ describe('preinscripciones (#63, #65)', () => {
   const consultar = async (id: string, quien = admin): Promise<Preinscripcion> => (await quien.pedir('get', `/preinscripciones/${id}`)).body as Preinscripcion;
   const idDe = async (nombre: string): Promise<string> => (await listar()).datos.find(({ alumno }) => alumno?.nombre === nombre)?.id ?? '';
   const contar = async (tabla: string): Promise<number> => Number((await prueba.dueno.query<{ n: string }>(`select count(*) as n from ${tabla}`)).rows[0]?.n);
-  /** Lo que todavía hace la entrega siguiente (#64), directo en la base. */
-  const rechazar = (id: string, dias: number): Promise<unknown> =>
+  /** Rechazada hace tantos días. */
+  const rechazadaHace = (id: string, dias: number): Promise<unknown> =>
     prueba.dueno.query(`update preinscripcion set estado = 'rechazada', resuelta_por = 2, resuelta_en = now() - make_interval(days => $2) where id = $1`, [id, dias]);
 
   describe('planilla de la escuela', () => {
@@ -121,7 +121,7 @@ describe('preinscripciones (#63, #65)', () => {
 
     it('una rechazada cuyos datos ya se borraron no vuelve a entrar', async () => {
       await importar();
-      await rechazar(await idDe('Sofía'), 31);
+      await rechazadaHace(await idDe('Sofía'), 31);
       await correrTarea();
       expect(await importar()).toEqual({ importadas: 0, conProblemas: [] });
     });
@@ -146,7 +146,7 @@ describe('preinscripciones (#63, #65)', () => {
       await importar();
       const { body } = datosDe(await admin.pedir('get', `/preinscripciones/${await idDe('Sofía')}/duplicados`));
       expect(body).toEqual({
-        alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'activo' },
+        alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'activo', deuda: expect.stringMatching(/^\d+\.\d{2}$/) as string },
         tutores: [{ dni: '20111111', nombre: 'Laura', apellido: 'Ejemplo', enLaEscuela: true }, { dni: DNI_DE_ROSA, nombre: 'Rosa', apellido: 'Vecina', enLaEscuela: false }],
         pendientes: [{ id: await idDe('Otra'), nombre: 'Otra', apellido: 'Inventada', recibidaEn: '2027-01-01T03:00:00+00:00' }],
       });
@@ -169,7 +169,7 @@ describe('preinscripciones (#63, #65)', () => {
 
       expect((await admin.pedir('put', `/preinscripciones/${id}`, { ...corregidos, tutores: [] })).status).toBe(400);
       expect((await admin.pedir('put', `/preinscripciones/${id}`, { ...corregidos, alumno: { ...corregidos.alumno, fechaNacimiento: '2999-01-01' } })).status).toBe(422);
-      await rechazar(id, 0);
+      await rechazadaHace(id, 0);
       const { status, body } = datosDe(await admin.pedir('put', `/preinscripciones/${id}`, corregidos));
       expect([status, (body as { detail: string }).detail]).toEqual([409, 'La preinscripción ya está rechazada. Actualizá la página.']);
     });
@@ -201,6 +201,115 @@ describe('preinscripciones (#63, #65)', () => {
     });
   });
 
+  describe('resolución (#64)', () => {
+    const NUEVA = { reactivar: null, tutoresExistentes: [] };
+    const aprobar = (id: string, cuerpo: object = NUEVA): Promise<Response> => admin.pedir('post', `/preinscripciones/${id}/aprobacion`, cuerpo);
+    const filasDe = async (consulta: string, valores: unknown[] = []): Promise<unknown[]> => (await prueba.dueno.query<object>(consulta, valores)).rows;
+    let dni = 56_000_000;
+    /** Una pendiente con un alumno y un tutor que no están cargados. */
+    const importarUna = async (cambios: Record<string, Celda> = {}): Promise<{ id: string; dniDelAlumno: string }> => {
+      dni += 2;
+      filas = [respuesta({ 'Marca temporal': 46388 + (dni - 56_000_000) / 1000, 'DNI del alumno': dni, 'DNI del tutor': dni + 1, Alergias: 'Penicilina', ...cambios })];
+      expect(await importar()).toEqual({ importadas: 1, conProblemas: [] });
+      return { id: await idDe('Sofía'), dniDelAlumno: String(cambios['DNI del alumno'] ?? dni) };
+    };
+    const FICHA = `select a.id::text, a.domicilio, a.observaciones, s.alergias, s.condiciones_medicas,
+        (select count(*)::int from permanencia p where p.alumno_id = a.id and p.fecha_baja is null) as abiertas,
+        (select array_agg(t.dni || ' ' || t.nombre || ' ' || at.parentesco order by t.dni) from alumno_tutor at join tutor t on t.id = at.tutor_id where at.alumno_id = a.id) as tutores
+      from alumno a left join datos_salud s on s.alumno_id = a.id where a.escuela_id = 1 and a.dni = $1`;
+
+    it('al aprobar se crean el alumno, su salud y sus tutores, y se borran los datos de la preinscripción (RN-27)', async () => {
+      const { id, dniDelAlumno } = await importarUna();
+      const { status, body } = datosDe(await aprobar(id));
+      expect(status).toBe(200);
+      const [alumno] = (await filasDe(FICHA, [dniDelAlumno])) as { id: string }[];
+      expect(alumno).toMatchObject({ alergias: 'Penicilina', condiciones_medicas: null, observaciones: null, abiertas: 1, tutores: [`${Number(dniDelAlumno) + 1} Elena Madre`] });
+      expect(body).toMatchObject({ estado: 'aprobada', datos: null, alumnoId: alumno?.id, alumno: { nombre: 'Sofía' }, resuelta: { por: expect.any(String) as string } });
+      expect(await filasDe('select datos, dni_alumno from preinscripcion where id = $1', [id])).toEqual([{ datos: null, dni_alumno: null }]);
+      expect(await filasDe('select debe_cambiar_contrasena from usuario u join tutor t on t.usuario_id = u.id where t.dni = $1', [String(Number(dniDelAlumno) + 1)])).toEqual([{ debe_cambiar_contrasena: true }]);
+      expect((await prueba.acciones('preinscripcion', id)).map(({ accion }) => accion)).toEqual(['aprobar_preinscripcion']);
+      expect(JSON.stringify(await filasDe('select detalle from auditoria'))).not.toMatch(/penicilina/i);
+      expect(await listar('?estado=aprobada')).toMatchObject({ total: 1, pendientes: 0, datos: [{ id, alumno: { nombre: 'Sofía' } }] });
+    });
+
+    it('un tutor que ya existe se vincula, solo si se confirmó, y no cambian sus datos (RN-29)', async () => {
+      const { id, dniDelAlumno } = await importarUna({ 'DNI del tutor': DNI_DE_ROSA, 'WhatsApp del tutor': '1100000000' });
+      const usuarios = await contar('usuario');
+      expect((await aprobar(id)).status).toBe(409);
+      expect(await filasDe(FICHA, [dniDelAlumno])).toEqual([]);
+      expect((await aprobar(id, { ...NUEVA, tutoresExistentes: [DNI_DE_ROSA] })).status).toBe(200);
+      expect(await filasDe(FICHA, [dniDelAlumno])).toMatchObject([{ tutores: [`${DNI_DE_ROSA} Rosa Madre`] }]);
+      expect(await filasDe('select telefono, mail from tutor where dni = $1', [DNI_DE_ROSA])).toEqual([{ telefono: '011 5555-7777', mail: 'rosa@vecina.test' }]);
+      expect(await contar('usuario')).toBe(usuarios);
+    });
+
+    it('un alumno dado de baja vuelve con los datos nuevos, y puede volver más de una vez (RN-29, RN-34)', async () => {
+      const primera = await importarUna();
+      const { alumnoId } = datosDe(await aprobar(primera.id)).body as Preinscripcion;
+      const tutor = String(Number(primera.dniDelAlumno) + 1);
+      await prueba.dueno.query(`update permanencia set fecha_alta = '2025-03-01', fecha_baja = '2025-12-01', motivo_baja = 'Se mudó', baja_por = 2 where alumno_id = $1`, [alumnoId]);
+      await prueba.dueno.query(`update alumno set observaciones = 'Usa anteojos' where id = $1`, [alumnoId]);
+
+      const { id } = await importarUna({
+        'DNI del alumno': primera.dniDelAlumno, 'DNI del tutor': tutor, 'Domicilio del alumno': 'Casa nueva 9', Alergias: '', 'Condiciones médicas': 'Asma',
+        'Nombre del segundo tutor': 'Raúl', 'Apellido del segundo tutor': 'V', 'DNI del segundo tutor': '59000000', 'Parentesco del segundo tutor': 'Padre', 'WhatsApp del segundo tutor': '1',
+      });
+      expect((await admin.pedir('get', `/preinscripciones/${id}/duplicados`)).body).toMatchObject({ alumno: { id: alumnoId, estado: 'baja', deuda: '0.00' } });
+      const vista = { reactivar: alumnoId, tutoresExistentes: [tutor] };
+      expect((await aprobar(id, { ...vista, reactivar: null })).status).toBe(409);
+      expect((await aprobar(id, { ...vista, reactivar: '1' })).status).toBe(409);
+      expect((await aprobar(id, { ...vista, reactivar: '999999' })).status).toBe(404);
+      expect((await aprobar(id, vista)).body).toMatchObject({ estado: 'aprobada', alumnoId });
+      expect(await filasDe(FICHA, [primera.dniDelAlumno])).toMatchObject([
+        { id: alumnoId, domicilio: 'Casa nueva 9', observaciones: 'Usa anteojos', alergias: 'Penicilina', condiciones_medicas: 'Asma', abiertas: 1, tutores: [`${tutor} Elena Madre`, '59000000 Raúl Padre'] },
+      ]);
+      expect((await prueba.acciones('alumno', alumnoId ?? '')).map(({ accion }) => accion)).toEqual(
+        ['dar_de_alta', 'vincular_tutor', 'modificar_salud', 'reactivar', 'modificar_alumno', 'vincular_tutor', 'modificar_salud'],
+      );
+    });
+
+    it('si el alumno ya está activo no se aprueba, y no queda nada a medias', async () => {
+      const { id } = await importarUna({ 'DNI del alumno': '50111111' });
+      const [tutores, auditoria] = [await contar('tutor'), await contar('auditoria')];
+      expect((await aprobar(id)).body).toMatchObject({ status: 409, detail: 'Ya hay un alumno con ese DNI en la escuela.' });
+      expect((await aprobar(id, { ...NUEVA, reactivar: '1' })).body).toMatchObject({ status: 409, detail: 'El alumno ya está activo.' });
+      expect([await contar('tutor'), await contar('auditoria')]).toEqual([tutores, auditoria]);
+      expect(await consultar(id)).toMatchObject({ estado: 'pendiente' });
+    });
+
+    it('al rechazarla no se crea ningún alumno y queda quién y cuándo', async () => {
+      const { id } = await importarUna();
+      const alumnos = await contar('alumno');
+      const { status, body } = datosDe(await admin.pedir('post', `/preinscripciones/${id}/rechazo`));
+      expect([status, body]).toMatchObject([200, { estado: 'rechazada', alumnoId: null, resuelta: { en: expect.any(String) as string, por: expect.any(String) as string }, datos: { alumno: { nombre: 'Sofía' } } }]);
+      expect(await contar('alumno')).toBe(alumnos);
+      expect((await prueba.acciones('preinscripcion', id)).map(({ accion }) => accion)).toEqual(['rechazar_preinscripcion']);
+      expect((await aprobar(id)).body).toMatchObject({ status: 409, detail: 'La preinscripción ya está rechazada. Actualizá la página.' });
+    });
+
+    it('si dos personas la resuelven a la vez, vale la primera', async () => {
+      const { id, dniDelAlumno } = await importarUna();
+      const resultados = await Promise.all([aprobar(id), aprobar(id), admin.pedir('post', `/preinscripciones/${id}/rechazo`)]);
+      expect(resultados.map(({ status }) => status).sort()).toEqual([200, 409, 409]);
+      const { estado } = await consultar(id);
+      expect(await filasDe('select 1 from alumno where dni = $1', [dniDelAlumno])).toHaveLength(estado === 'aprobada' ? 1 : 0);
+      expect(await prueba.acciones('preinscripcion', id)).toHaveLength(1);
+    });
+
+    it('la de otra escuela no existe y el modo soporte no puede resolver', async () => {
+      const { id } = await importarUna();
+      const soporte = new Navegador(prueba.app);
+      await soporte.ingresar(SUPERADMIN_DE_PRUEBA);
+      await soporte.pedir('post', '/plataforma/escuelas/1/soporte');
+      expect((await soporte.pedir('post', `/preinscripciones/${id}/aprobacion`, NUEVA)).status).toBe(403);
+      expect((await soporte.pedir('post', `/preinscripciones/${id}/rechazo`)).status).toBe(403);
+      await prueba.dueno.query("insert into preinscripcion (escuela_id, recibida_en, estado, dni_alumno, datos) select 2, now(), 'pendiente', dni_alumno, datos from preinscripcion where id = $1", [id]);
+      const [ajena] = (await filasDe('select id::text from preinscripcion where escuela_id = 2')) as { id: string }[];
+      expect((await aprobar(ajena?.id ?? '')).status).toBe(404);
+      expect((await admin.pedir('post', `/preinscripciones/${ajena?.id}/rechazo`)).status).toBe(404);
+    });
+  });
+
   const correrTarea = async (): Promise<unknown> => {
     const { status, body } = datosDe(await request(prueba.app.getHttpServer()).post('/api/v1/tareas/preinscripciones-rechazadas').set('Authorization', `Bearer ${CLAVE}`));
     expect(status).toBe(200);
@@ -210,8 +319,8 @@ describe('preinscripciones (#63, #65)', () => {
   it('la tarea diaria borra los datos de las rechazadas hace 31 días y conserva los de 29 (#65, RN-27)', async () => {
     await importar();
     const [sofia, bruno] = [await idDe('Sofía'), await idDe('Bruno')];
-    await rechazar(sofia, 31);
-    await rechazar(bruno, 29);
+    await rechazadaHace(sofia, 31);
+    await rechazadaHace(bruno, 29);
     expect(await correrTarea()).toEqual({ borradas: 1 });
     expect(await correrTarea()).toEqual({ borradas: 0 });
     expect(await consultar(sofia)).toMatchObject({ estado: 'rechazada', alumno: null, datos: null, resuelta: { por: expect.any(String) as string } });

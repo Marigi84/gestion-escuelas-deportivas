@@ -32,15 +32,23 @@ export class SaludDelAlumnoService {
     return this.baseDeDatos.enEscuela(contexto, (tx) => this.leer(tx, contexto.escuelaId, id));
   }
 
-  modificar(contexto: ContextoDeEscuela, id: bigint, { alergias, condicionesMedicas }: CambiosDeSalud): Promise<SaludDelAlumno> {
-    return this.baseDeDatos.enEscuela(contexto, async (tx) => {
-      const antes = await this.leer(tx, contexto.escuelaId, id);
-      if (antes.alergias === alergias && antes.condicionesMedicas === condicionesMedicas) return antes;
-      const datos = { alergias, condiciones_medicas: condicionesMedicas };
-      await tx.datos_salud.upsert({ where: { alumno_id: id }, update: datos, create: { alumno_id: id, escuela_id: contexto.escuelaId, ...datos } });
-      await this.registrar(tx, contexto, id, 'modificar_salud');
-      return this.leer(tx, contexto.escuelaId, id);
-    });
+  modificar(contexto: ContextoDeEscuela, id: bigint, cambios: CambiosDeSalud): Promise<SaludDelAlumno> {
+    return this.baseDeDatos.enEscuela(contexto, (tx) => this.guardar(tx, contexto, id, () => cambios));
+  }
+
+  /** Lo que contestó la familia en el formulario (CU-05). Lo que dejó en blanco no borra lo que ya estaba. */
+  async completar(tx: Transaccion, contexto: ContextoDeEscuela, id: bigint, { alergias, condicionesMedicas }: CambiosDeSalud): Promise<void> {
+    await this.guardar(tx, contexto, id, (antes) => ({ alergias: alergias ?? antes.alergias, condicionesMedicas: condicionesMedicas ?? antes.condicionesMedicas }));
+  }
+
+  private async guardar(tx: Transaccion, contexto: ContextoDeEscuela, id: bigint, cambiar: (antes: SaludDelAlumno) => CambiosDeSalud): Promise<SaludDelAlumno> {
+    const antes = await this.leer(tx, contexto.escuelaId, id);
+    const { alergias, condicionesMedicas } = cambiar(antes);
+    if (antes.alergias === alergias && antes.condicionesMedicas === condicionesMedicas) return antes;
+    const datos = { alergias, condiciones_medicas: condicionesMedicas };
+    await tx.datos_salud.upsert({ where: { alumno_id: id }, update: datos, create: { alumno_id: id, escuela_id: contexto.escuelaId, ...datos } });
+    await this.registrar(tx, contexto, id, 'modificar_salud');
+    return this.leer(tx, contexto.escuelaId, id);
   }
 
   /** Guarda el nuevo y, cuando la base ya lo usa, borra el anterior: si algo falla, sigue el que estaba. */

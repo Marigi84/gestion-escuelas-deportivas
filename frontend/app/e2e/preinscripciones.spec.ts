@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/** Preinscripciones (#63): accesibles y sin desplazamiento horizontal en un celular; en escritorio, la lista y el detalle a la par. La API se simula. */
+/** Preinscripciones (#63, #64): accesibles y sin desplazamiento horizontal en un celular; en escritorio, la lista y el detalle a la par. La API se simula. */
 const RESUMEN = { id: '7', estado: 'pendiente', recibidaEn: '2026-12-31T15:00:00Z', alumno: { nombre: 'Sofía Maximiliana', apellido: 'Fernández de la Prueba', categoria: 2015 }, alumnoId: null, resuelta: null };
 const TUTOR = { dni: '30123456', nombre: 'Elena', apellido: 'Inventada', parentesco: 'Madre', telefono: '1155550101', mail: 'elena.con.un.mail.bastante.largo@correo-demo.test', telefonoEmergencia: null };
 const RESPUESTAS: Record<string, object> = {
@@ -18,7 +18,7 @@ const RESPUESTAS: Record<string, object> = {
     },
   },
   '/preinscripciones/7/duplicados': {
-    alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'baja' },
+    alumno: { id: '1', nombre: 'Tomás', apellido: 'Ejemplo', estado: 'baja', deuda: '15000.00' },
     tutores: [{ dni: '30123456', nombre: 'Rosa', apellido: 'Vecina', enLaEscuela: false }],
     pendientes: [{ id: '8', nombre: 'Bruno', apellido: 'Prueba', recibidaEn: '2026-12-30T15:00:00Z' }],
   },
@@ -58,6 +58,12 @@ test('en un celular se ve la lista o el detalle, y se puede volver', async ({ pa
   await page.getByRole('button', { name: 'Guardar correcciones' }).click();
   await expect(page.getByRole('group', { name: 'Tutor 2' }).getByLabel('DNI')).toBeFocused();
   await revisar(page);
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('button', { name: 'Aprobar y reactivar' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Rechazar' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await revisar(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
   await page.getByRole('link', { name: 'Volver al listado' }).click();
   await expect(lista(page)).toBeVisible();
 });

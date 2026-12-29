@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { esquemaDeCambiosDeAlumno } from '../alumnos/alumnos.esquemas.js';
 import { esquemaDeCambiosDeSalud } from '../alumnos/salud.esquemas.js';
-import { dni, mail, texto } from '../comun/campos.js';
+import { dni, identificador, mail, texto } from '../comun/campos.js';
 import { esquemaDePagina, esquemaDePaginacion } from '../comun/paginacion.js';
 
 const estado = z.enum(['pendiente', 'aprobada', 'rechazada'], { error: 'El estado tiene que ser pendiente, aprobada o rechazada.' });
@@ -75,7 +75,7 @@ export const esquemaDePreinscripcion = z
 export const esquemaDeDuplicados = z
   .object({
     alumno: z
-      .object({ id: z.string(), nombre: z.string(), apellido: z.string(), estado: z.enum(['activo', 'baja']) })
+      .object({ id: z.string(), nombre: z.string(), apellido: z.string(), estado: z.enum(['activo', 'baja']), deuda: z.string().meta({ description: 'Lo que debe por todo concepto (RN-34).' }) })
       .nullable()
       .meta({ description: 'Un alumno de la escuela con el mismo DNI.' }),
     tutores: z
@@ -86,6 +86,14 @@ export const esquemaDeDuplicados = z
       .meta({ description: 'Otras preinscripciones pendientes del mismo alumno.' }),
   })
   .meta({ id: 'Duplicados' });
+
+/** Aprobar lleva lo que se vio al revisar: si cambió, se rechaza en lugar de vincular a alguien sin confirmarlo (RN-29). */
+export const esquemaDeAprobacion = z
+  .strictObject({
+    reactivar: identificador.nullable().meta({ description: 'El alumno dado de baja que vuelve. Nulo para crear uno nuevo.' }),
+    tutoresExistentes: z.array(dni).max(6).meta({ description: 'Los DNI de los tutores que ya existen y se vinculan. Los demás se crean.' }),
+  })
+  .meta({ id: 'AprobacionDePreinscripcion' });
 
 export const esquemaDePlanilla = z
   .object({
@@ -124,6 +132,7 @@ export type FiltroDePreinscripciones = z.infer<typeof esquemaDeFiltroDePreinscri
 export type ListadoDePreinscripciones = z.infer<typeof esquemaDeListadoDePreinscripciones>;
 export type Preinscripcion = z.infer<typeof esquemaDePreinscripcion>;
 export type Duplicados = z.infer<typeof esquemaDeDuplicados>;
+export type Aprobacion = z.infer<typeof esquemaDeAprobacion>;
 export type Planilla = z.infer<typeof esquemaDePlanilla>;
 export type CambioDePlanilla = z.infer<typeof esquemaDeCambioDePlanilla>;
 export type Importacion = z.infer<typeof esquemaDeImportacion>;

@@ -8,9 +8,11 @@ import { Contexto, SesionDelPedido } from '../sesion/sesion.guardia.js';
 import { enModoSoporte, type Sesion } from '../sesion/sesiones.service.js';
 import { ImportacionService } from './importacion.service.js';
 import {
+  type Aprobacion,
   type CambioDePlanilla,
   type DatosDePreinscripcion,
   type Duplicados,
+  esquemaDeAprobacion,
   esquemaDeCambioDePlanilla,
   esquemaDeDatosDePreinscripcion,
   esquemaDeDuplicados,
@@ -26,6 +28,7 @@ import {
   type Preinscripcion,
 } from './preinscripciones.esquemas.js';
 import { NO_EXISTE_LA_PREINSCRIPCION, PreinscripcionesService } from './preinscripciones.service.js';
+import { ResolucionService } from './resolucion.service.js';
 
 const aId = idDeLaRuta(NO_EXISTE_LA_PREINSCRIPCION);
 
@@ -35,6 +38,7 @@ export class PreinscripcionesController {
   constructor(
     private readonly preinscripciones: PreinscripcionesService,
     private readonly importacion: ImportacionService,
+    private readonly resolucion: ResolucionService,
   ) {}
 
   @Get()
@@ -100,5 +104,25 @@ export class PreinscripcionesController {
     @Body({ schema: esquemaDeDatosDePreinscripcion }) datos: DatosDePreinscripcion,
   ): Promise<Preinscripcion> {
     return this.preinscripciones.corregir(contexto, id, datos);
+  }
+
+  /** Crea o reactiva al alumno, crea o vincula a sus tutores y borra los datos personales de la preinscripción: todo o nada. */
+  @Post(':id/aprobacion')
+  @HttpCode(200)
+  @ApiId()
+  @ApiResponse({ status: 200, description: 'La preinscripción aprobada, sin datos personales y con su alumno.', standardSchema: esquemaDePreinscripcion })
+  @ApiErrores(400, 401, 403, 404, 409, 422)
+  aprobar(@Contexto() contexto: ContextoDeEscuela, @Param('id', aId) id: bigint, @Body({ schema: esquemaDeAprobacion }) aprobacion: Aprobacion): Promise<Preinscripcion> {
+    return this.resolucion.aprobar(contexto, id, aprobacion);
+  }
+
+  /** No crea ningún alumno. Los datos se borran a los 30 días (RN-27). */
+  @Post(':id/rechazo')
+  @HttpCode(200)
+  @ApiId()
+  @ApiResponse({ status: 200, description: 'La preinscripción rechazada.', standardSchema: esquemaDePreinscripcion })
+  @ApiErrores(401, 403, 404, 409)
+  rechazar(@Contexto() contexto: ContextoDeEscuela, @Param('id', aId) id: bigint): Promise<Preinscripcion> {
+    return this.resolucion.rechazar(contexto, id);
   }
 }

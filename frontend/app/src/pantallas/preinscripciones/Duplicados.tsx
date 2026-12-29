@@ -1,26 +1,21 @@
-import { useCallback } from 'react';
 import { Link, useLocation } from 'react-router';
-import { api, datosDe, type Esquemas } from '../../api/cliente.ts';
-import { AvisoDeError } from '../../componentes/AvisoDeError.tsx';
+import type { Esquemas } from '../../api/cliente.ts';
 import { Aviso } from '../../componentes/ui/Aviso.tsx';
-import { usePedido } from '../../componentes/usePedido.ts';
 import { formatearFechaHora } from '../../formato/fechas.ts';
+import { formatearPesos } from '../../formato/importes.ts';
 import { formatearDni } from '../../formato/numeros.ts';
 
-/** Avisa quiénes ya están cargados con el mismo DNI (RN-29). Se vuelve a buscar cuando se corrige la preinscripción. */
-export function Duplicados({ preinscripcion }: { preinscripcion: Esquemas['Preinscripcion'] }) {
+/** Avisa quiénes ya están cargados con el mismo DNI y qué pasa con ellos al aprobar (RN-29, RN-34). */
+export function Duplicados({ duplicados: { alumno, tutores, pendientes } }: { duplicados: Esquemas['Duplicados'] }) {
   const { search } = useLocation();
-  const pedido = usePedido(
-    useCallback(() => datosDe(api.GET('/api/v1/preinscripciones/{id}/duplicados', { params: { path: { id: preinscripcion.id } } })), [preinscripcion]),
-  );
-  if (pedido.estado === 'cargando') return null;
-  if (pedido.estado === 'error') return <AvisoDeError error={pedido.error} />;
-  const { alumno, tutores, pendientes } = pedido.datos;
   return (
     <>
       {alumno && (
         <Aviso tipo="atencion" accion={<Link to={`/alumnos/${alumno.id}`}>Ver la ficha</Link>}>
-          Ya hay un alumno con ese DNI: <strong>{alumno.nombre} {alumno.apellido}</strong>, {alumno.estado === 'activo' ? 'que está activo.' : 'dado de baja.'}
+          Ya hay un alumno con ese DNI: <strong>{alumno.nombre} {alumno.apellido}</strong>, {alumno.estado === 'activo'
+            ? 'que está activo. Corregí el DNI si está mal, o rechazala.'
+            : 'dado de baja. Al aprobar, vuelve con su historial y con los datos de esta preinscripción.'}
+          {alumno.estado === 'baja' && Number(alumno.deuda) > 0 && ` Tiene una deuda anterior de ${formatearPesos(alumno.deuda)}: vos decidís si tiene que saldarla.`}
         </Aviso>
       )}
       {pendientes.map((otra) => (
@@ -30,7 +25,7 @@ export function Duplicados({ preinscripcion }: { preinscripcion: Esquemas['Prein
       ))}
       {tutores.map(({ dni, nombre, apellido, enLaEscuela }) => (
         <Aviso key={dni} tipo="info">
-          El tutor con DNI {formatearDni(dni)} ya existe: <strong>{nombre} {apellido}</strong>{enLaEscuela ? ', de otro alumno de la escuela' : ''}. Se va a vincular, sin crear otro.
+          El tutor con DNI {formatearDni(dni)} ya existe: <strong>{nombre} {apellido}</strong>{enLaEscuela ? ', que ya es tutor en la escuela' : ''}. Se va a vincular, con los datos de contacto que ya tenía.
         </Aviso>
       ))}
     </>
