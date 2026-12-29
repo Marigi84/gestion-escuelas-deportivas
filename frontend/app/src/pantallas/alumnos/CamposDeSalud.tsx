@@ -10,7 +10,7 @@ export type Salud = Record<keyof Datos, string>;
 
 export const SALUD_VACIA: Salud = { alergias: '', condicionesMedicas: '' };
 export const saludDe = ({ alergias, condicionesMedicas }: Datos): Salud => ({ alergias: alergias ?? '', condicionesMedicas: condicionesMedicas ?? '' });
-const saludParaEnviar = ({ alergias, condicionesMedicas }: Salud): Datos => ({ alergias: alergias.trim() || null, condicionesMedicas: condicionesMedicas.trim() || null });
+export const saludParaEnviar = ({ alergias, condicionesMedicas }: Salud): Datos => ({ alergias: alergias.trim() || null, condicionesMedicas: condicionesMedicas.trim() || null });
 export const tieneDatosDeSalud = (salud: Salud): boolean => Object.values(saludParaEnviar(salud)).some(Boolean);
 
 const rutaDe = (id: string) => ({ params: { path: { id } } });

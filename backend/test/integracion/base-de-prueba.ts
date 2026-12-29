@@ -20,7 +20,7 @@ const porVersion = (a: string, b: string): number =>
 
 /**
  * Levanta PostgreSQL 16 y crea la base como en producción: los usuarios con
- * scripts/crear-usuarios.sql, las migraciones de db/migraciones y los datos ficticios (V100),
+ * scripts/crear-usuarios.sql, las migraciones de db/migraciones y los datos ficticios (V100 en adelante),
  * aplicados como gestion_owner. Las pruebas SQL de la base y Flyway se verifican aparte, en la
  * integración continua de la base.
  */
@@ -46,7 +46,7 @@ export async function levantarBase(): Promise<BaseDePrueba> {
   const migraciones = readdirSync(join(DB, 'migraciones'));
   const archivos = [
     ...migraciones.filter((f) => f.startsWith('V')).sort(porVersion).map((f) => join(DB, 'migraciones', f)),
-    join(DB, 'datos-prueba', 'V100__datos_ficticios.sql'),
+    ...readdirSync(join(DB, 'datos-prueba')).sort(porVersion).map((f) => join(DB, 'datos-prueba', f)),
     // Las repetibles van al final, como en Flyway.
     ...migraciones.filter((f) => f.startsWith('R')).sort().map((f) => join(DB, 'migraciones', f)),
   ];

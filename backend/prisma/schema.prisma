@@ -112,6 +112,7 @@ model configuracion {
   direccion             String?                 @db.VarChar(200)
   dia_vencimiento       Int                     @db.SmallInt
   descuento_hermanos    Decimal                 @db.Decimal(5, 2)
+  planilla_id           String?                 @unique(map: "configuracion_planilla_uk", where: raw("(planilla_id IS NOT NULL)")) @db.VarChar(100)
   escuela               escuela                 @relation(fields: [escuela_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   configuracion_recargo configuracion_recargo[]
 }

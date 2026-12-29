@@ -130,6 +130,8 @@ jobs:
           B2_ARCHIVOS_APPLICATION_KEY: ${{ secrets.B2_ARCHIVOS_APPLICATION_KEY }}
           # Clave de las tareas programadas (tareas-diarias.yml). Sin ella, la API las rechaza.
           TAREAS_CLAVE: ${{ secrets.TAREAS_CLAVE }}
+          # Cuenta de servicio de Google que lee las planillas de preinscripciones (RN-25). Es un archivo JSON.
+          GOOGLE_CUENTA_DE_SERVICIO: ${{ secrets.GOOGLE_CUENTA_DE_SERVICIO }}
           # Registro público de escuelas: cerrado hasta que la variable de GitHub diga "si".
           REGISTRO_ABIERTO: ${{ vars.REGISTRO_ABIERTO || 'no' }}
         run: |
@@ -140,6 +142,13 @@ jobs:
           if [ -z "$TAREAS_CLAVE" ]; then
             echo "::warning::Falta el secreto TAREAS_CLAVE: la API va a rechazar las tareas programadas."
           fi
+          if [ -z "$GOOGLE_CUENTA_DE_SERVICIO" ]; then
+            echo "::warning::Falta el secreto GOOGLE_CUENTA_DE_SERVICIO: no se van a poder importar preinscripciones."
+          elif ! jq -e '.client_email and .private_key' <<< "$GOOGLE_CUENTA_DE_SERVICIO" > /dev/null 2>&1; then
+            # Con un dato mal cargado la API no arranca: se publica sin él.
+            echo "::warning::GOOGLE_CUENTA_DE_SERVICIO no es el archivo JSON completo de la clave: no se van a poder importar preinscripciones."
+            GOOGLE_CUENTA_DE_SERVICIO=""
+          fi
           host_pooler="${NEON_HOST/./-pooler.}"
           jq -n \
             --arg entorno "$ENTORNO_API" \
@@ -148,6 +157,7 @@ jobs:
             --arg correo "$RESEND_API_KEY" \
             --arg registro "$REGISTRO_ABIERTO" \
             --arg tareas "$TAREAS_CLAVE" \
+            --arg google "$GOOGLE_CUENTA_DE_SERVICIO" \
             --arg a_endpoint "$B2_ENDPOINT" --arg a_deposito "$B2_ARCHIVOS_DEPOSITO" \
             --arg a_id "$B2_ARCHIVOS_KEY_ID" --arg a_clave "$B2_ARCHIVOS_APPLICATION_KEY" \
             '[{key:"ENTORNO",value:$entorno},{key:"DATABASE_URL",value:$url},
@@ -155,6 +165,7 @@ jobs:
               {key:"URL_APP",value:$origenes},{key:"REGISTRO_ABIERTO",value:$registro}]
              + (if $correo == "" then [] else [{key:"RESEND_API_KEY",value:$correo}] end)
              + (if $tareas == "" then [] else [{key:"TAREAS_CLAVE",value:$tareas}] end)
+             + (if $google == "" then [] else [{key:"GOOGLE_CUENTA_DE_SERVICIO",value:$google}] end)
              + (if $a_deposito == "" then [] else
                  [{key:"ARCHIVOS_ENDPOINT",value:$a_endpoint},{key:"ARCHIVOS_DEPOSITO",value:$a_deposito},
                   {key:"ARCHIVOS_CLAVE_ID",value:$a_id},{key:"ARCHIVOS_CLAVE",value:$a_clave}] end)

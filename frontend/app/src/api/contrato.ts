@@ -692,6 +692,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/preinscripciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Preinscripciones_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preinscripciones/importacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Preinscripciones_importar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preinscripciones/planilla": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Preinscripciones_planilla"];
+        put: operations["Preinscripciones_conectar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preinscripciones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Preinscripciones_consultar"];
+        put: operations["Preinscripciones_corregir"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preinscripciones/{id}/duplicados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Preinscripciones_duplicados"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pagos": {
         parameters: {
             query?: never;
@@ -1154,6 +1234,143 @@ export interface components {
             telefono: string;
             mail: string | null;
             telefonoEmergencia: string | null;
+        };
+        ListadoDePreinscripciones: {
+            datos: {
+                id: string;
+                /** @enum {string} */
+                estado: "pendiente" | "aprobada" | "rechazada";
+                recibidaEn: string;
+                /** @description Nulo en una rechazada cuyos datos ya se borraron (RN-27). */
+                alumno: {
+                    nombre: string;
+                    apellido: string;
+                    /** @description El año de nacimiento (RN-36). */
+                    categoria: number;
+                } | null;
+                /** @description El alumno que generó o reactivó, si está aprobada. */
+                alumnoId: string | null;
+                /** @description Quién la aprobó o rechazó y cuándo. Nulo si está pendiente. */
+                resuelta: {
+                    en: string;
+                    por: string;
+                } | null;
+            }[];
+            pagina: number;
+            tamano: number;
+            total: number;
+            /** @description Cuántas hay para revisar, sin importar el filtro. */
+            pendientes: number;
+        };
+        ImportacionDePreinscripciones: {
+            importadas: number;
+            /** @description Las respuestas que no entraron porque les falta un dato o no es válido. Se vuelven a intentar en la próxima importación. */
+            conProblemas: {
+                /** @description El número de fila en la planilla. */
+                fila: number;
+                /** @description Nombre y apellido, si los completaron. */
+                alumno: string | null;
+                problemas: string[];
+            }[];
+        };
+        PlanillaDePreinscripciones: {
+            /** @description La planilla con las respuestas del formulario. Nulo si la escuela todavía no la conectó. */
+            enlace: string | null;
+            /** @description La dirección con la que hay que compartirla, solo para ver. Nulo si la plataforma no la tiene configurada. */
+            cuenta: string | null;
+        };
+        CambioDePlanilla: {
+            enlace: string;
+        };
+        Preinscripcion: {
+            id: string;
+            /** @enum {string} */
+            estado: "pendiente" | "aprobada" | "rechazada";
+            recibidaEn: string;
+            /** @description Nulo en una rechazada cuyos datos ya se borraron (RN-27). */
+            alumno: {
+                nombre: string;
+                apellido: string;
+                /** @description El año de nacimiento (RN-36). */
+                categoria: number;
+            } | null;
+            /** @description El alumno que generó o reactivó, si está aprobada. */
+            alumnoId: string | null;
+            /** @description Quién la aprobó o rechazó y cuándo. Nulo si está pendiente. */
+            resuelta: {
+                en: string;
+                por: string;
+            } | null;
+            /** @description Nulo al aprobarla y a los 30 días de rechazarla (RN-27). */
+            datos: {
+                alumno: {
+                    dni: string;
+                    nombre: string;
+                    apellido: string;
+                    fechaNacimiento: string;
+                    domicilio: string;
+                    escuelaAsiste: string | null;
+                };
+                /** @description Nulo en modo soporte: los datos de salud son solo de la escuela (RN-26). */
+                salud: {
+                    alergias: string | null;
+                    condicionesMedicas: string | null;
+                } | null;
+                tutores: {
+                    dni: string;
+                    nombre: string;
+                    apellido: string;
+                    parentesco: string;
+                    telefono: string;
+                    mail: string | null;
+                    telefonoEmergencia: string | null;
+                }[];
+            } | null;
+        };
+        Duplicados: {
+            /** @description Un alumno de la escuela con el mismo DNI. */
+            alumno: {
+                id: string;
+                nombre: string;
+                apellido: string;
+                /** @enum {string} */
+                estado: "activo" | "baja";
+            } | null;
+            /** @description Los que ya existen. Si son de otra escuela, no se da ningún otro dato. */
+            tutores: {
+                dni: string;
+                nombre: string;
+                apellido: string;
+                enLaEscuela: boolean;
+            }[];
+            /** @description Otras preinscripciones pendientes del mismo alumno. */
+            pendientes: {
+                id: string;
+                nombre: string;
+                apellido: string;
+                recibidaEn: string;
+            }[];
+        };
+        DatosDePreinscripcion: {
+            alumno: {
+                dni: string;
+                nombre: string;
+                apellido: string;
+                /** Format: date */
+                fechaNacimiento: string;
+                domicilio: string;
+                escuelaAsiste: string | null;
+            };
+            salud: components["schemas"]["CambiosDeSalud"];
+            tutores: {
+                dni: string;
+                nombre: string;
+                apellido: string;
+                parentesco: string;
+                telefono: string;
+                mail: string | null;
+                telefonoEmergencia: string | null;
+            }[];
         };
         PagoNuevo: {
             /** Format: uuid */
@@ -4223,6 +4440,416 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_listar: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                estado?: "pendiente" | "aprobada" | "rechazada";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Las preinscripciones, de la última a la primera, sin datos de salud. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListadoDePreinscripciones"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_importar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cuántas entraron y cuáles tienen algo para corregir. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportacionDePreinscripciones"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description La base de datos u otro servicio no responde. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_planilla: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La planilla de la escuela y con quién hay que compartirla. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanillaDePreinscripciones"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_conectar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioDePlanilla"];
+            };
+        };
+        responses: {
+            /** @description La planilla quedó conectada: se pudo leer y tiene las preguntas necesarias. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanillaDePreinscripciones"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description La base de datos u otro servicio no responde. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los datos que cargó la familia. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preinscripcion"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_corregir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatosDePreinscripcion"];
+            };
+        };
+        responses: {
+            /** @description La preinscripción corregida, que sigue pendiente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preinscripcion"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Preinscripciones_duplicados: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El alumno, los tutores y las otras pendientes con el mismo DNI. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Duplicados"];
                 };
             };
             /** @description No hay una sesión iniciada. */

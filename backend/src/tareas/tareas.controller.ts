@@ -2,6 +2,7 @@ import { Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SinCsrf } from '../csrf/csrf.guardia.js';
 import { SinSesion } from '../sesion/sesion.guardia.js';
+import { BaseDeDatos } from '../comun/base-de-datos.js';
 import { AnonimizacionService, type ResultadoDeAnonimizacion } from './anonimizacion.service.js';
 import { GuardiaDeTareas } from './tareas.guardia.js';
 
@@ -15,11 +16,22 @@ import { GuardiaDeTareas } from './tareas.guardia.js';
 @ApiExcludeController()
 @Controller('tareas')
 export class TareasController {
-  constructor(private readonly anonimizacion: AnonimizacionService) {}
+  constructor(
+    private readonly anonimizacion: AnonimizacionService,
+    private readonly baseDeDatos: BaseDeDatos,
+  ) {}
 
   @Post('anonimizacion')
   @HttpCode(200)
   anonimizar(): Promise<ResultadoDeAnonimizacion> {
     return this.anonimizacion.anonimizarVencidas();
+  }
+
+  /** Borra los datos de las preinscripciones rechazadas hace más de 30 días, en todas las escuelas (#65, RN-27). */
+  @Post('preinscripciones-rechazadas')
+  @HttpCode(200)
+  async borrarRechazadas(): Promise<{ borradas: number }> {
+    const [resultado] = await this.baseDeDatos.$queryRaw<{ borradas: number }[]>`select borrar_preinscripciones_rechazadas() as borradas`;
+    return { borradas: resultado?.borradas ?? 0 };
   }
 }

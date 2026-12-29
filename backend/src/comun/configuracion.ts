@@ -6,6 +6,16 @@ export const CONFIGURACION = Symbol('CONFIGURACION');
 /** Un valor vacío, como el de un secreto sin cargar en GitHub, es lo mismo que no tenerlo. */
 const opcional = z.string().optional().transform((texto) => texto?.trim() || undefined);
 
+/** El archivo JSON que da Google al crear la clave de una cuenta de servicio. Del resto de sus datos no hace falta ninguno. */
+const cuentaDeGoogle = z.string().transform((texto, contexto) => {
+  try {
+    return z.object({ client_email: z.email(), private_key: z.string().includes('PRIVATE KEY') }).parse(JSON.parse(texto));
+  } catch {
+    contexto.addIssue({ code: 'custom', message: 'GOOGLE_CUENTA_DE_SERVICIO tiene que ser el archivo JSON completo de la clave que da Google.' });
+    return z.NEVER;
+  }
+});
+
 const esquema = z.object({
   ENTORNO: z.enum(['local', 'prueba', 'produccion'], {
     error: 'ENTORNO tiene que ser local, prueba o produccion.',
@@ -26,6 +36,7 @@ const esquema = z.object({
   ARCHIVOS_CLAVE_ID: opcional,
   ARCHIVOS_CLAVE: opcional,
   TAREAS_CLAVE: opcional.pipe(z.string().min(32, 'TAREAS_CLAVE tiene que tener 32 caracteres o más.').optional()),
+  GOOGLE_CUENTA_DE_SERVICIO: opcional.pipe(cuentaDeGoogle.optional()),
   REGISTRO_ABIERTO: opcional.pipe(z.enum(['si', 'no'], { error: 'REGISTRO_ABIERTO tiene que ser si o no.' }).default('no')),
 }).refine((datos) => datos.ENTORNO === 'local' || datos.URL_APP !== undefined, {
   error: 'Falta URL_APP: la dirección de la aplicación web, para los enlaces de los mails.',
@@ -41,6 +52,12 @@ export interface ConfiguracionDeArchivos {
   deposito: string;
   claveId: string;
   clave: string;
+}
+
+export interface CuentaDeGoogle {
+  /** Cada escuela comparte su planilla con esta dirección, solo para ver. */
+  mail: string;
+  clavePrivada: string;
 }
 
 export interface Configuracion {
@@ -62,6 +79,8 @@ export interface Configuracion {
   registroAbierto?: boolean;
   /** La clave con la que GitHub Actions llama a las tareas programadas (ADR-016). Sin esto, se rechazan todas. */
   claveDeTareas?: string;
+  /** La cuenta de servicio con la que se leen las planillas de las escuelas (RN-25). Sin esto no se pueden importar preinscripciones. */
+  cuentaDeGoogle?: CuentaDeGoogle;
 }
 
 /**
@@ -82,6 +101,9 @@ export function leerConfiguracion(entorno: NodeJS.ProcessEnv): Configuracion {
     registroAbierto: datos.REGISTRO_ABIERTO === 'si',
     urlDeLaApp: datos.URL_APP ?? 'http://localhost:5173',
     ...(datos.TAREAS_CLAVE === undefined ? {} : { claveDeTareas: datos.TAREAS_CLAVE }),
+    ...(datos.GOOGLE_CUENTA_DE_SERVICIO === undefined
+      ? {}
+      : { cuentaDeGoogle: { mail: datos.GOOGLE_CUENTA_DE_SERVICIO.client_email, clavePrivada: datos.GOOGLE_CUENTA_DE_SERVICIO.private_key } }),
     ...(datos.RESEND_API_KEY === undefined ? {} : { correo: { clave: datos.RESEND_API_KEY, remitente: datos.CORREO_REMITENTE } }),
     ...(datos.ARCHIVOS_ENDPOINT && datos.ARCHIVOS_DEPOSITO && datos.ARCHIVOS_CLAVE_ID && datos.ARCHIVOS_CLAVE
       ? { archivos: { endpoint: datos.ARCHIVOS_ENDPOINT, deposito: datos.ARCHIVOS_DEPOSITO, claveId: datos.ARCHIVOS_CLAVE_ID, clave: datos.ARCHIVOS_CLAVE } }

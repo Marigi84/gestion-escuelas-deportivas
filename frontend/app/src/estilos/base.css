@@ -163,7 +163,7 @@ input[type='color'] { width: 4rem; height: 2.75rem; padding: 0.1875rem; backgrou
 .paginador { align-items: center; }
 .datos { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.25rem; margin: 0.75rem 0; }
 .datos dt { color: var(--texto-suave); }
-.datos dd { margin: 0; }
+.datos dd { margin: 0; overflow-wrap: anywhere; }
 
 /* Tabla: en celular cada fila es una tarjeta */
 .tabla { width: 100%; border-collapse: collapse; margin: 0.75rem 0; }
@@ -239,3 +239,26 @@ input[type='color'] { width: 4rem; height: 2.75rem; padding: 0.1875rem; backgrou
 .filtros .campo:first-child { flex: 1 1 16rem; }
 .resultados { list-style: none; margin: 0.75rem 0; padding: 0; }
 .resultados li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.375rem 0; border-bottom: 1px solid var(--borde); }
+
+/* Preinscripciones: en escritorio, la lista y el detalle a la par; en celular, uno por vez */
+.lista-y-detalle > .panel { min-width: 0; margin: 0; }
+.lista-y-detalle .panel h3 { margin: 1.25rem 0 0; }
+.tarjetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }
+.tarjetas a { display: block; padding: 0.625rem 0.875rem; border: 1px solid var(--borde); border-radius: var(--radio); color: var(--texto); text-decoration: none; overflow-wrap: anywhere; }
+.tarjetas a:hover { background: var(--fondo); }
+.tarjetas a[aria-current] { border-color: var(--acento); box-shadow: inset 4px 0 var(--acento); }
+.tarjetas strong, .tarjetas span { display: block; }
+.tarjetas span { color: var(--texto-suave); font-size: 0.9375rem; }
+.importacion ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.importacion { max-height: 16rem; overflow-y: auto; }
+.grupo-de-campos { border: 0; border-top: 1px solid var(--borde); margin: 1rem 0 0; padding: 0.75rem 0 0; min-width: 0; }
+.grupo-de-campos legend { float: left; width: 100%; margin-bottom: 0.625rem; padding: 0; font-family: var(--titulos); font-weight: 800; font-size: 1.0625rem; }
+.grupo-de-campos legend + * { clear: both; }
+.copiable { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.copiable code { overflow-wrap: anywhere; }
+@media (min-width: 56rem) {
+  .lista-y-detalle { display: grid; grid-template-columns: minmax(15rem, 20rem) 1fr; gap: 1rem; align-items: start; }
+}
+@media (max-width: 55.99rem) {
+  .lista-y-detalle--abierto > .lista-y-detalle__lista { display: none; }
+}

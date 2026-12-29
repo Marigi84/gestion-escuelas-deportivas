@@ -124,7 +124,7 @@ Las tablas que se creen en migraciones futuras reciben los mismos permisos bási
 
 ### 3.1 Escuela dada de baja (RN-42)
 
-Seis meses después de la baja de una escuela, la [tarea diaria](../05-arquitectura/publicacion.md#tareas-programadas) llama a `anonimizar_escuela(id)`. Antes de llamarla, borra del almacenamiento la carpeta privada de la escuela, con los aptos médicos; si no puede, no la anonimiza y lo reintenta al día siguiente. Todo se hace en una transacción. Si la escuela no está dada de baja hace 6 meses o más, la función da error y no toca nada. Al terminar queda la fecha en `escuela.fecha_anonimizacion` (V14), así que no se repite. Si se restaura una copia anterior, esa fecha vuelve a estar vacía y la tarea la anonimiza de nuevo.
+Seis meses después de la baja de una escuela, la [tarea diaria](../05-arquitectura/publicacion.md#tareas-programadas) llama a `anonimizar_escuela(id)`. La función también olvida su planilla de preinscripciones. Antes de llamarla, borra del almacenamiento la carpeta privada de la escuela, con los aptos médicos; si no puede, no la anonimiza y lo reintenta al día siguiente. Todo se hace en una transacción. Si la escuela no está dada de baja hace 6 meses o más, la función da error y no toca nada. Al terminar queda la fecha en `escuela.fecha_anonimizacion` (V14), así que no se repite. Si se restaura una copia anterior, esa fecha vuelve a estar vacía y la tarea la anonimiza de nuevo.
 
 | Datos | Qué pasa |
 |---|---|

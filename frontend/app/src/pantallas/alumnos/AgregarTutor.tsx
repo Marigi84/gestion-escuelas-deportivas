@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { api, datosDe, type Esquemas } from '../../api/cliente.ts';
 import { AvisoDeError } from '../../componentes/AvisoDeError.tsx';
 import { Aviso } from '../../componentes/ui/Aviso.tsx';
@@ -6,6 +6,7 @@ import { Boton } from '../../componentes/ui/Boton.tsx';
 import { Campo } from '../../componentes/ui/Campo.tsx';
 import { irAlPrimerError, useEnvio } from '../../componentes/useEnvio.ts';
 import { ES_DNI, formatearDni, leerDni } from '../../formato/numeros.ts';
+import { CampoDeParentesco } from '../tutores/CampoDeParentesco.tsx';
 import { CamposDeTutor, tutorEsValido, tutorParaEnviar, TUTOR_VACIO } from '../tutores/CamposDeTutor.tsx';
 
 type Encontrado = Esquemas['IdentidadDeTutor']['tutor'];
@@ -54,10 +55,7 @@ function BuscarPorDni({ yaCargados = [], alCancelar, alBuscar }: { yaCargados?: 
   );
 }
 
-const PARENTESCOS = ['Madre', 'Padre', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Tutor legal'];
-
 function Vincular({ alAgregar, alVolver, dni, encontrado }: Props & { alVolver: () => void; dni: string; encontrado: Encontrado }) {
-  const idParentescos = useId();
   const [datos, setDatos] = useState(TUTOR_VACIO);
   const [parentesco, setParentesco] = useState('');
   const [revisado, setRevisado] = useState(false);
@@ -87,12 +85,7 @@ function Vincular({ alAgregar, alVolver, dni, encontrado }: Props & { alVolver: 
           <CamposDeTutor valor={datos} alCambiar={setDatos} revisado={revisado} />
         </>
       )}
-      <Campo etiqueta="Parentesco" ayuda="Por ejemplo, madre o abuelo." error={revisado && parentesco.trim() === '' ? 'Escribí el parentesco.' : null}>
-        {(c) => <input {...c} list={idParentescos} autoComplete="off" maxLength={30} value={parentesco} onChange={(e) => setParentesco(e.target.value)} />}
-      </Campo>
-      <datalist id={idParentescos}>
-        {PARENTESCOS.map((uno) => <option key={uno} value={uno} />)}
-      </datalist>
+      <CampoDeParentesco valor={parentesco} alCambiar={setParentesco} revisado={revisado} />
       <AvisoDeError error={error} />
       <div className="acciones">
         <Boton onClick={alVolver} disabled={ocupado}>Cambiar DNI</Boton>

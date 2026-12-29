@@ -20,6 +20,7 @@ El esquema de PostgreSQL se crea solo con migraciones SQL, aplicadas con Flyway 
 | V12 | Modo soporte: acceso que abrió cada sesión, hora de salida y listado de todos los accesos | Ídem y [modelo físico](../../docs/04-modelo-de-datos/modelo-fisico.md) |
 | V13 | Búsqueda sin acentos e identidad de un tutor de otra escuela | Ídem |
 | V14 | Fecha en que se anonimizó cada escuela | Ídem |
+| V15 | Planilla de preinscripciones de cada escuela | Ídem |
 | R (`R__catalogos.sql`) | Catálogos de la plataforma: disciplinas y formas de pago | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 
 `R__catalogos.sql` es una migración *repetible*: Flyway la corre después de las demás, y de nuevo cada vez que cambia. Solo agrega lo que falta; no borra ni renombra. Para sumar una disciplina, se agrega a la lista.
@@ -36,7 +37,7 @@ Antes de la primera migración se crean, una vez por servidor, los usuarios `ges
 
 ## Datos ficticios (`datos-prueba/`)
 
-`V100__datos_ficticios.sql` carga una escuela de demostración con seis alumnos, cuotas, pagos, recibos, un evento y un pedido. Ninguno de los datos corresponde a personas reales. La contraseña de todos los usuarios es `demo1234`.
+`V100__datos_ficticios.sql` carga una escuela de demostración con seis alumnos, cuotas, pagos, recibos, un evento y un pedido. Ninguno de los datos corresponde a personas reales. La contraseña de todos los usuarios es `demo1234`. `V101` completa su preinscripción con todos los datos que guarda la importación.
 
 Solo se carga en desarrollo y en las pruebas: el servicio `migraciones` de Docker Compose y `scripts/migrar.sh --con-datos-prueba` agregan esa carpeta. En producción se usa solo `migraciones/`.
 

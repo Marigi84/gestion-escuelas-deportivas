@@ -26,6 +26,9 @@ import { DetalleDeEscuela } from '../pantallas/plataforma/DetalleDeEscuela.tsx';
 import { Escuelas } from '../pantallas/plataforma/Escuelas.tsx';
 import { RegistrarPago } from '../pantallas/RegistrarPago.tsx';
 import { Registro } from '../pantallas/Registro.tsx';
+import { DetalleDePreinscripcion } from '../pantallas/preinscripciones/DetalleDePreinscripcion.tsx';
+import { Planilla } from '../pantallas/preinscripciones/Planilla.tsx';
+import { Preinscripciones } from '../pantallas/preinscripciones/Preinscripciones.tsx';
 import { FichaDeTutor } from '../pantallas/tutores/FichaDeTutor.tsx';
 import { Tutores } from '../pantallas/tutores/Tutores.tsx';
 import { RutaProtegida } from './RutaProtegida.tsx';
@@ -71,7 +74,8 @@ export const rutas: RouteObject[] = [
           },
           { path: '/tutores', element: <Tutores /> },
           { path: '/tutores/:id', element: <FichaDeTutor /> },
-          { path: '/preinscripciones', element: <PantallaProvisoria id="P-03" titulo="Preinscripciones" issue={63} /> },
+          { path: '/preinscripciones', element: <Preinscripciones />, children: [{ path: ':id', element: <DetalleDePreinscripcion /> }] },
+          { path: '/preinscripciones/planilla', element: <Planilla /> },
           { path: '/cuotas/meses', element: <PantallaProvisoria id="P-08" titulo="Meses y monto" issue={67} /> },
           { path: '/cuotas', element: <PantallaProvisoria id="P-10" titulo="Cuotas" issue={69} /> },
           { path: '/eventos', element: <PantallaProvisoria id="P-11" titulo="Eventos" issue={77} /> },
