@@ -29,7 +29,7 @@ export function CamposDeContrasenaNueva({ valor, alCambiar, revisado }: Props) {
   const tipo = visible ? 'text' : 'password';
   return (
     <>
-      <Campo etiqueta="Contraseña nueva" ayuda={`${LARGO_MINIMO} caracteres o más.`} error={revisado ? errorDeLaNueva(valor) : null}>
+      <Campo etiqueta="Contraseña nueva" ayuda={`${LARGO_MINIMO} caracteres o más. No uses una fácil de adivinar, como “12345678”.`} error={revisado ? errorDeLaNueva(valor) : null}>
         {(control) => (
           <input {...control} type={tipo} autoComplete="new-password" autoCapitalize="none" spellCheck={false} maxLength={72} value={valor.nueva} onChange={(e) => alCambiar({ ...valor, nueva: e.target.value })} />
         )}

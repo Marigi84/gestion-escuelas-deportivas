@@ -56,9 +56,9 @@ function Conectar({ planilla }: { planilla: Esquemas['PlanillaDePreinscripciones
     <>
       {conectada && <p>La escuela ya tiene <a href={conectada} target="_blank" rel="noreferrer">su planilla conectada</a>. Si la cambiás, las preinscripciones que ya entraron quedan.</p>}
       <ol>
-        <li>En el formulario de Google, abrí <strong>Respuestas</strong> y tocá <strong>Vincular a Hojas de cálculo</strong>.</li>
-        <li>En la planilla, tocá <strong>Compartir</strong> y agregá esta dirección como <strong>Lector</strong>: <Copiable texto={planilla.cuenta ?? ''} /></li>
-        <li>Copiá el enlace de la planilla y pegalo acá.</li>
+        <li>En el formulario de Google, abrí <strong>Respuestas</strong> y tocá <strong>Vincular a Hojas de cálculo</strong>. Se abre la planilla con las respuestas.</li>
+        <li>En esa planilla, no en el formulario, tocá <strong>Compartir</strong> y agregá esta dirección como <strong>Lector</strong>: <Copiable texto={planilla.cuenta ?? ''} /></li>
+        <li>Copiá la dirección de la planilla, que está arriba en el navegador, y pegala acá abajo.</li>
       </ol>
       <form onSubmit={guardar} noValidate>
         <Campo etiqueta="Enlace de la planilla" error={revisado ? falla : null}>

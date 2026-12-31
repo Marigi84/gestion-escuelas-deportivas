@@ -32,7 +32,7 @@ export class RestablecimientosController {
   @Put(':token')
   @HttpCode(204)
   @ApiResponse({ status: 204, description: 'La contraseña quedó cambiada y el enlace ya no sirve.' })
-  @ApiErrores(400, 403, 404)
+  @ApiErrores(400, 403, 404, 422)
   usar(@Param('token') token: string, @Body({ schema: esquemaDeContrasenaNueva }) { contrasena }: ContrasenaNueva): Promise<void> {
     return this.contrasenas.usarEnlace(token, contrasena);
   }
