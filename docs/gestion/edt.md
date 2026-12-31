@@ -30,6 +30,7 @@ flowchart LR
     INF --> I6["1.2.6 Respaldos"]
     INF --> I7["1.2.7 Pruebas de concepto"]
     INF --> I8["1.2.8 Elementos comunes de la interfaz"]
+    INF --> I9["1.2.9 Seguridad y operación"]
 
     M1 --> S12["1.3.12 Sitio público"]
 
@@ -51,6 +52,7 @@ flowchart LR
     GP --> G1["1.6.1 Sprints"]
     GP --> G2["1.6.2 UAT de cada hito"]
     GP --> G3["1.6.3 Gestión de riesgos"]
+    GP --> G4["1.6.4 Aspectos legales"]
 ```
 
 ## Paquetes de trabajo
@@ -86,6 +88,19 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.2.8.1 | Barra superior y menú | Escuela activa, usuario, cierre de sesión, indicador de conexión y menú por zona | Elementos comunes | 1.2.2.2 |
 | 1.2.8.2 | Diálogos, errores y estados | Diálogos de confirmación con motivo, avisos de error con el código de la regla, y estados de carga, vacío y error en listados y paneles | Elementos comunes | 1.2.2.2 |
 | 1.2.8.3 | Guía de estilo | Componentes base, tipografía, colores por escuela, accesibilidad y diseño adaptable | Elementos comunes | 1.2.2.1 |
+| 1.2.9.1 | Aviso si se cae la aplicación o la API | Control periódico de la aplicación y de la API en producción, con aviso por mail | Sin CU ni pantallas | 1.2.5.3 |
+| 1.2.9.2 | Guía de incidentes y vuelta a la versión anterior | Una página con cómo cortar accesos, volver a la versión anterior, restaurar y avisar | Sin CU ni pantallas | 1.2.5.3, 1.2.6.1 |
+| 1.2.9.3 | Revisar las dependencias de la aplicación y de los sitios | Control de vulnerabilidades en la integración continua de la aplicación y de los sitios | Sin CU ni pantallas | 1.2.3.1 |
+| 1.2.9.4 | Marcar las versiones publicadas | Tags con versionado semántico y CHANGELOG ordenado por versión | Sin CU ni pantallas | Ninguno |
+| 1.2.9.5 | Comprobar la aplicación después de publicarla | Prueba de humo de la aplicación al terminar cada publicación | Sin CU ni pantallas | 1.2.5.3 |
+| 1.2.9.6 | Rechazar contraseñas muy conocidas | Rechazo de las contraseñas más usadas y filtradas, con el mínimo en 8 caracteres | Sin CU ni pantallas | 1.4.2.2 |
+| 1.2.9.7 | Segundo factor para administradores | Verificación en dos pasos y recuperación del acceso | Sin CU ni pantallas | 1.4.2.1, 1.4.2.2 |
+| 1.2.9.8 | Límite de pedidos y pruebas de ataques | Límite por origen y pruebas de inyección SQL y XSS en un ambiente de prueba | Sin CU ni pantallas | 1.2.1.1 |
+| 1.2.9.9 | Identificador por pedido y medidas básicas | Registros con el mismo formato e identificador, tiempo de respuesta, errores y disponibilidad | Sin CU ni pantallas | 1.2.1.1 |
+| 1.2.9.10 | Cargar cada pantalla al abrirla | Descarga del código de cada pantalla recién cuando se abre, sin perder el uso sin conexión | Sin CU ni pantallas | 1.2.2.1 |
+| 1.2.9.11 | Prueba de carga | Tiempos de respuesta con el volumen de referencia (RNF-01 a RNF-03) | Sin CU ni pantallas | 1.4.6.1 |
+| 1.2.9.12 | Accesibilidad WCAG 2.2 | Meta de accesibilidad en WCAG 2.2 nivel AA y revisión de las pantallas (RNF-19) | Sin CU ni pantallas | 1.2.8.3 |
+| 1.2.9.13 | Manual de uso y rutina de mantenimiento | Manual corto para administradores y rutina con frecuencia y responsable | Sin CU ni pantallas | 1.4.6.1 |
 
 ### 1.3 M1 Sitio público
 
@@ -207,6 +222,7 @@ Es transversal: se construye al principio de cada hito que la necesita y sostien
 | 1.6.2.2 | UAT de M2 | Prueba de aceptación de la administración, con medición de los pasos del pago (RNF-22) y acta | Sin CU ni pantallas | 1.4.6.1, 1.4.10.3, 1.1.2 |
 | 1.6.2.3 | UAT de M3 | Prueba de aceptación del portal y de la instalación de la PWA, con acta | Sin CU ni pantallas | 1.5.9.4, 1.1.2 |
 | 1.6.3.1 | Gestión de riesgos | Revisión de los [riesgos](riesgos.md) en cada retrospectiva y registro de los cambios | Sin CU ni pantallas | 1.6.1.1 |
+| 1.6.4.1 | Consulta legal sobre datos personales | Inscripción de la base en el Registro Nacional, datos guardados fuera del país y tratamiento de datos de menores y de salud, consultados con un profesional | Sin CU ni pantallas | Ninguno |
 
 ## Diccionario de la EDT
 
@@ -239,6 +255,19 @@ Todos los paquetes de trabajo se dan por terminados con la [definición de termi
 | 1.2.8.1 | La barra y el menú se muestran según la zona y el rol, e indican el estado de la conexión. |
 | 1.2.8.2 | Cada componente se ve en sus estados de carga, vacío y error, y el diálogo con motivo exige confirmar. |
 | 1.2.8.3 | Una guía de estilo navegable con los componentes base, que respeta los colores de cada escuela. |
+| 1.2.9.1 | Una falla provocada a propósito genera un aviso. |
+| 1.2.9.2 | La guía se probó una vez y el resultado está anotado. |
+| 1.2.9.3 | Un PR con una dependencia vulnerable queda bloqueado. |
+| 1.2.9.4 | Cada sprint publicado tiene su tag y su sección en el CHANGELOG. |
+| 1.2.9.5 | La publicación queda en rojo si la aplicación no abre. |
+| 1.2.9.6 | Una contraseña muy conocida se rechaza con una explicación. |
+| 1.2.9.7 | Sin el código no se abre la sesión. |
+| 1.2.9.8 | Las pruebas de ataques pasan y el exceso de pedidos recibe un 429. |
+| 1.2.9.9 | Un error informado por un usuario se encuentra en los registros. |
+| 1.2.9.10 | El primer ingreso descarga menos, con las dos medidas anotadas. |
+| 1.2.9.11 | Un informe muestra los tiempos medidos contra cada requisito. |
+| 1.2.9.12 | La revisión automática y la manual de las pantallas principales pasan. |
+| 1.2.9.13 | Un administrador nuevo hace las tareas diarias con el manual, sin ayuda. |
 
 ## Cobertura
 
