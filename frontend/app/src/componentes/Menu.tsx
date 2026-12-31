@@ -10,8 +10,10 @@ interface PropsMenu {
 }
 
 /** Opciones que siguen marcadas en las pantallas de adentro: las pestañas de la configuración, las fichas y cada mes. */
-const CON_SUBPANTALLAS = ['/configuracion', '/alumnos', '/tutores', '/cuotas/meses'];
-const esLaActual = (ruta: string, pathname: string) => pathname === ruta || (CON_SUBPANTALLAS.includes(ruta) && pathname.startsWith(`${ruta}/`));
+const CON_SUBPANTALLAS = ['/configuracion', '/alumnos', '/tutores', '/cuotas', '/cuotas/meses'];
+/** La dirección de los meses empieza igual que la de las cuotas, pero es otra opción. */
+const esExacta = (ruta: string, pathname: string) => !CON_SUBPANTALLAS.includes(ruta) || (ruta === '/cuotas' && pathname.startsWith('/cuotas/meses'));
+const esLaActual = (ruta: string, pathname: string) => pathname === ruta || (!esExacta(ruta, pathname) && pathname.startsWith(`${ruta}/`));
 
 export function Menu({ menu, enLinea }: PropsMenu) {
   return (
@@ -33,9 +35,10 @@ export function Menu({ menu, enLinea }: PropsMenu) {
 }
 
 function Opcion({ opcion, enLinea, icono }: { opcion: OpcionDeMenu; enLinea: boolean; icono?: ReactNode }) {
+  const { pathname } = useLocation();
   if (!enLinea && !opcion.sinConexion) return <Apagada icono={icono}>{opcion.texto}</Apagada>;
   return (
-    <NavLink to={opcion.ruta} end={!CON_SUBPANTALLAS.includes(opcion.ruta)} className="menu__opcion">
+    <NavLink to={opcion.ruta} end={esExacta(opcion.ruta, pathname)} className="menu__opcion">
       {icono}
       {opcion.texto}
     </NavLink>

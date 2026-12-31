@@ -31,11 +31,17 @@ export function centavos(importeEnTexto: string): bigint {
   return BigInt(enteros) * 100n + BigInt(decimales.padEnd(2, '0'));
 }
 
+const FORMATO_DE_IMPORTE = /^\d{1,10}(\.\d{1,2})?$/;
+const ERROR_DE_IMPORTE = 'El importe tiene que ser un número positivo con hasta dos decimales.';
+
 /** Importe como texto con hasta dos decimales, por ejemplo "12500.00" (ADR-014). */
 export const importe = z
   .string({ error: 'El importe tiene que ser un texto como "12500.00".' })
-  .regex(/^\d{1,10}(\.\d{1,2})?$/, 'El importe tiene que ser un número positivo con hasta dos decimales.')
+  .regex(FORMATO_DE_IMPORTE, ERROR_DE_IMPORTE)
   .refine((valor) => centavos(valor) > 0n, 'El importe tiene que ser mayor que cero.');
+
+/** Como `importe`, pero también puede ser cero. */
+export const importeOCero = z.string({ error: 'El importe tiene que ser un texto como "12500.00".' }).regex(FORMATO_DE_IMPORTE, ERROR_DE_IMPORTE);
 
 /** Una fecha de calendario, por ejemplo "2027-03-10". */
 export const fecha = z

@@ -124,7 +124,7 @@ describe('monto de la cuota y apertura del mes (#66, #67)', () => {
       expect(await consultar()).toEqual({
         periodo: '2027-04', estado: 'sin_abrir', puedeAbrirse: true, monto: '30000.00', fechaVencimiento: '2027-04-10',
         recargos: [{ porcentaje: 10, alVencer: true, fechaAplicacion: '2027-04-11' }], descuentoHermanos: 10,
-        abiertoEn: null, abiertoPor: null, resumen: { cuotas: 5, conDescuento: 2, conSaldoAFavor: 1 },
+        abiertoEn: null, abiertoPor: null, anulaciones: [], resumen: { cuotas: 5, conDescuento: 2, conSaldoAFavor: 1 },
       });
     });
   });
@@ -318,6 +318,21 @@ describe('monto de la cuota y apertura del mes (#66, #67)', () => {
       expect(demora).toBeLessThan(15_000);
       const diferencia = await prueba.dueno.query("select count(*) as n from v_deuda d join alumno a on a.id = d.alumno_id where a.apellido = 'Volumen' and a.id % 4 > 0 and d.vencimiento < '2027-01-01' and d.saldo <> 0");
       expect(diferencia.rows).toEqual([{ n: '0' }]);
+
+      // Las demás operaciones que recorren la escuela completa (#68, #69).
+      const medir = async (metodo: 'get' | 'post', ruta: string, limite: number, cuerpo?: object): Promise<Response> => {
+        const comienzo = performance.now();
+        const resultado = await admin.pedir(metodo, ruta, cuerpo);
+        const milisegundos = Math.round(performance.now() - comienzo);
+        console.info(`${metodo} ${ruta} con 74.000 cuotas: ${milisegundos} ms`);
+        expect(resultado.status).toBe(200);
+        expect(milisegundos).toBeLessThan(limite);
+        return resultado;
+      };
+      await medir('get', '/cuotas?periodo=2027-04', 2000);
+      await medir('get', '/cuotas?estado=vencida', 4000);
+      await medir('get', '/meses/2027-04/alumnos-sin-cuota', 2000);
+      expect((await medir('post', '/meses/2027-04/apertura/anulacion', 15_000, { motivo: 'Prueba de volumen' })).body).toMatchObject({ estado: 'anulado' });
     }, 60_000);
   });
 });

@@ -1,15 +1,30 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/** P-08 y P-09 (#66, #67) en un celular: sin faltas de accesibilidad ni desplazamiento horizontal. La API se simula. */
+/** P-08, P-09 y P-10 (#66 a #70) en un celular: sin faltas de accesibilidad ni desplazamiento horizontal. La API se simula. */
 const MES = {
   periodo: '2027-04', estado: 'sin_abrir', puedeAbrirse: true, monto: '30000.00', fechaVencimiento: '2027-04-10', descuentoHermanos: 10,
   recargos: [{ porcentaje: 10, alVencer: true, fechaAplicacion: '2027-04-11' }, { porcentaje: 5, alVencer: false, fechaAplicacion: '2027-04-20' }],
-  abiertoEn: null, abiertoPor: null, resumen: { cuotas: 152, conDescuento: 31, conSaldoAFavor: 6 },
+  abiertoEn: null, abiertoPor: null, anulaciones: [], resumen: { cuotas: 152, conDescuento: 31, conSaldoAFavor: 6 },
 };
 const ABIERTO = { ...MES, estado: 'abierto', puedeAbrirse: false, abiertoEn: '2027-04-05T15:00:00Z', abiertoPor: 'Ana Ejemplo' };
 const ESTADOS = ['sin_cobro', 'abierto', 'abierto', 'sin_abrir', ...Array<string>(8).fill('sin_abrir')];
+const LUCAS = { id: '5', nombre: 'Lucas Maximiliano', apellido: 'De la Prueba Larga' };
+const CUOTA = {
+  id: '17', alumno: LUCAS, periodo: '2027-04', fechaVencimiento: '2027-04-10', estado: 'vencida', importe: '20000.00', recargo: '2700.00', pagado: '5000.00', saldo: '17700.00',
+  monto: '30000.00', descuento: 10, generadaEn: '2027-04-05T15:00:00Z', anulacion: null,
+  ajustes: [{ id: '1', importeAnterior: '27000.00', importeNuevo: '20000.00', motivo: 'Vino solo dos semanas', por: 'Ana Ejemplo', en: '2027-04-12T15:00:00Z' }],
+  recargos: [
+    { id: '8', porcentaje: 10, importe: '2700.00', pagado: '0.00', fechaAplicacion: '2027-04-11', estado: 'vigente', cierre: null },
+    { id: '9', porcentaje: 5, importe: '1350.00', pagado: '0.00', fechaAplicacion: '2027-04-20', estado: 'condonado', cierre: { por: 'Ana Ejemplo', en: '2027-04-21T15:00:00Z', motivo: 'Avisó antes del vencimiento' } },
+  ],
+  pagos: [{ id: '3', fecha: '2027-04-08', formaDePago: 'Efectivo', importe: '5000.00', deRecargo: false }],
+};
 const RESPUESTAS: Record<string, object> = {
+  '/cuotas': { datos: [CUOTA, { ...CUOTA, id: '18', estado: 'pagada', recargo: '0.00', saldo: '0.00' }], pagina: 0, tamano: 50, total: 2 },
+  '/cuotas/17': CUOTA,
+  '/meses/2027-02': { ...MES, periodo: '2027-02', estado: 'anulado', puedeAbrirse: false, anulaciones: [{ por: 'Ana Ejemplo', en: '2027-02-05T15:00:00Z', motivo: 'Fecha equivocada' }] },
+  '/meses/2027-03/alumnos-sin-cuota': { alumnos: [{ ...LUCAS, importeSugerido: '30000.00', anulada: false }, { id: '6', nombre: 'Julia', apellido: 'Ejemplo', importeSugerido: '27000.00', anulada: true }] },
   '/csrf': { token: 't' },
   '/meses': {
     anio: 2027, mesEnCurso: '2027-04',
@@ -53,6 +68,10 @@ for (const [ruta, sesion, texto] of [
   ['/cuotas/meses?anio=2027', 'soporte', 'Abril de 2027 todavía no está abierto.'],
   ['/cuotas/meses/2027-04', 'admin', 'Se van a generar 152 cuotas, una por alumno activo.'],
   ['/cuotas/meses/2027-03', 'admin', '31, con el 10 %'],
+  ['/cuotas/meses/2027-02', 'admin', 'Aperturas anuladas'],
+  ['/cuotas?periodo=todos', 'admin', '2 cuotas'],
+  ['/cuotas/17', 'admin', 'Avisó antes del vencimiento'],
+  ['/cuotas/17', 'soporte', 'Avisó antes del vencimiento'],
 ] as const) {
   test(`${ruta} (${sesion}) es accesible y entra en un celular`, async ({ page }) => {
     await abrir(page, ruta, sesion);
@@ -80,4 +99,28 @@ test('en computadora, el menú sigue marcado adentro de un mes', async ({ page }
   await page.setViewportSize({ width: 1280, height: 900 });
   await abrir(page, '/cuotas/meses/2027-04');
   await expect(page.getByRole('link', { name: 'Meses y monto', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Cuotas del mes', exact: true })).not.toHaveAttribute('aria-current', 'page');
+});
+
+for (const [ruta, boton, titulo] of [
+  ['/cuotas/meses/2027-03', 'Anular la apertura', '¿Anular la apertura de marzo de 2027?'],
+  ['/cuotas/meses/2027-03', 'Agregar cuota de Lucas Maximiliano De la Prueba Larga', 'Agregar la cuota de marzo de 2027'],
+  ['/cuotas/17', 'Ajustar el importe', 'Ajustar la cuota de Lucas Maximiliano De la Prueba Larga'],
+  ['/cuotas/17', 'Condonar', '¿Condonar el recargo de $ 2.700,00?'],
+] as const) {
+  test(`el diálogo "${titulo}" es accesible, entra en un celular y devuelve el foco`, async ({ page }) => {
+    await abrir(page, ruta);
+    await page.getByRole('button', { name: boton, exact: true }).press('Enter');
+    await expect(page.getByRole('dialog', { name: titulo })).toBeVisible();
+    await revisar(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: boton, exact: true })).toBeFocused();
+  });
+}
+
+test('en computadora, adentro de una cuota el menú marca Cuotas del mes y no Meses y monto', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await abrir(page, '/cuotas/17');
+  await expect(page.getByRole('link', { name: 'Cuotas del mes', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Meses y monto', exact: true })).not.toHaveAttribute('aria-current', 'page');
 });

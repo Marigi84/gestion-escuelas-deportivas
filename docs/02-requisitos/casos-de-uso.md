@@ -244,7 +244,7 @@ Cada caso detallado sigue esta plantilla:
 | Actor principal | Administrador. |
 | Disparador | Empieza un mes y el dashboard avisa que todavía no se abrió, o el administrador lo elige desde el menú. |
 | Precondiciones | El administrador ingresó a su escuela. Es el mes en curso y no está abierto ni marcado como sin cobro. |
-| Requisitos y reglas | RF-11, RF-16; RN-01 a RN-06, RN-08, RN-09, RN-15, RN-31, RN-49, RN-61. |
+| Requisitos y reglas | RF-11, RF-16; RN-01 a RN-06, RN-08, RN-09, RN-15, RN-30, RN-31, RN-49, RN-61. |
 
 **Flujo principal**
 
@@ -258,14 +258,15 @@ Cada caso detallado sigue esta plantilla:
 
 - 2a. Si el administrador cambió el monto, el sistema pregunta si es un nuevo monto vigente (CU-09). *Escribe: monto de cuota.*
 - 2b. Si la escuela todavía no cargó ningún monto, el que se escribe queda como el vigente desde ese día. *Escribe: monto de cuota.*
-- 3a. Un alumno se dio de alta a mitad de mes: el administrador ajusta su cuota con el proporcional (CU-12). *Escribe: ajuste.*
+- 3a. Un alumno se dio de alta a mitad de mes, antes de abrirlo: el administrador ajusta su cuota con el proporcional (CU-12). *Escribe: ajuste.*
+- 3b. Un alumno se dio de alta con el mes ya abierto: el sistema avisa que no tiene cuota y el administrador la agrega con el importe que corresponda (RN-30). *Escribe: cuota, imputación, auditoría.*
 
 **Flujo alternativo B: anular la apertura**
 
 1. El administrador elige "Anular apertura" e indica el motivo.
 2. El sistema verifica que ninguna cuota del mes tenga pagos registrados después de la apertura. *Lee: imputación.*
 3. Anula el mes y sus cuotas, y revierte las imputaciones de saldo a favor. *Escribe: mes, cuota, imputación, auditoría.*
-4. El administrador puede volver a abrir el mes.
+4. El administrador puede volver a abrir el mes, si todavía es el mes en curso.
 
 **Excepciones**
 
@@ -278,7 +279,7 @@ Cada caso detallado sigue esta plantilla:
 - El mes queda abierto con su monto, vencimiento y recargos congelados.
 - Cada alumno activo tiene una cuota del mes, con el descuento que le correspondía, y los saldos a favor quedaron imputados.
 - El dashboard deja de avisar que el mes no se abrió.
-- Si se anuló la apertura, el mes y sus cuotas quedan anulados (no se borran) y los saldos a favor vuelven a estar disponibles.
+- Si se anuló la apertura, el mes y sus cuotas quedan anulados (no se borran) y los saldos a favor pagan otras cuotas que se deban o vuelven a estar disponibles.
 
 ### CU-15 – Registrar un pago
 

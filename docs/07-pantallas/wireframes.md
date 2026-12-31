@@ -39,7 +39,7 @@ Estos wireframes son de baja fidelidad: están en gris y sin diseño final, y si
 2. Valores sugeridos y editables: monto vigente de la cuota (RN-01, RN-02), día de vencimiento (RN-05), dos escalones de recargo (RN-08, RN-09) y descuento por hermanos (RN-06).
 3. Vista previa del resultado: cantidad de cuotas, cuántas llevan descuento por hermanos y a cuántos alumnos se les imputa saldo a favor (CU-10, pasos 3 y 4, RN-15).
 4. Botón principal que abre el mes con `POST /meses/{periodo}/apertura` (RN-03).
-5. Marca el mes como sin cobro con `POST /meses/{periodo}/sin-cobro` (RN-04, CU-11).
+5. Marca el mes como sin cobro con `POST /meses/{periodo}/sin-cobro` (RN-04, CU-11). Se deshace con `DELETE /meses/{periodo}/sin-cobro`.
 6. Aviso de que la apertura se puede anular con motivo mientras ninguna cuota tenga pagos (RN-61, `POST /meses/{periodo}/apertura/anulacion`).
 
 ## P-03 Preinscripciones (CU-05)

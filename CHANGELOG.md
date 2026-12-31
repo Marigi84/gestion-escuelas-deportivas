@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Listado de cuotas por alumno, mes y estado, con el detalle de cada una (#69). Se puede ajustar el importe o anular la cuota con un motivo, y agregar la cuota a quien entró con el mes ya abierto.
+- Condonar o anular un recargo, con un motivo (#70).
+- Anular la apertura de un mes mientras nadie haya pagado, y marcar un mes como sin cobro (#68).
 - Apertura del mes (#67): el administrador revisa el monto, el vencimiento y los recargos que propone la escuela, y se genera una cuota por alumno activo, con el descuento por hermanos y los saldos a favor ya descontados.
 - Monto de la cuota (#66), con su historial y la fecha desde la que rige cada uno, y el estado de los meses del año.
 - Vigilancia (#146): cada 15 minutos se comprueba que la aplicación y la API respondan, y una vez por hora la base. Si algo falla, llega un mail.

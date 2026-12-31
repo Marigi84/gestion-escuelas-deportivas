@@ -110,14 +110,17 @@ La aplicación de recargos al vencer (CU-24) es una tarea programada y no tiene 
 | GET | `/meses` | Lista los doce meses de un año con su estado (sin abrir, abierto, anulado o sin cobro). Sin filtro, el año en curso. | Admin | CU-10, CU-11, RN-03, RN-04 |
 | GET | `/meses/{periodo}` | Devuelve un mes con su monto, vencimiento y recargos. Si todavía no se abrió, devuelve los valores sugeridos y cuántas cuotas se generarían. | Admin | CU-10, RN-03, RN-05 |
 | POST | `/meses/{periodo}/apertura` | Abre el mes en curso: genera una cuota por alumno activo, con el descuento por hermanos, e imputa los saldos a favor. Si ya está abierto, o si el monto de la escuela cambió desde que se propuso, responde 409 y no genera nada. | Admin | CU-10, RN-03, RN-05, RN-06, RN-08, RN-09, RN-15 |
-| POST | `/meses/{periodo}/apertura/anulacion` | Anula la apertura del mes, con motivo. Se rechaza si alguna cuota tiene pagos. | Admin | CU-10, RN-61 |
-| POST | `/meses/{periodo}/sin-cobro` | Marca el mes como sin cobro. | Admin | CU-11, RN-04 |
-| GET | `/cuotas` | Lista cuotas, con filtros por alumno, período y estado. | Admin | CU-12, RN-33 |
+| POST | `/meses/{periodo}/apertura/anulacion` | Anula la apertura del mes, con motivo. Se rechaza si alguna cuota tiene pagos registrados después de abrirlo. | Admin | CU-10, RN-61 |
+| POST | `/meses/{periodo}/sin-cobro` | Marca el mes como sin cobro, también por adelantado. Se rechaza si está abierto. | Admin | CU-11, RN-04 |
+| DELETE | `/meses/{periodo}/sin-cobro` | Quita la marca de sin cobro. | Admin | CU-11, RN-04 |
+| GET | `/meses/{periodo}/alumnos-sin-cuota` | Lista los alumnos activos que no tienen cuota de un mes abierto, con el importe sugerido para cada uno. | Admin | CU-10, RN-30 |
+| GET | `/cuotas` | Lista cuotas, con filtros por alumno, período y estado (por vencer, vencida, pagada o anulada). | Admin | CU-12, RN-33 |
+| POST | `/cuotas` | Agrega la cuota de un mes abierto a un alumno activo que no la tiene, con el importe que se indique, y le imputa sus saldos a favor. | Admin | CU-10, RN-30 |
 | GET | `/cuotas/{id}` | Devuelve una cuota con sus recargos, ajustes y pagos imputados. | Admin | CU-12, RN-33 |
-| POST | `/cuotas/{id}/ajustes` | Modifica el importe de una cuota, con motivo. Queda el importe anterior y el nuevo. | Admin | CU-12, RN-30, RN-33 |
+| POST | `/cuotas/{id}/ajustes` | Modifica el importe de una cuota, con motivo. Queda el importe anterior y el nuevo. Se manda el importe que se estaba viendo: si otro administrador lo cambió, se rechaza (409). | Admin | CU-12, RN-30, RN-33 |
 | POST | `/cuotas/{id}/anulacion` | Anula una cuota, con motivo. | Admin | CU-12, RN-33 |
 | POST | `/recargos/{id}/condonacion` | Condona un recargo, con motivo. | Admin | CU-12, RN-10 |
-| POST | `/recargos/{id}/anulacion` | Anula un recargo, con motivo. | Admin | CU-12, RN-33 |
+| POST | `/recargos/{id}/anulacion` | Anula un recargo que no correspondía, con motivo. | Admin | CU-12, RN-33 |
 
 ## 6. Pagos y recibos
 
@@ -252,8 +255,8 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-07 | Vincular tutores y hermanos | `GET /alumnos/{id}`, `POST /tutores/busqueda-por-dni`, `POST /alumnos/{id}/tutores`, `DELETE /alumnos/{id}/tutores/{tutorId}`, `GET /tutores`, `GET /tutores/{id}`, `PUT /tutores/{id}`, `POST /alumnos/{id}/hermanos`, `DELETE /alumnos/{id}/grupo-familiar` |
 | CU-08 | Dar de baja o reactivar a un alumno | `GET /alumnos/{id}`, `POST /alumnos/{id}/baja`, `POST /alumnos/{id}/reactivacion` |
 | CU-09 | Actualizar el monto de la cuota | `GET /montos-cuota`, `POST /montos-cuota` |
-| CU-10 | Abrir el mes y anular la apertura | `GET /meses`, `GET /meses/{periodo}`, `POST /meses/{periodo}/apertura`, `POST /meses/{periodo}/apertura/anulacion` |
-| CU-11 | Marcar un mes como sin cobro | `POST /meses/{periodo}/sin-cobro` |
+| CU-10 | Abrir el mes y anular la apertura | `GET /meses`, `GET /meses/{periodo}`, `POST /meses/{periodo}/apertura`, `POST /meses/{periodo}/apertura/anulacion`, `GET /meses/{periodo}/alumnos-sin-cuota`, `POST /cuotas` |
+| CU-11 | Marcar un mes como sin cobro | `POST /meses/{periodo}/sin-cobro`, `DELETE /meses/{periodo}/sin-cobro` |
 | CU-12 | Ajustar, condonar o anular una deuda | `GET /cuotas`, `GET /cuotas/{id}`, `POST /cuotas/{id}/ajustes`, `POST /cuotas/{id}/anulacion`, `POST /recargos/{id}/condonacion`, `POST /recargos/{id}/anulacion` |
 | CU-13 | Crear un evento y anotar alumnos | `POST /eventos`, `GET /eventos`, `GET /eventos/{id}`, `PUT /eventos/{id}`, `POST /eventos/{id}/inscripciones`, `POST /eventos/{id}/inscripciones/{inscripcionId}/anulacion` |
 | CU-14 | Registrar un pedido de indumentaria | `POST /pedidos-indumentaria`, `GET /pedidos-indumentaria/{id}`, `POST /pedidos-indumentaria/{id}/anulacion` |

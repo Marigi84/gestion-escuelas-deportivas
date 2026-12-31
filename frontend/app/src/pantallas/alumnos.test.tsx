@@ -442,3 +442,11 @@ describe('salud del alumno (P-06, #61)', () => {
     expect(consultas.filter((ruta) => ruta.includes('salud'))).toEqual([]);
   });
 });
+
+it('desde la ficha se pasa a todas sus cuotas (#69)', async () => {
+  respuestas['GET /cuotas?pagina=0&texto=50111111'] = { datos: [], pagina: 0, tamano: 50, total: 0 };
+  const router = await abrir('/alumnos/1');
+  await userEvent.click(await screen.findByRole('link', { name: 'Ver sus cuotas' }));
+  expect(await screen.findByText('No encontramos cuotas')).toBeTruthy();
+  expect(router.state.location.pathname + router.state.location.search).toBe('/cuotas?texto=50111111&periodo=todos');
+});

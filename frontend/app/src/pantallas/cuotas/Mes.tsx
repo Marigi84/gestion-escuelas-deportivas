@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, datosDe, type Esquemas } from '../../api/cliente.ts';
 import { SoloLecturaEnSoporte } from '../../componentes/SoloLectura.tsx';
@@ -9,8 +9,10 @@ import { conMayuscula, formatearFecha, formatearFechaHora, hoyEnArgentina, nombr
 import { formatearPesos } from '../../formato/importes.ts';
 import { formatearPorcentaje } from '../../formato/numeros.ts';
 import { AbrirMes } from './AbrirMes.tsx';
+import { AnularApertura, Anulaciones, SinCobro } from './CorregirMes.tsx';
 import { EstadoDelMes } from './estados.tsx';
 import { contar } from './resumen.ts';
+import { SinCuota } from './SinCuota.tsx';
 
 type DatosDelMes = Esquemas['Mes'];
 
@@ -29,15 +31,22 @@ export function Mes() {
 }
 
 function Detalle({ inicial, alRecargar }: { inicial: DatosDelMes; alRecargar: () => void }) {
-  const [abierto, setAbierto] = useState<DatosDelMes | null>(null);
+  /** El mes después de la última acción, con lo que hay que contar de ella. */
+  const [cambio, setCambio] = useState<{ mes: DatosDelMes; aviso: ReactNode } | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const mes = abierto ?? inicial;
+  const mes = cambio?.mes ?? inicial;
   const nombre = nombreDelMes(mes.periodo);
 
-  // El formulario desaparece al abrir: el foco pasa al título, y desde ahí se lee el resultado.
+  /** La cuota ya está agregada: si no se puede volver a pedir el mes, solo queda viejo su resumen. */
+  async function mostrarAgregada({ id, alumno, importe }: Esquemas['Cuota']) {
+    const actualizado = await datosDe(api.GET('/api/v1/meses/{periodo}', { params: { path: { periodo: mes.periodo } } })).catch(() => mes);
+    setCambio({ mes: actualizado, aviso: <>{alumno.nombre} {alumno.apellido} ya tiene su cuota de {formatearPesos(importe)}. <Link to={`/cuotas/${id}`}>Ver la cuota</Link></> });
+  }
+
+  // Lo que se tocó desaparece al cambiar el mes: el foco pasa al título, y desde ahí se lee el resultado.
   useEffect(() => {
-    if (abierto) titulo.current?.focus();
-  }, [abierto]);
+    if (cambio) titulo.current?.focus();
+  }, [cambio]);
 
   return (
     <>
@@ -45,12 +54,17 @@ function Detalle({ inicial, alRecargar }: { inicial: DatosDelMes; alRecargar: ()
         <h1 ref={titulo} tabIndex={-1}>{conMayuscula(nombre)}</h1>
         <EstadoDelMes estado={mes.estado} />
       </div>
-      {abierto && <Aviso tipo="ok">Listo: {nombre} quedó abierto y se {contar(mes.resumen.cuotas, 'generó', 'cuota', 'generaron')}.</Aviso>}
-      {mes.estado === 'abierto' && <Condiciones mes={mes} />}
-      {mes.estado === 'sin_cobro' && <p className="panel">Este mes no se cobra: no tiene cuotas.</p>}
+      {cambio && <Aviso tipo="ok">{cambio.aviso}</Aviso>}
+      {mes.estado === 'abierto' && (
+        <>
+          <SinCuota key={mes.abiertoEn} periodo={mes.periodo} alAgregar={mostrarAgregada} />
+          <Condiciones mes={mes} />
+          <AnularApertura mes={mes} alAnular={(m) => setCambio({ mes: m, aviso: `La apertura de ${nombre} quedó anulada.` })} alRecargar={alRecargar} />
+        </>
+      )}
       {mes.puedeAbrirse && (
         <SoloLecturaEnSoporte etiqueta="Abrir el mes">
-          <AbrirMes mes={mes} alAbrir={setAbierto} alRecargar={alRecargar} />
+          <AbrirMes mes={mes} alAbrir={(m) => setCambio({ mes: m, aviso: `Listo: ${nombre} quedó abierto y se ${contar(m.resumen.cuotas, 'generó', 'cuota', 'generaron')}.` })} alRecargar={alRecargar} />
         </SoloLecturaEnSoporte>
       )}
       {!mes.puedeAbrirse && (mes.estado === 'sin_abrir' || mes.estado === 'anulado') && (
@@ -60,6 +74,14 @@ function Detalle({ inicial, alRecargar }: { inicial: DatosDelMes; alRecargar: ()
             : 'Este mes terminó y no tiene cuotas. Solo se puede abrir el mes en curso.'}
         </p>
       )}
+      {mes.estado !== 'abierto' && (
+        <SinCobro
+          mes={mes}
+          alCambiar={(m) => setCambio({ mes: m, aviso: m.estado === 'sin_cobro' ? `${conMayuscula(nombre)} quedó marcado como sin cobro.` : `${conMayuscula(nombre)} ya no está marcado como sin cobro.` })}
+          alRecargar={alRecargar}
+        />
+      )}
+      <Anulaciones mes={mes} />
     </>
   );
 }
@@ -81,7 +103,7 @@ function Condiciones({ mes }: { mes: DatosDelMes }) {
           ))}
         </dd>
         <dt>Cuotas generadas</dt>
-        <dd>{cuotas}</dd>
+        <dd><Link to={{ pathname: '/cuotas', search: `periodo=${mes.periodo}` }}>{contar(cuotas, 'Ver', 'cuota', 'Ver')}</Link></dd>
         <dt>Con descuento por hermanos</dt>
         <dd>{conDescuento > 0 ? `${conDescuento}, con el ${formatearPorcentaje(mes.descuentoHermanos)} %` : 'Ninguna'}</dd>
         <dt>Con saldo a favor descontado</dt>

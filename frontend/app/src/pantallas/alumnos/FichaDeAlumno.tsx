@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { NavLink, Outlet, useParams } from 'react-router';
+import { Link, NavLink, Outlet, useParams } from 'react-router';
 import { api, datosDe } from '../../api/cliente.ts';
 import { ContenidoDePedido } from '../../componentes/ui/Estados.tsx';
 import { formatearPesos } from '../../formato/importes.ts';
@@ -35,6 +35,7 @@ function Contenido({ inicial }: { inicial: Ficha }) {
         <span>Categoría {ficha.categoria}</span>
         {debe(ficha) && <span>Debe {formatearPesos(ficha.deuda.total)}</span>}
         {Number(ficha.deuda.aFavor) > 0 && <span>Tiene {formatearPesos(ficha.deuda.aFavor)} a favor</span>}
+        <Link to={{ pathname: '/cuotas', search: new URLSearchParams({ texto: ficha.dni, periodo: 'todos' }).toString() }}>Ver sus cuotas</Link>
       </p>
       <Vigencia ficha={ficha} alCambiar={setFicha} />
       <nav className="pestanas" aria-label="Secciones de la ficha">

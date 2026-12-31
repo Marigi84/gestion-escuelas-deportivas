@@ -161,6 +161,10 @@ input[type='color'] { width: 4rem; height: 2.75rem; padding: 0.1875rem; backgrou
 .barra-de-listado { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem; }
 .barra-de-listado .campo { margin: 0; min-width: 12rem; }
 .paginador { align-items: center; }
+.tabla__nota { display: block; font-size: 0.875rem; color: var(--texto-suave); }
+.lista-de-acciones { list-style: none; padding: 0; margin: 0.75rem 0 0; }
+.lista-de-acciones li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.5rem 0; }
+.lista-de-acciones li + li { border-top: 1px solid var(--borde); }
 .datos { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.25rem; margin: 0.75rem 0; }
 .datos dt { color: var(--texto-suave); }
 .datos dd { margin: 0; overflow-wrap: anywhere; }
