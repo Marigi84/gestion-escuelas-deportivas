@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { centavos, esquemaDePago } from '../../src/pagos/pagos.esquemas.js';
+import { centavos } from '../../src/comun/campos.js';
+import { esquemaDePago } from '../../src/pagos/pagos.esquemas.js';
 
 const valido = (): Record<string, unknown> => ({
   operacionId: randomUUID(),

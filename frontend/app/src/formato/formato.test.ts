@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatearFecha, formatearFechaHora, hoyEnArgentina } from './fechas.ts';
-import { aCentavos, deCentavos, formatearPesos, sumar } from './importes.ts';
+import { conMayuscula, formatearFecha, formatearFechaHora, hoyEnArgentina, nombreDelMes } from './fechas.ts';
+import { aCentavos, deCentavos, formatearPesos, importeParaEditar, leerImporte, sumar } from './importes.ts';
 import { formatearDni, leerDni } from './numeros.ts';
 
 describe('importes', () => {
@@ -18,6 +18,12 @@ describe('importes', () => {
     expect(deCentavos(5)).toBe('0.05');
   });
 
+  it('lee un importe con o sin puntos de miles, y lo deja listo para corregir', () => {
+    expect(['30000', '30.000', '30.000,50', ' 1.234.567 ', '30000.5'].map(leerImporte)).toEqual(['30000.00', '30000.00', '30000.50', '1234567.00', '30000.50']);
+    expect(['', '0', '0,00', '-5', '30.00.0', '3.0000', '30,555', 'abc'].map(leerImporte)).toEqual(Array(8).fill(null));
+    expect(['30000.00', '30000.50'].map(importeParaEditar)).toEqual(['30000', '30000,50']);
+  });
+
   it('formatea como $ 12.500,00', () => {
     expect(formatearPesos('12500')).toBe('$ 12.500,00');
     expect(formatearPesos('1234567.5')).toBe('$ 1.234.567,50');
@@ -30,6 +36,11 @@ describe('fechas de Argentina', () => {
   it('muestra la hora de Buenos Aires', () => {
     expect(formatearFechaHora('2026-12-19T00:30:00Z')).toBe('18/12/2026 21:30');
     expect(formatearFecha('2026-12-18')).toBe('18/12/2026');
+  });
+
+  it('nombra los meses', () => {
+    expect(nombreDelMes('2027-04')).toBe('abril de 2027');
+    expect(conMayuscula(nombreDelMes('2026-12'))).toBe('Diciembre de 2026');
   });
 
   it('"hoy" es el de Argentina aunque en UTC ya sea el día siguiente', () => {

@@ -1071,6 +1071,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V14 | La fecha en que se anonimizó cada escuela (#57). |
 | V15 | La planilla de preinscripciones de cada escuela (#63). |
 | V16 | Un alumno puede tener más de una preinscripción aprobada (#64). |
+| V17 | El importe con descuento se redondea al peso y un mes se puede volver a abrir con otros recargos (#67). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

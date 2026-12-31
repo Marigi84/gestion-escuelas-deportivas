@@ -107,7 +107,7 @@ Los dos se crean una vez por servidor con [`crear-usuarios.sql`](https://github.
 
 ### 2.2 Qué no puede hacer `gestion_app`
 
-- **Borrar**, salvo `sesion`, porque cerrar una sesión es borrarla (V10), y cinco tablas de vínculos donde quitar algo es una operación normal: `escuela_disciplina`, `escuela_forma_pago`, `alumno_tutor`, `configuracion_recargo` (el segundo escalón es opcional) y `grupo_familiar` (un grupo que quedó vacío). Lo contable nunca se borra ([ADR-008](../adr/0008-historial-y-auditoria.md)).
+- **Borrar**, salvo `sesion`, porque cerrar una sesión es borrarla (V10), y cinco tablas de vínculos donde quitar algo es una operación normal: `escuela_disciplina`, `escuela_forma_pago`, `alumno_tutor`, `configuracion_recargo` (el segundo escalón es opcional) y `grupo_familiar` (un grupo que quedó vacío). Desde V17 también `mes_recargo`: al volver a abrir un mes anulado se reemplazan sus escalones, y los anteriores quedan en la auditoría. Lo contable nunca se borra ([ADR-008](../adr/0008-historial-y-auditoria.md)).
 - **Modificar o borrar la auditoría.** Solo puede registrar y leer.
 - **Crear, cambiar o vaciar tablas**, ni desactivar la seguridad por filas.
 
@@ -169,7 +169,7 @@ Se probó en PostgreSQL 16, con los datos ficticios de V100 y una segunda escuel
 
 | Archivo | Casos | Resultado |
 |---|---|---|
-| [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-seguridad.sql) | 36 | Pasan los 36 |
+| [`pruebas-seguridad.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-seguridad.sql) | 50 | Pasan los 50 |
 | [`pruebas-anonimizacion.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-anonimizacion.sql) | 24 | Pasan los 24 |
 | [`pruebas-restricciones.sql`](https://github.com/Marigi84/gestion-escuelas-deportivas/tree/main/backend/db/pruebas/pruebas-restricciones.sql), con V5 a V10 aplicadas | 34 | Pasan los 34 |
 

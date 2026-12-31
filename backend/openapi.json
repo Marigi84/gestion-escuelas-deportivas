@@ -4395,6 +4395,351 @@
         ]
       }
     },
+    "/api/v1/montos-cuota": {
+      "get": {
+        "operationId": "Montos_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Los montos, del último al primero.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MontosDeCuota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Montos"
+        ]
+      },
+      "post": {
+        "operationId": "Montos_agregar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MontoNuevo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "El historial con el monto nuevo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MontosDeCuota"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Montos"
+        ]
+      }
+    },
+    "/api/v1/meses": {
+      "get": {
+        "operationId": "Meses_listar",
+        "parameters": [
+          {
+            "name": "anio",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 2020,
+              "maximum": 2100
+            },
+            "description": "Si falta, el año en curso."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los doce meses del año con su estado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MesesDelAnio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Meses"
+        ]
+      }
+    },
+    "/api/v1/meses/{periodo}": {
+      "get": {
+        "operationId": "Meses_consultar",
+        "parameters": [
+          {
+            "name": "periodo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Las condiciones del mes o, si no se abrió, las que se proponen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Meses"
+        ]
+      }
+    },
+    "/api/v1/meses/{periodo}/apertura": {
+      "post": {
+        "operationId": "Meses_abrir",
+        "parameters": [
+          {
+            "name": "periodo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AperturaDelMes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "El mes abierto, con el resultado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los datos no son válidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No hay una sesión iniciada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Falta el token CSRF o no tiene permiso.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, o es de otra escuela.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Meses"
+        ]
+      }
+    },
     "/api/v1/pagos": {
       "post": {
         "operationId": "Pagos_registrar",
@@ -6998,6 +7343,301 @@
         "required": [
           "reactivar",
           "tutoresExistentes"
+        ],
+        "additionalProperties": false
+      },
+      "MontosDeCuota": {
+        "type": "object",
+        "properties": {
+          "montos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "monto": {
+                  "type": "string",
+                  "description": "Importe con dos decimales, por ejemplo \"30000.00\"."
+                },
+                "fechaDesde": {
+                  "type": "string",
+                  "description": "AAAA-MM-DD."
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "futuro",
+                    "vigente",
+                    "anterior"
+                  ],
+                  "description": "Vigente es el que rige hoy."
+                }
+              },
+              "required": [
+                "id",
+                "monto",
+                "fechaDesde",
+                "estado"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "montos"
+        ],
+        "additionalProperties": false
+      },
+      "MontoNuevo": {
+        "type": "object",
+        "properties": {
+          "monto": {
+            "type": "string",
+            "pattern": "^\\d{1,10}(\\.\\d{1,2})?$"
+          },
+          "fechaDesde": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "monto",
+          "fechaDesde"
+        ],
+        "additionalProperties": false
+      },
+      "MesesDelAnio": {
+        "type": "object",
+        "properties": {
+          "anio": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "mesEnCurso": {
+            "type": "string",
+            "description": "AAAA-MM."
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "periodo": {
+                  "type": "string",
+                  "description": "AAAA-MM."
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "sin_abrir",
+                    "abierto",
+                    "anulado",
+                    "sin_cobro"
+                  ]
+                },
+                "puedeAbrirse": {
+                  "type": "boolean",
+                  "description": "Es el mes en curso y no está abierto ni marcado como sin cobro (RN-03)."
+                },
+                "monto": {
+                  "nullable": true,
+                  "type": "string",
+                  "description": "Importe con dos decimales, por ejemplo \"30000.00\"."
+                },
+                "fechaVencimiento": {
+                  "nullable": true,
+                  "type": "string",
+                  "description": "AAAA-MM-DD."
+                }
+              },
+              "required": [
+                "periodo",
+                "estado",
+                "puedeAbrirse",
+                "monto",
+                "fechaVencimiento"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "anio",
+          "mesEnCurso",
+          "meses"
+        ],
+        "additionalProperties": false
+      },
+      "Mes": {
+        "type": "object",
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "description": "AAAA-MM."
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "sin_abrir",
+              "abierto",
+              "anulado",
+              "sin_cobro"
+            ]
+          },
+          "puedeAbrirse": {
+            "type": "boolean",
+            "description": "Es el mes en curso y no está abierto ni marcado como sin cobro (RN-03)."
+          },
+          "monto": {
+            "nullable": true,
+            "description": "Nulo si la escuela todavía no cargó ningún monto o el mes no se cobra.",
+            "type": "string"
+          },
+          "fechaVencimiento": {
+            "nullable": true,
+            "type": "string",
+            "description": "AAAA-MM-DD."
+          },
+          "recargos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "porcentaje": {
+                  "type": "number"
+                },
+                "alVencer": {
+                  "type": "boolean",
+                  "description": "Se aplica el día siguiente al vencimiento."
+                },
+                "fechaAplicacion": {
+                  "type": "string",
+                  "description": "AAAA-MM-DD."
+                }
+              },
+              "required": [
+                "porcentaje",
+                "alVencer",
+                "fechaAplicacion"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "descuentoHermanos": {
+            "type": "number",
+            "description": "Porcentaje (RN-06)."
+          },
+          "abiertoEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "abiertoPor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "resumen": {
+            "type": "object",
+            "properties": {
+              "cuotas": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "conDescuento": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "conSaldoAFavor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Alumnos a los que se les descuenta un saldo a favor (RN-15)."
+              }
+            },
+            "required": [
+              "cuotas",
+              "conDescuento",
+              "conSaldoAFavor"
+            ],
+            "additionalProperties": false,
+            "description": "Las cuotas del mes o, si no se abrió, las que se generarían ahora."
+          }
+        },
+        "required": [
+          "periodo",
+          "estado",
+          "puedeAbrirse",
+          "monto",
+          "fechaVencimiento",
+          "recargos",
+          "descuentoHermanos",
+          "abiertoEn",
+          "abiertoPor",
+          "resumen"
+        ],
+        "additionalProperties": false
+      },
+      "AperturaDelMes": {
+        "type": "object",
+        "properties": {
+          "monto": {
+            "type": "string",
+            "pattern": "^\\d{1,10}(\\.\\d{1,2})?$"
+          },
+          "montoPropuesto": {
+            "nullable": true,
+            "description": "El monto de la escuela que se mostró al proponer. Si cambió mientras tanto, responde 409.",
+            "type": "string",
+            "pattern": "^\\d{1,10}(\\.\\d{1,2})?$"
+          },
+          "esMontoNuevo": {
+            "type": "boolean",
+            "description": "Además lo registra como el monto de la escuela desde hoy (RN-02)."
+          },
+          "fechaVencimiento": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "recargos": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "porcentaje": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 100,
+                  "multipleOf": 0.01
+                },
+                "fechaAplicacion": {
+                  "nullable": true,
+                  "description": "Nula: al vencer, el día siguiente al vencimiento.",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "porcentaje",
+                "fechaAplicacion"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Uno o dos escalones, en orden."
+          }
+        },
+        "required": [
+          "monto",
+          "montoPropuesto",
+          "esMontoNuevo",
+          "fechaVencimiento",
+          "recargos"
         ],
         "additionalProperties": false
       },

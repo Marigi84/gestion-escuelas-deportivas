@@ -130,6 +130,12 @@ set app.escuela_id = '1';
 select pg_temp.debe_dar('Deshabilitar una forma de pago que ya tiene pagos', $$with u as (update escuela_forma_pago set habilitada = false where forma_pago_id = 2 returning 1) select count(*)::text from u$$, '1');
 select pg_temp.debe_dar('Los pagos viejos conservan su forma de pago', $$select count(*)::text from operacion where forma_pago_id = 2$$, '1');
 
+-- Recargos de un mes que se abre de nuevo (V17)
+set app.escuela_id = '2';
+select pg_temp.debe_dar('Escuela 2 quita los recargos de un mes de la escuela 1', $$with d as (delete from mes_recargo where mes_id = 3 returning 1) select count(*)::text from d$$, '0');
+set app.escuela_id = '1';
+select pg_temp.debe_dar('Quitar los recargos de un mes propio', $$with d as (delete from mes_recargo where mes_id = 3 returning 1) select count(*)::text from d$$, '1');
+
 reset role;
 reset app.escuela_id;
 select n, case when ok then 'OK ' else 'MAL' end as res, prueba from resultado order by n;

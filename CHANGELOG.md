@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Apertura del mes (#67): el administrador revisa el monto, el vencimiento y los recargos que propone la escuela, y se genera una cuota por alumno activo, con el descuento por hermanos y los saldos a favor ya descontados.
+- Monto de la cuota (#66), con su historial y la fecha desde la que rige cada uno, y el estado de los meses del año.
 - Vigilancia (#146): cada 15 minutos se comprueba que la aplicación y la API respondan, y una vez por hora la base. Si algo falla, llega un mail.
 - Guía de incidentes (#147): volver a la versión anterior, cerrar accesos, cambiar claves y avisar a las escuelas.
 - Las contraseñas muy conocidas se rechazan al elegir una (#151). El mínimo sigue en 8 caracteres y las que ya existen siguen sirviendo.
@@ -12,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - La integración continua revisa las vulnerabilidades de la aplicación y de los sitios, como ya hacía con el backend (#148).
 
 ### Cambiado
+- El importe de una cuota con descuento se redondea al peso (migración V17).
 - Las versiones se marcan al cerrar cada sprint (#149).
 - La pantalla para conectar la planilla aclara que se comparte la planilla y no el formulario.
 

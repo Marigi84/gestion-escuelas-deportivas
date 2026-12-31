@@ -22,6 +22,7 @@ El esquema de PostgreSQL se crea solo con migraciones SQL, aplicadas con Flyway 
 | V14 | Fecha en que se anonimizó cada escuela | Ídem |
 | V15 | Planilla de preinscripciones de cada escuela | Ídem |
 | V16 | Más de una preinscripción aprobada por alumno | Ídem |
+| V17 | Importe con descuento al peso y recargos de un mes que se abre de nuevo | Ídem |
 | R (`R__catalogos.sql`) | Catálogos de la plataforma: disciplinas y formas de pago | [Modelo lógico](../../docs/04-modelo-de-datos/modelo-logico.md) |
 
 `R__catalogos.sql` es una migración *repetible*: Flyway la corre después de las demás, y de nuevo cada vez que cambia. Solo agrega lo que falta; no borra ni renombra. Para sumar una disciplina, se agrega a la lista.

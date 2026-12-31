@@ -24,3 +24,24 @@ export const dni = z
 
 /** Un identificador en el cuerpo de un pedido. Viajan como texto (ADR-014). */
 export const identificador = z.string().regex(/^[1-9]\d{0,17}$/, 'No es un identificador válido.');
+
+/** Pasa un importe en texto ("1250.5") a centavos enteros (125050n), sin decimales binarios. */
+export function centavos(importeEnTexto: string): bigint {
+  const [enteros = '0', decimales = ''] = importeEnTexto.split('.');
+  return BigInt(enteros) * 100n + BigInt(decimales.padEnd(2, '0'));
+}
+
+/** Importe como texto con hasta dos decimales, por ejemplo "12500.00" (ADR-014). */
+export const importe = z
+  .string({ error: 'El importe tiene que ser un texto como "12500.00".' })
+  .regex(/^\d{1,10}(\.\d{1,2})?$/, 'El importe tiene que ser un número positivo con hasta dos decimales.')
+  .refine((valor) => centavos(valor) > 0n, 'El importe tiene que ser mayor que cero.');
+
+/** Una fecha de calendario, por ejemplo "2027-03-10". */
+export const fecha = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha tiene que tener el formato AAAA-MM-DD.')
+  .refine((valor) => {
+    const fechaCompleta = new Date(`${valor}T00:00:00Z`);
+    return !Number.isNaN(fechaCompleta.getTime()) && fechaCompleta.toISOString().startsWith(valor);
+  }, 'La fecha no existe.');
