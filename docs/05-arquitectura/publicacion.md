@@ -92,12 +92,14 @@ La API responde solo cantidades, porque el registro de GitHub Actions es públic
 ## Verificar
 
 - `https://api.sportgestor.com.ar/api/v1/salud` responde `{"estado":"UP"}` (también lo prueba `publicar-api.yml` al final).
-- `https://app.sportgestor.com.ar` muestra el ingreso, y con el administrador de los datos ficticios abre su escuela.
+- `https://app.sportgestor.com.ar` muestra el ingreso (lo prueba `app.yml` al final, en un navegador), y con el administrador de los datos ficticios abre su escuela.
+
+Entre publicaciones, `vigilancia.yml` lo comprueba cada 15 minutos. Si algo falla: [Incidentes y vuelta a la versión anterior](incidentes.md).
 
 ## Límites a tener en cuenta
 
 - **Vercel Hobby** es de uso no comercial: se usa mientras SportGestor no cobre (R-18). Una función dura hasta 5 minutos por pedido (R-19).
-- **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más.
+- **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más. Da 100 horas de cómputo por mes, unas 400 horas despierta: por eso la vigilancia consulta la base solo una vez por hora ([planes de Neon](https://neon.com/docs/introduction/plans)).
 - **Resend gratis** envía hasta 100 mails por día. A las direcciones ficticias (`.test`, `example.com`) no se envía nada, porque los rebotes perjudican la reputación del dominio.
 - **Vercel** recibe hasta 4,5 MB por pedido. Alcanza para el escudo (2 MB) y el apto médico (4 MB).
 - Falta sumar a las tareas programadas los recargos (#71).

@@ -43,6 +43,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Dependencias de producción sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Análisis estático
         run: npm run lint
 

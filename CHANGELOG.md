@@ -4,6 +4,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## [Sin publicar]
 
+### Agregado
+- Vigilancia (#146): cada 15 minutos se comprueba que la aplicación y la API respondan, y una vez por hora la base. Si algo falla, llega un mail.
+- Guía de incidentes (#147): volver a la versión anterior, cerrar accesos, cambiar claves y avisar a las escuelas.
+- Las contraseñas muy conocidas se rechazan al elegir una (#151). El mínimo sigue en 8 caracteres y las que ya existen siguen sirviendo.
+- La aplicación se comprueba en un navegador después de cada publicación (#150).
+- La integración continua revisa las vulnerabilidades de la aplicación y de los sitios, como ya hacía con el backend (#148).
+
+### Cambiado
+- Las versiones se marcan al cerrar cada sprint (#149).
+- La pantalla para conectar la planilla aclara que se comparte la planilla y no el formulario.
+
+## [0.4.0] - 2026-12-29
+
+Primera versión marcada: reúne lo publicado desde el inicio hasta el cierre del Sprint 4.
+
 ### Corregido
 - La restauración de prueba daba error con la base de producción recién creada: pedía al menos una escuela y no aceptaba la tabla `sesion`, que no lleva seguridad por filas a propósito. La integración continua ahora corre esas comprobaciones en cada PR que toca la base.
 - Un diálogo que se cerraba con Escape y se volvía a abrir enseguida podía no aparecer.
@@ -17,6 +32,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - El despliegue se divide en dos paquetes: la publicación del sitio en M1 (1.2.5.2) y el despliegue del backend y la base en M2 (1.2.5.3), porque este necesita la integración continua y el entorno local del Sprint 2.
 
 ### Agregado
+- Aprobar o rechazar una preinscripción (#64): avisa si el alumno o los tutores ya existen, crea o reactiva al alumno y guarda el motivo del rechazo.
+- Preinscripciones desde el formulario de Google de cada escuela (#63): se conecta la planilla y se importan las respuestas nuevas, sin repetir. Los datos de las rechazadas se borran a los 30 días (#65).
+- Datos de salud y apto médico (#61), visibles solo para los administradores de la escuela, y anonimización de las escuelas dadas de baja hace 6 meses (#57).
 - Ficha del alumno (#60): modificar los datos, dar de baja con motivo, reactivar con aviso de la deuda anterior e historial de permanencias.
 - Alta directa de alumnos (#59): en tres pasos (datos, tutores y hermanos), que se guardan juntos al final, con aviso si el DNI ya está en la escuela.
 - Tutores y hermanos (#62): agregar un tutor por su DNI, con confirmación si ya existe en la plataforma, quitarlo sin dejar al alumno sin ninguno, armar el grupo de hermanos y corregir los datos de contacto.

@@ -48,7 +48,7 @@ En *Configuración* → *Respuestas*: no recopilar direcciones de correo, **no p
 ## Conectar la planilla
 
 1. En la pestaña **Respuestas** del formulario, *Vincular a Hojas de cálculo* → crear una planilla nueva. Las respuestas tienen que estar en la primera hoja.
-2. En la planilla, **Compartir** con la dirección que muestra la aplicación en *Preinscripciones → Planilla del formulario*, como **Lector** y sin notificar.
+2. En esa planilla, no en el formulario, **Compartir** con la dirección que muestra la aplicación en *Preinscripciones → Planilla del formulario*, como **Lector** y sin notificar.
 3. Pegar el enlace de la planilla en esa pantalla y tocar **Conectar planilla**. La aplicación comprueba que se pueda leer y que estén todas las preguntas obligatorias.
 
 Una planilla es de una sola escuela: si ya la usa otra, se rechaza.

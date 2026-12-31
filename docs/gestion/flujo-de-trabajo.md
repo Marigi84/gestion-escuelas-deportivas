@@ -55,6 +55,17 @@ Cómo activarlos (lo hace quien administra el repositorio; no se configura desde
 
 Los workflows corren en todos los PR: un primer job, *Detectar cambios*, se fija si el PR toca sus archivos. Si no los toca (por ejemplo, un PR solo de documentación), los demás jobs se saltean y GitHub los cuenta como aprobados, así el check obligatorio no queda esperando.
 
+## Versiones
+
+La numeración sigue [SemVer](https://semver.org/lang/es/) y los cambios se anotan en el [CHANGELOG](https://github.com/Marigi84/gestion-escuelas-deportivas/blob/main/CHANGELOG.md).
+
+- **Cada PR** suma sus cambios en "Sin publicar".
+- **Al cerrar un sprint**, en el PR de su minuta, esa sección pasa a llamarse como la versión, con la fecha. Cuando se fusiona y queda publicado, se crea el tag `vX.Y.Z` en ese commit.
+- **El segundo número** sube con cada sprint: 0.4.0 es el Sprint 4 y 0.5.0, el Sprint 5. **El tercero** sube si se marca un arreglo urgente entre dos sprints.
+- **La 1.0.0** es la entrega final, con la UAT de M3 aprobada.
+
+La publicación no espera al tag: cada PR fusionado se publica solo. El tag sirve para saber qué había en cada momento y para comparar versiones.
+
 ## Definición de terminado
 
 - El issue tiene criterios de aceptación cumplidos.

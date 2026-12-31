@@ -64,6 +64,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Dependencias de producción sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high
+
       # Si cambia el contrato del backend y no se regenera el cliente, la aplicación queda con tipos viejos.
       - name: El cliente de la API coincide con el contrato del backend
         run: |
@@ -152,3 +155,14 @@ jobs:
         run: |
           echo "### Aplicación web" >> "$GITHUB_STEP_SUMMARY"
           echo "https://app.sportgestor.com.ar (y ${{ steps.publicar.outputs.deployment-url }})" >> "$GITHUB_STEP_SUMMARY"
+
+      # Prueba de humo (#150). Si falla, la versión nueva ya está en línea: hay que mirarla o volver a la anterior.
+      - name: Navegador para comprobar la publicación
+        if: steps.publicar.outcome == 'success'
+        run: npx playwright install --with-deps chromium
+
+      - name: La aplicación publicada abre y se comunica con la API
+        if: steps.publicar.outcome == 'success'
+        run: node scripts/comprobar-publicada.mjs
+        env:
+          DIRECCION: https://app.sportgestor.com.ar

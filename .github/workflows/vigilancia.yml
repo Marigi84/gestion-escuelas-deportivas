@@ -1,0 +1,39 @@
+name: Vigilancia
+
+# Comprueba que la aplicación y la API responden en producción (#146). Si algo no responde, la corrida falla y GitHub
+# avisa por mail; cuando vuelve a responder, deja de avisar. Ver docs/05-arquitectura/incidentes.md.
+on:
+  schedule:
+    # La base se comprueba una vez por hora: cada consulta la despierta 5 minutos y el plan gratis de Neon da 100 horas
+    # de cómputo por mes (400 horas despierta con el tamaño mínimo).
+    - cron: "7 * * * *"
+    - cron: "22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Dirección de la aplicación. Para probar el aviso, una que no exista."
+        default: "https://app.sportgestor.com.ar"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigilancia
+  cancel-in-progress: false
+
+jobs:
+  comprobar:
+    name: La aplicación y la API responden
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Comprobar
+        env:
+          APP: ${{ inputs.app || 'https://app.sportgestor.com.ar' }}
+          API: https://api.sportgestor.com.ar/api/v1
+          CON_BASE: ${{ github.event.schedule != '22,37,52 * * * *' && 'si' || 'no' }}
+        run: .github/scripts/comprobar-servicios.sh

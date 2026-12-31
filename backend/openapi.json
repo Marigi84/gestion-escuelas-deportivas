@@ -380,6 +380,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "No se cumple una regla de negocio: `codigo` dice cuál.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
           }
         },
         "tags": [

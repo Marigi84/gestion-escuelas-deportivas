@@ -7,6 +7,7 @@ import { crearToken, hashDeToken } from '../comun/cookies.js';
 import { NoEncontradoError, ReglaDeNegocioError } from '../comun/errores.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
 import { CorreoService, type Mensaje } from '../correo/correo.service.js';
+import { esMuyConocida } from './contrasenas-conocidas.js';
 import { IntentosService } from '../sesion/intentos.service.js';
 import { type Sesion, SesionesService } from '../sesion/sesiones.service.js';
 
@@ -63,6 +64,12 @@ const MENSAJES: Record<MotivoDeInvitacion | MotivoDeRestablecimiento, (direccion
   }),
 };
 
+function rechazarSiEsMuyConocida(contrasena: string): void {
+  if (esMuyConocida(contrasena)) {
+    throw new ReglaDeNegocioError('RN-47', 'Esa contraseña es muy conocida y se adivina fácil. Elegí otra, por ejemplo tres palabras que no tengan relación.');
+  }
+}
+
 /** Contraseña olvidada, invitación y cambio de contraseña de administradores y superadministradores (RN-38, RN-47). */
 @Injectable()
 export class ContrasenasService {
@@ -109,6 +116,7 @@ export class ContrasenasService {
 
   /** Fija la contraseña con el enlace, cierra todas las sesiones y quita el bloqueo por intentos. */
   async usarEnlace(token: string, contrasena: string): Promise<void> {
+    rechazarSiEsMuyConocida(contrasena);
     const contrasenaHash = await hash(contrasena, COSTO_BCRYPT);
     await this.baseDeDatos.$transaction(async (tx) => {
       const ahora = this.reloj.ahora();
@@ -151,6 +159,7 @@ export class ContrasenasService {
       throw new ReglaDeNegocioError('RN-46', 'La contraseña actual no es correcta. Después de 5 intentos fallidos, se bloquea por 15 minutos.');
     }
     if (nueva === actual) throw new ReglaDeNegocioError('RN-47', 'La contraseña nueva tiene que ser distinta de la actual.');
+    rechazarSiEsMuyConocida(nueva);
 
     const contrasenaHash = await hash(nueva, COSTO_BCRYPT);
     await this.baseDeDatos.$transaction(async (tx) => {

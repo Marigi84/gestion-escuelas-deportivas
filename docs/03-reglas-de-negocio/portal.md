@@ -6,6 +6,6 @@
 
 **RN-46 – Intentos fallidos.** Después de 5 intentos fallidos de ingreso, el acceso se bloquea por 15 minutos. Vale para tutores y administradores.
 
-**RN-47 – Restablecimiento.** Si el tutor olvida la contraseña, el administrador la restablece: vuelve a ser el DNI, con cambio obligatorio en el siguiente ingreso. Al restablecerla se cierran sus sesiones abiertas. Si un **administrador** olvida la suya, pide un enlace que le llega por mail, vence en 1 hora y sirve una sola vez. Al usarlo también se cierran sus sesiones.
+**RN-47 – Restablecimiento.** Si el tutor olvida la contraseña, el administrador la restablece: vuelve a ser el DNI, con cambio obligatorio en el siguiente ingreso. Al restablecerla se cierran sus sesiones abiertas. Si un **administrador** olvida la suya, pide un enlace que le llega por mail, vence en 1 hora y sirve una sola vez. Al usarlo también se cierran sus sesiones. La contraseña que elige una persona tiene 8 caracteres o más y no puede ser una de las más usadas y filtradas. La comprobación se hace en el servidor, sin enviarla a otro servicio, y no afecta a las que ya existen.
 
 **RN-48 – Solo consulta.** Todos los tutores vinculados a un alumno ven la misma información. El tutor consulta los alumnos vinculados, sus cuotas, eventos y pedidos de indumentaria, la deuda separada por concepto, el historial de pagos y los recibos. No puede modificar datos: cualquier cambio lo hace el administrador.

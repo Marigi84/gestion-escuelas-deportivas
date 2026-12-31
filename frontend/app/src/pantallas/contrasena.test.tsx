@@ -24,6 +24,7 @@ async function api(pedido: Request): Promise<Response> {
     const cuerpo = (await pedido.json()) as Record<string, string>;
     pedidos.push({ ruta, cuerpo });
     if (ruta === `${PUBLICO}/vencido`) return problema(404, 'El enlace venció o ya se usó. Pedí uno nuevo.');
+    if (cuerpo.contrasena === 'password') return problema(422, 'Esa contraseña es muy conocida.', 'RN-47');
     if (ruta === '/sesion/contrasena') {
       if (cuerpo.actual !== 'actual-1234') return problema(422, 'La contraseña actual no es correcta.', 'RN-46');
       sesion = { ...sesion!, debeCambiarContrasena: false };
@@ -95,6 +96,13 @@ describe('nueva contraseña con enlace (P-32)', () => {
     expect(pedidos).toEqual([{ ruta: `${PUBLICO}/abc`, cuerpo: { contrasena: 'nueva-1234' } }]);
     await userEvent.click(screen.getByRole('link', { name: 'Ir al ingreso' }));
     expect(await screen.findByRole('heading', { name: 'Ingreso' })).toBeTruthy();
+  });
+
+  it('si es muy conocida, dice por qué y deja elegir otra (#151)', async () => {
+    await abrir('/nueva-contrasena/abc');
+    await completarNueva('password');
+    expect((await screen.findByRole('alert')).textContent).toBe('Esa contraseña es muy conocida. (RN-47)');
+    expect(screen.getByLabelText('Contraseña nueva')).toBeTruthy();
   });
 
   it('con un enlace vencido ofrece pedir otro', async () => {

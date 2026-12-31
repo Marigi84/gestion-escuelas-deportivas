@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { hash } from 'bcryptjs';
 import { Client } from 'pg';
 import type { Response } from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -180,6 +181,14 @@ describe('contraseña olvidada y cambio de contraseña (#50)', () => {
       expect((await usarEnlace(token)).status).toBe(204);
     });
 
+    it('rechaza una muy conocida, explica por qué y no gasta el enlace (#151)', async () => {
+      const token = await enlace();
+      const respuesta = await usarEnlace(token, 'Password123');
+      expect(respuesta.status).toBe(422);
+      expect(respuesta.body).toMatchObject({ codigo: 'RN-47', detail: expect.stringContaining('muy conocida') as string });
+      expect((await usarEnlace(token, 'k7mvw2qz')).status).toBe(204);
+    });
+
     it('no sirve si la cuenta se dio de baja', async () => {
       const token = await enlace();
       await dueno.query(`update usuario set estado = 'baja' where id = 2`);
@@ -190,6 +199,14 @@ describe('contraseña olvidada y cambio de contraseña (#50)', () => {
   describe('cambiar la contraseña', () => {
     const cambiar = (navegador: Navegador, actual = ADMIN_DE_PRUEBA.contrasena, nueva = NUEVA): Promise<Response> =>
       navegador.pedir('put', '/sesion/contrasena', { actual, nueva });
+
+    it('quien ya tenía una muy conocida sigue ingresando, pero no puede elegir otra igual de conocida (#151)', async () => {
+      await dueno.query('update usuario set contrasena_hash = $1 where id = 2', [await hash('12345678', 4)]);
+      const navegador = nuevo();
+      expect((await navegador.ingresar({ mail, contrasena: '12345678' })).status).toBe(201);
+      expect((await cambiar(navegador, '12345678', 'boca2027')).body).toMatchObject({ status: 422, codigo: 'RN-47' });
+      expect((await cambiar(navegador, '12345678')).status).toBe(204);
+    });
 
     it('sigue la sesión actual y se cierran las demás', async () => {
       const [actual, otra] = [await conSesion(), await conSesion()];
