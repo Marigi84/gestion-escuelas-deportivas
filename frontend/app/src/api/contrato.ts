@@ -1012,6 +1012,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/eventos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Eventos_listar"];
+        put?: never;
+        post: operations["Eventos_crear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Eventos_consultar"];
+        put: operations["Eventos_modificar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/inscripciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Eventos_listarInscripciones"];
+        put?: never;
+        post: operations["Eventos_anotar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/eventos/{id}/inscripciones/{inscripcionId}/anulacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Eventos_anular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedidos-indumentaria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Pedidos_listar"];
+        put?: never;
+        post: operations["Pedidos_registrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedidos-indumentaria/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Pedidos_consultar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pedidos-indumentaria/{id}/anulacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Pedidos_anular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pagos": {
         parameters: {
             query?: never;
@@ -1828,6 +1940,184 @@ export interface components {
             importeAnterior: string;
             importeNuevo: string;
             motivo: string;
+        };
+        ListadoDeEventos: {
+            datos: {
+                id: string;
+                nombre: string;
+                /** @description AAAA-MM-DD. */
+                fecha: string;
+                descripcion: string | null;
+                /** @description El de ahora. Los ya anotados conservan el suyo (RN-56). */
+                precio: string;
+                /** @description Las inscripciones vigentes. */
+                anotados: number;
+            }[];
+            pagina: number;
+            tamano: number;
+            total: number;
+        };
+        EventoNuevo: {
+            nombre: string;
+            fecha: string;
+            descripcion?: string | null;
+            precio: string;
+        };
+        Evento: {
+            id: string;
+            nombre: string;
+            /** @description AAAA-MM-DD. */
+            fecha: string;
+            descripcion: string | null;
+            /** @description El de ahora. Los ya anotados conservan el suyo (RN-56). */
+            precio: string;
+            /** @description Las inscripciones vigentes. */
+            anotados: number;
+        };
+        CambiosDeEvento: {
+            nombre: string;
+            fecha: string;
+            descripcion: string | null;
+            precio: string;
+            /** @description El que se mostró. Si cambió mientras tanto, responde 409. */
+            precioAnterior: string;
+        };
+        ListadoDeInscripciones: {
+            datos: {
+                id: string;
+                alumno: {
+                    id: string;
+                    nombre: string;
+                    apellido: string;
+                };
+                /** @description El año de nacimiento. */
+                categoria: number;
+                /** @description El que tenía el evento al anotarlo. */
+                precio: string;
+                /** @description Importe con dos decimales, por ejemplo "5000.00". */
+                pagado: string;
+                /** @description Importe con dos decimales, por ejemplo "5000.00". */
+                saldo: string;
+                /** @enum {string} */
+                estado: "vigente" | "anulada";
+                inscriptaEn: string;
+                anulacion: {
+                    /** @description Quién lo hizo. */
+                    por: string | null;
+                    en: string;
+                    motivo: string;
+                } | null;
+            }[];
+            pagina: number;
+            tamano: number;
+            total: number;
+        };
+        InscripcionNueva: {
+            alumnoId: string;
+        };
+        Inscripcion: {
+            id: string;
+            alumno: {
+                id: string;
+                nombre: string;
+                apellido: string;
+            };
+            /** @description El año de nacimiento. */
+            categoria: number;
+            /** @description El que tenía el evento al anotarlo. */
+            precio: string;
+            /** @description Importe con dos decimales, por ejemplo "5000.00". */
+            pagado: string;
+            /** @description Importe con dos decimales, por ejemplo "5000.00". */
+            saldo: string;
+            /** @enum {string} */
+            estado: "vigente" | "anulada";
+            inscriptaEn: string;
+            anulacion: {
+                /** @description Quién lo hizo. */
+                por: string | null;
+                en: string;
+                motivo: string;
+            } | null;
+        };
+        ListadoDePedidos: {
+            datos: {
+                id: string;
+                alumno: {
+                    id: string;
+                    nombre: string;
+                    apellido: string;
+                };
+                /** @description El año de nacimiento. */
+                categoria: number;
+                /** @description El día del pedido, en hora de Argentina. */
+                fecha: string;
+                descripcion: string | null;
+                /** @description Importe con dos decimales, por ejemplo "18000.00". */
+                importe: string;
+                /** @description Importe con dos decimales, por ejemplo "18000.00". */
+                pagado: string;
+                /** @description Importe con dos decimales, por ejemplo "18000.00". */
+                saldo: string;
+                /** @enum {string} */
+                estado: "vigente" | "anulado";
+                anulacion: {
+                    /** @description Quién lo hizo. */
+                    por: string | null;
+                    en: string;
+                    motivo: string;
+                } | null;
+            }[];
+            pagina: number;
+            tamano: number;
+            total: number;
+        };
+        PedidoNuevo: {
+            /**
+             * Format: uuid
+             * @description La genera la aplicación al abrir el formulario: si llega otra vez, no se registra de nuevo.
+             */
+            clave: string;
+            alumnoId: string;
+            fecha: string;
+            importe: string;
+            descripcion?: string | null;
+        };
+        PedidoDeIndumentaria: {
+            id: string;
+            alumno: {
+                id: string;
+                nombre: string;
+                apellido: string;
+            };
+            /** @description El año de nacimiento. */
+            categoria: number;
+            /** @description El día del pedido, en hora de Argentina. */
+            fecha: string;
+            descripcion: string | null;
+            /** @description Importe con dos decimales, por ejemplo "18000.00". */
+            importe: string;
+            /** @description Importe con dos decimales, por ejemplo "18000.00". */
+            pagado: string;
+            /** @description Importe con dos decimales, por ejemplo "18000.00". */
+            saldo: string;
+            /** @enum {string} */
+            estado: "vigente" | "anulado";
+            anulacion: {
+                /** @description Quién lo hizo. */
+                por: string | null;
+                en: string;
+                motivo: string;
+            } | null;
+            /** @description Las partes de cada pago que cancelan este pedido. */
+            pagos: {
+                id: string;
+                /** @description AAAA-MM-DD. */
+                fecha: string;
+                formaDePago: string;
+                /** @description Importe con dos decimales, por ejemplo "18000.00". */
+                importe: string;
+            }[];
         };
         PagoNuevo: {
             /** Format: uuid */
@@ -6488,6 +6778,730 @@ export interface operations {
             };
             /** @description Choca con el estado actual de los datos. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_listar: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                /** @description AAAA-MM-DD. */
+                desde?: string;
+                /** @description AAAA-MM-DD. */
+                hasta?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los eventos, del de fecha más nueva al más viejo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListadoDeEventos"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_crear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventoNuevo"];
+            };
+        };
+        responses: {
+            /** @description El evento creado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evento"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El evento. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evento"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_modificar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiosDeEvento"];
+            };
+        };
+        responses: {
+            /** @description El evento con los cambios. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evento"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_listarInscripciones: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                /** @description El año de nacimiento. */
+                categoria?: number;
+                estado?: "vigente" | "anulada";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los participantes, por apellido y nombre. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListadoDeInscripciones"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_anotar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InscripcionNueva"];
+            };
+        };
+        responses: {
+            /** @description El alumno quedó anotado, con su deuda. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inscripcion"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Eventos_anular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                inscripcionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Motivo"];
+            };
+        };
+        responses: {
+            /** @description La inscripción anulada: deja de sumar a la deuda. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inscripcion"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Pedidos_listar: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                /** @description Nombre, apellido o DNI del alumno. */
+                texto?: string;
+                /** @description AAAA-MM-DD. */
+                desde?: string;
+                /** @description AAAA-MM-DD. */
+                hasta?: string;
+                /** @description El año de nacimiento. */
+                categoria?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los pedidos, del más nuevo al más viejo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListadoDePedidos"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Pedidos_registrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoNuevo"];
+            };
+        };
+        responses: {
+            /** @description Ya estaba registrado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDeIndumentaria"];
+                };
+            };
+            /** @description El pedido registrado, con su deuda. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDeIndumentaria"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Pedidos_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El pedido con sus pagos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDeIndumentaria"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Pedidos_anular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Motivo"];
+            };
+        };
+        responses: {
+            /** @description El pedido anulado: deja de sumar a la deuda. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoDeIndumentaria"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

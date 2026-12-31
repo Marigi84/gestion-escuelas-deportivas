@@ -5,19 +5,13 @@ import { contiene } from '../comun/busqueda.js';
 import { centavos } from '../comun/campos.js';
 import { ConflictoError, esRepetido, NoEncontradoError, ReglaDeNegocioError } from '../comun/errores.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
+import { momento, nombreDe, pesos } from '../comun/sql.js';
 import { Prisma } from '../generado/prisma/client.js';
 import type { Ajuste, AlumnosSinCuota, Cuota, CuotaNueva, FiltroDeCuotas, ListadoDeCuotas } from './cuotas.esquemas.js';
 import { activos } from './hermanos.js';
 import { ImputacionesService } from './imputaciones.service.js';
 
 const NO_EXISTE_LA_CUOTA = 'No existe esa cuota.';
-
-/** El nombre de quien hizo algo o, si no lo cargó, su mail. */
-const nombreDe = (usuario: Prisma.Sql): Prisma.Sql =>
-  Prisma.sql`(select coalesce(nullif(trim(concat_ws(' ', u.nombre, u.apellido)), ''), u.mail) from usuario u where u.id = ${usuario})`;
-const pesos = (importe: Prisma.Sql): Prisma.Sql => Prisma.sql`(${importe})::numeric(12,2)::text`;
-/** Un momento en ISO 8601 y UTC, como los que arma JavaScript. */
-const momento = (columna: Prisma.Sql): Prisma.Sql => Prisma.sql`to_char(${columna} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
 /** Si el alumno estuvo activo algún día del mes `m`: a quien entró después no le falta esa cuota (RN-30). */
 const estuvoActivo = (alumno: Prisma.Sql): Prisma.Sql => Prisma.sql`exists (

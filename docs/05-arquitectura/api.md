@@ -162,6 +162,13 @@ El botón "Compartir por WhatsApp" (CU-18) lo resuelve la aplicación: descarga 
 
 Los pagos de eventos y pedidos se registran con `POST /pagos`.
 
+- **Listados.** Van paginados (`pagina`, `tamano`). `GET /eventos` acepta `desde` y `hasta` y va del evento de fecha más nueva al más viejo, con la cantidad de anotados vigentes. Las inscripciones se filtran por `categoria` y `estado` (`vigente`, `anulada`). Los pedidos, por `texto` (nombre, apellido o DNI del alumno), `desde`, `hasta` y `categoria`.
+- **Cambiar un evento.** `PUT /eventos/{id}` lleva todos sus datos y `precioAnterior`, el precio que se mostró: si cambió mientras tanto, responde 409.
+- **Envíos repetidos.** Un alumno tiene una sola inscripción vigente por evento: el segundo intento responde 409. Un pedido lleva una `clave` (uuid) que genera la aplicación al abrir el formulario. Si llega otra vez con los mismos datos, responde 200 con el pedido ya registrado; con otros datos, 409.
+- **Alumnos dados de baja.** No se los puede anotar (422, RN-56) ni registrarles un pedido (422, RN-58). Lo que ya deben se puede anular.
+- **Anular.** Una inscripción o un pedido con pagos imputados no se anula (422, RN-33): primero hay que anular el pago.
+- **Fecha del pedido.** Es un día, en hora de Argentina, y no puede ser futuro.
+
 ## 8. Dashboard y reportes
 
 Los reportes aceptan `?formato=xlsx` o `?formato=pdf` para exportar. Sin ese parámetro devuelven JSON paginado. Las exportaciones son archivos completos y no tienen el máximo de 100 filas de RNF-02, que vale para los listados en pantalla. La vista de impresión la arma la aplicación. Ningún reporte incluye datos de salud (RN-54).

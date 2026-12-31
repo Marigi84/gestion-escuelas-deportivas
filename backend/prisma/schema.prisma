@@ -459,11 +459,13 @@ model pedido_indumentaria {
   anulado_por      BigInt?
   anulado_en       DateTime?    @db.Timestamptz(6)
   motivo_anulacion String?      @db.VarChar(200)
+  clave            String?      @db.Uuid
   imputacion       imputacion[]
   usuario          usuario?     @relation(fields: [anulado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
   alumno           alumno       @relation(fields: [escuela_id, alumno_id], references: [escuela_id, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([escuela_id, id])
+  @@unique([escuela_id, clave], map: "ux_pedido_clave")
   @@index([escuela_id, alumno_id], map: "ix_pedido_alumno")
 }
 

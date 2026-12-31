@@ -34,8 +34,8 @@ Los rangos (por ejemplo, RN-11 a RN-18) incluyen todos los identificadores inter
 | RF-16 Auditoría | CU-23 (y todos los que modifican datos) | RN-39, RN-43 | 1.4.11.1, 1.4.2.4 | P-29 | PR-SOP-01; PR-SOP-03 |
 | RF-17 Uso sin conexión | CU-16 | RN-12, RN-17 | 1.2.7.1, 1.4.10.1 a 1.4.10.3, 1.5.9.4 | P-14, P-15, P-16 | PR-CU16-01 a PR-CU16-10; PR-SAL-03 |
 | RF-18 Correos transaccionales | CU-05, CU-22, CU-29 | RN-38, RN-41, RN-44, RN-47 | 1.4.1.4, 1.4.2.2, 1.4.4.2 | P-03, P-31, P-32, P-33 | PR-CU05-03; PR-CU29-04 |
-| RF-19 Eventos | CU-13, CU-26 | RN-55 a RN-57, RN-60, RN-64 | 1.4.7.1, 1.4.7.2, 1.4.8.4 | P-11, P-12 | PR-CU15-06; PR-IMP-03 |
-| RF-20 Indumentaria | CU-14, CU-27 | RN-58 a RN-60, RN-64 | 1.4.7.3, 1.4.8.4 | P-13 | PR-IMP-03 |
+| RF-19 Eventos | CU-13, CU-26 | RN-55 a RN-57, RN-60, RN-64 | 1.4.7.1, 1.4.7.2, 1.4.8.4 | P-11, P-12 | PR-CU13-01 a PR-CU13-07; PR-CU15-06; PR-IMP-03. Automáticas: `eventos-e-indumentaria.test.ts`, `eventos.test.tsx` y `eventos.spec.ts` |
+| RF-20 Indumentaria | CU-14, CU-27 | RN-58 a RN-60, RN-64 | 1.4.7.3, 1.4.8.4 | P-13 | PR-CU14-01 a PR-CU14-06; PR-IMP-03. Automáticas: `eventos-e-indumentaria.test.ts`, `eventos.test.tsx` y `eventos.spec.ts` |
 | RF-21 Mensajes a los tutores | CU-30 | RN-65 a RN-67 | 1.5.13.1 | P-36, P-37 | PR-CU30-01 a PR-CU30-06 |
 
 Los requisitos del sitio público (RFP-01 a RFP-11) se construyen en el paquete 1.3.12 y se aceptan en la UAT de M1 (paquete 1.6.2.1). No tienen caso de uso ni pantalla del sistema de gestión.
