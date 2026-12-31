@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Recargos por mora automáticos (#71): una tarea diaria aplica uno o dos, según las condiciones de cada mes, sobre lo que falta pagar de la cuota.
 - Listado de cuotas por alumno, mes y estado, con el detalle de cada una (#69). Se puede ajustar el importe o anular la cuota con un motivo, y agregar la cuota a quien entró con el mes ya abierto.
 - Condonar o anular un recargo, con un motivo (#70).
 - Anular la apertura de un mes mientras nadie haya pagado, y marcar un mes como sin cobro (#68).

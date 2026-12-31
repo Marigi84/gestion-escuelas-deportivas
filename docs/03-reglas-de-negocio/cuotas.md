@@ -35,6 +35,14 @@
 
 **RN-09 – Escalones.** La escuela puede configurar hasta dos escalones de recargo, cada uno con su porcentaje y su fecha de aplicación. La fecha puede ser **al vencer** (el día siguiente al vencimiento de ese mes) o un **día fijo** del mes (por ejemplo, desde el día 20). El segundo escalón es opcional: al abrir el mes, el administrador confirma uno o los dos. Cada escalón se cobra una sola vez. Rojas FC usa un solo escalón, al vencer.
 
+Los recargos los aplica una tarea automática una vez por día, entre la madrugada y las primeras horas de la tarde (el horario exacto no está garantizado), nunca antes de la fecha:
+
+- Cuentan solo las cuotas que todavía tienen saldo cuando corre la tarea. Antes se les descuenta el saldo a favor que tenga el alumno (RN-15). Si un día no corre, al siguiente se aplican los que faltaban, con la fecha que les correspondía.
+- El importe se redondea al peso. El segundo escalón se calcula sobre el saldo de la cuota, sin contar el primer recargo.
+- Una cuota agregada a un mes abierto (RN-30) solo recibe los recargos con fecha posterior al día en que se agregó.
+- También se aplican a la deuda de un alumno dado de baja (RN-32). No se aplican mientras la escuela está dada de baja; si se reactiva, se aplican los que hayan quedado pendientes.
+- Si se aumenta el importe de una cuota que estaba al día (RN-33), no recibe los recargos cuya fecha ya pasó.
+
 **RN-10 – Condonación.** El administrador puede no aplicar un recargo en casos puntuales. Debe indicar un motivo, y el sistema registra quién lo hizo y cuándo. Un recargo condonado no se vuelve a aplicar. Condonar es para un recargo que correspondía y se decide no cobrar; si no correspondía, se anula (RN-33). Uno anulado por el administrador tampoco se vuelve a aplicar; solo se recalcula en el caso de RN-62.
 
 **RN-62 – Pago con fecha anterior al vencimiento.** Si el administrador registra un pago con una fecha de pago anterior al vencimiento **o igual a él** (RN-12), porque el recargo recién corre desde el día siguiente (RN-09), y el recargo ya se había aplicado: si el pago cubría todo el saldo, el recargo se anula automáticamente con el motivo "pagó antes del vencimiento"; si cubría una parte, el recargo se anula y se vuelve a calcular sobre lo que quedó impago al vencimiento. Si ya se habían aplicado los dos escalones, se anulan y se recalculan los dos. Todo queda en el historial.

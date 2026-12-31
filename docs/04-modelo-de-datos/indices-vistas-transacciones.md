@@ -77,15 +77,18 @@ Un índice que no se usa solo agrega costo a cada inserción, así que no se cre
 
 Cada índice se actualiza en cada inserción. Un pago típico inserta una operación, un pago, una o dos imputaciones y un recibo: unas 4 a 6 filas, cada una con 1 a 3 índices. Es un costo bajo frente a la mejora en las consultas. El proceso más pesado, abrir el mes, inserta unas 2.000 cuotas por escuela una vez por mes.
 
-### 2.6 Medición de la apertura del mes
+### 2.6 Medición de la apertura del mes y de los recargos
 
-Medida el 31/12/2026 con la API y PostgreSQL 16 en la misma máquina, con la seguridad por filas activa (`backend/test/integracion/apertura-del-mes.test.ts`):
+Medidas el 31/12/2026 con la API y PostgreSQL 16 en la misma máquina, con la seguridad por filas activa (`apertura-del-mes.test.ts` y `recargos.test.ts`, en `backend/test/integracion/`):
 
 | Caso | Resultado | Tiempo |
 |---|---|---|
 | 2.005 alumnos activos con 36 meses sin pagar, y 1.500 de ellos con un saldo a favor que cubre todo | 2.005 cuotas y 55.500 imputaciones | 5,2 s |
+| Recargos: puesta al día de unos 2.000 alumnos con tres años sin pagar | Unos 70.000 recargos | 3,7 s |
+| Recargos: un día con 2.000 por aplicar | Unos 2.000 recargos | 2,0 s |
+| Recargos: un día sin nada nuevo | Ninguno | 0,3 s |
 
-Es un caso extremo a propósito: una escuela real tiene al día la mayoría de los meses anteriores y genera unas pocas imputaciones por alumno. Depende de que PostgreSQL tenga las estadísticas al día: sin ellas, este mismo caso pasó los 30 segundos. Por eso la restauración de un respaldo termina con `analyze`. La transacción tiene un límite de 30 segundos (las demás, 5). Si se pasa, no se guarda nada y la respuesta es 503, para volver a intentar. En producción se suma la demora de la red entre la API y la base, que no se midió: la apertura hace una cantidad fija de consultas, sin importar cuántos alumnos haya.
+La apertura es un caso extremo a propósito: una escuela real tiene al día la mayoría de los meses anteriores y genera unas pocas imputaciones por alumno. Depende de que PostgreSQL tenga las estadísticas al día: sin ellas, este mismo caso pasó los 30 segundos. Por eso la restauración de un respaldo termina con `analyze`. La transacción tiene un límite de 30 segundos (las demás, 5). Si se pasa, no se guarda nada y la respuesta es 503, para volver a intentar. En producción se suma la demora de la red entre la API y la base, que no se midió: la apertura hace una cantidad fija de consultas, sin importar cuántos alumnos haya.
 
 ## 3. Vistas
 
@@ -135,7 +138,7 @@ Se descartó el nivel `SERIALIZABLE`: protege sin bloqueos explícitos, pero obl
 | **Agregar, ajustar o anular una cuota, y condonar o anular un recargo** (CU-10, CU-12) | Controlar el estado; guardar el cambio con su motivo; si lo pagado supera lo que queda, liberar la diferencia e imputarla a las otras deudas; auditar. | El mes (compartido, para no cruzarse con la anulación de su apertura) y el alumno. | RN-10, RN-30, RN-33 |
 | **Anular un pago** (CU-17) | Anular el pago; revertir sus imputaciones; anular su recibo; anular la operación si no le quedan pagos vigentes; auditar. | El pago y su operación. | RN-18, RN-23 |
 | **Registrar una devolución** (CU-28) | Verificar el saldo a favor; registrar la devolución; auditar. | El pago. | RN-63, S-05, S-09 |
-| **Aplicar recargos** (CU-24, proceso diario) | Para cada cuota vencida con saldo, crear el recargo del escalón que corresponde, si todavía no tuvo ninguno de ese escalón. Una transacción por escuela. | Las cuotas de la escuela que vencen ese día. Si dos procesos corren a la vez, el índice R-32 rechaza el recargo repetido. | RN-08, RN-09 |
+| **Aplicar recargos** (CU-24, proceso diario) | Para cada cuota vencida con saldo, crear el recargo del escalón que corresponde, si todavía no tuvo ninguno de ese escalón. Una transacción por escuela. | Los meses abiertos (compartidos), la escuela y los alumnos con recargos pendientes, en orden de `id`. Si dos procesos corren a la vez, el segundo espera y ya no encuentra nada para aplicar; el índice R-32 lo asegura. | RN-08, RN-09 |
 
 ### 4.3 Ejemplo: dos cobros simultáneos de la misma cuota
 

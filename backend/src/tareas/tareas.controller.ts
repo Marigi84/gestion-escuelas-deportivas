@@ -4,6 +4,7 @@ import { SinCsrf } from '../csrf/csrf.guardia.js';
 import { SinSesion } from '../sesion/sesion.guardia.js';
 import { BaseDeDatos } from '../comun/base-de-datos.js';
 import { AnonimizacionService, type ResultadoDeAnonimizacion } from './anonimizacion.service.js';
+import { RecargosService, type ResultadoDeRecargos } from './recargos.service.js';
 import { GuardiaDeTareas } from './tareas.guardia.js';
 
 /**
@@ -18,6 +19,7 @@ import { GuardiaDeTareas } from './tareas.guardia.js';
 export class TareasController {
   constructor(
     private readonly anonimizacion: AnonimizacionService,
+    private readonly recargos: RecargosService,
     private readonly baseDeDatos: BaseDeDatos,
   ) {}
 
@@ -25,6 +27,12 @@ export class TareasController {
   @HttpCode(200)
   anonimizar(): Promise<ResultadoDeAnonimizacion> {
     return this.anonimizacion.anonimizarVencidas();
+  }
+
+  @Post('recargos')
+  @HttpCode(200)
+  aplicarRecargos(): Promise<ResultadoDeRecargos> {
+    return this.recargos.aplicarVencidos();
   }
 
   /** Borra los datos de las preinscripciones rechazadas hace más de 30 días, en todas las escuelas (#65, RN-27). */

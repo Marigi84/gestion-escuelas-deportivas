@@ -3,9 +3,9 @@ import type { Transaccion } from '../comun/base-de-datos.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
 import type { Prisma } from '../generado/prisma/client.js';
 
-/** Quién hizo la operación y en qué escuela. Sin escuela: algo de la cuenta o de la plataforma, como cambiar la contraseña. */
+/** Quién hizo la operación y en qué escuela. Sin escuela: algo de la cuenta o de la plataforma, como cambiar la contraseña. Sin usuario: una tarea programada. */
 export interface AutorDeLaOperacion {
-  usuarioId: bigint;
+  usuarioId: bigint | null;
   escuelaId: bigint | null;
 }
 

@@ -80,10 +80,11 @@ Las variables de la API en Vercel (`ENTORNO`, `DATABASE_URL`, `ORIGENES_PERMITID
 
 ## Tareas programadas
 
-`tareas-diarias.yml` corre todos los días a las 3:47 de Argentina, después del respaldo, y llama con `TAREAS_CLAVE` a rutas de la API que no aceptan una sesión (ADR-016).
+`tareas-diarias.yml` corre todos los días a las 3:47 de Argentina, después del respaldo, y llama con `TAREAS_CLAVE` a rutas de la API que no aceptan una sesión (ADR-016). GitHub no garantiza la hora: en diciembre de 2026 las corridas salieron entre 7 y 9 horas más tarde, algunas pasado el mediodía. Ninguna tarea depende de la hora exacta.
 
 | Ruta | Qué hace | Si falla |
 |---|---|---|
+| `POST /tareas/recargos` | Aplica los recargos por mora que correspondan hasta ese día, en todas las escuelas activas (CU-24, #71). | La escuela que falló queda como estaba y al día siguiente se pone al día. La corrida queda en rojo. |
 | `POST /tareas/anonimizacion` | Borra la carpeta privada de archivos de cada escuela dada de baja hace 6 meses y después anonimiza sus datos (RN-42, #57). | La escuela queda como estaba y se reintenta al día siguiente. La corrida queda en rojo. |
 | `POST /tareas/preinscripciones-rechazadas` | Borra los datos personales de las preinscripciones rechazadas hace más de 30 días, en todas las escuelas (RN-27, #65). | No cambia nada y se reintenta al día siguiente. La corrida queda en rojo. |
 
@@ -102,4 +103,3 @@ Entre publicaciones, `vigilancia.yml` lo comprueba cada 15 minutos. Si algo fall
 - **Neon gratis** suspende la base a los 5 minutos sin uso; el primer pedido después tarda un poco más. Da 100 horas de cómputo por mes, unas 400 horas despierta: por eso la vigilancia consulta la base solo una vez por hora ([planes de Neon](https://neon.com/docs/introduction/plans)).
 - **Resend gratis** envía hasta 100 mails por día. A las direcciones ficticias (`.test`, `example.com`) no se envía nada, porque los rebotes perjudican la reputación del dominio.
 - **Vercel** recibe hasta 4,5 MB por pedido. Alcanza para el escudo (2 MB) y el apto médico (4 MB).
-- Falta sumar a las tareas programadas los recargos (#71).
