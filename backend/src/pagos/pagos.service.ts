@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
 import { BaseDeDatos, type ContextoDeEscuela, type Transaccion } from '../comun/base-de-datos.js';
+import { centavos } from '../comun/campos.js';
 import { ConflictoError, NoEncontradoError, ReglaDeNegocioError } from '../comun/errores.js';
 import { RelojDeNegocio } from '../comun/reloj-de-negocio.js';
-import { centavos, type DatosDePago, type OperacionRegistrada } from './pagos.esquemas.js';
+import type { DatosDePago, OperacionRegistrada } from './pagos.esquemas.js';
 
 /** Solo para pruebas: corre dentro de la transacción, después de emitir los recibos. */
 export type AntesDeConfirmar = (tx: Transaccion) => Promise<void>;

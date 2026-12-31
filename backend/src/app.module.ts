@@ -18,6 +18,9 @@ import { ContrasenasService, DEMORA_MINIMA } from './contrasena/contrasenas.serv
 import { CorreoService } from './correo/correo.service.js';
 import { CsrfController } from './csrf/csrf.controller.js';
 import { GuardiaCsrf } from './csrf/csrf.guardia.js';
+import { MesesController, MontosController } from './cuotas/cuotas.controller.js';
+import { MesesService } from './cuotas/meses.service.js';
+import { MontosService } from './cuotas/montos.service.js';
 import { EscudoService } from './escuela/escudo.service.js';
 import { EscudosController, EscuelaController } from './escuela/escuela.controller.js';
 import { EscuelaService } from './escuela/escuela.service.js';
@@ -49,7 +52,7 @@ import { TutoresService } from './tutores/tutores.service.js';
 
 // El código se organiza por módulo de negocio (salud, sesion, pagos, sincronizacion, y después alumnos, cuotas...).
 @Module({
-  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, AlumnosController, SaludDelAlumnoController, CategoriasController, TutoresController, PreinscripcionesController, PagosController, SincronizacionController, TareasController],
+  controllers: [SaludController, CsrfController, SesionController, ContrasenaPropiaController, RestablecimientosController, EscuelaController, EscudosController, EscuelasController, AdministradoresController, AdministradoresDeEscuelaController, SoporteController, RegistroController, AlumnosController, SaludDelAlumnoController, CategoriasController, TutoresController, PreinscripcionesController, MontosController, MesesController, PagosController, SincronizacionController, TareasController],
   providers: [
     { provide: CONFIGURACION, useFactory: () => leerConfiguracion(process.env) },
     { provide: RelojDeNegocio, useFactory: () => new RelojDeNegocio() },
@@ -73,6 +76,8 @@ import { TutoresService } from './tutores/tutores.service.js';
     ImportacionService,
     IngresoService,
     IntentosService,
+    MesesService,
+    MontosService,
     PagosService,
     PlanillasDeGoogle,
     PreinscripcionesService,

@@ -106,10 +106,10 @@ La aplicación de recargos al vencer (CU-24) es una tarea programada y no tiene 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
 | GET | `/montos-cuota` | Lista el historial de montos de la cuota. | Admin | CU-09, RN-01, RN-02 |
-| POST | `/montos-cuota` | Registra un nuevo monto con la fecha desde la que rige. | Admin | CU-09, RN-02 |
-| GET | `/meses` | Lista los meses con su estado (abierto, anulado o sin cobro), con filtro por año. | Admin | CU-10, CU-11, RN-03, RN-04 |
-| GET | `/meses/{periodo}` | Devuelve un mes con su monto, vencimiento y recargos. Si todavía no se abrió, devuelve los valores sugeridos. | Admin | CU-10, RN-03, RN-05 |
-| POST | `/meses/{periodo}/apertura` | Abre el mes: genera una cuota por alumno activo, con el descuento por hermanos, e imputa los saldos a favor. | Admin | CU-10, RN-03, RN-05, RN-06, RN-08, RN-09, RN-15 |
+| POST | `/montos-cuota` | Registra un nuevo monto con la fecha desde la que rige, que no se puede repetir. | Admin | CU-09, RN-02 |
+| GET | `/meses` | Lista los doce meses de un año con su estado (sin abrir, abierto, anulado o sin cobro). Sin filtro, el año en curso. | Admin | CU-10, CU-11, RN-03, RN-04 |
+| GET | `/meses/{periodo}` | Devuelve un mes con su monto, vencimiento y recargos. Si todavía no se abrió, devuelve los valores sugeridos y cuántas cuotas se generarían. | Admin | CU-10, RN-03, RN-05 |
+| POST | `/meses/{periodo}/apertura` | Abre el mes en curso: genera una cuota por alumno activo, con el descuento por hermanos, e imputa los saldos a favor. Si ya está abierto, o si el monto de la escuela cambió desde que se propuso, responde 409 y no genera nada. | Admin | CU-10, RN-03, RN-05, RN-06, RN-08, RN-09, RN-15 |
 | POST | `/meses/{periodo}/apertura/anulacion` | Anula la apertura del mes, con motivo. Se rechaza si alguna cuota tiene pagos. | Admin | CU-10, RN-61 |
 | POST | `/meses/{periodo}/sin-cobro` | Marca el mes como sin cobro. | Admin | CU-11, RN-04 |
 | GET | `/cuotas` | Lista cuotas, con filtros por alumno, período y estado. | Admin | CU-12, RN-33 |

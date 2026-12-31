@@ -9,6 +9,8 @@ interface PropsContenido {
   confirmar: string;
   textoOcupado?: string;
   cancelar?: string;
+  /** `principal` si se puede corregir después. */
+  variante?: 'peligro' | 'principal';
   /** Pide el motivo, que es obligatorio. */
   conMotivo?: boolean;
   /** Hace la acción. Si falla, el diálogo queda abierto con el error y lo escrito. Si sale bien, se cierra. */
@@ -29,18 +31,18 @@ const LARGO_DEL_MOTIVO = 200;
 
 /** Confirmación de lo que no se puede deshacer: dice qué se afecta y, si corresponde, pide el motivo (#42). */
 export function DialogoDeConfirmacion({ abierto, titulo, ...contenido }: PropsConfirmacion) {
+  const [ocupado, setOcupado] = useState(false);
   return (
-    <Dialogo abierto={abierto} titulo={titulo} alCerrar={contenido.alCerrar}>
-      <Contenido {...contenido} />
+    <Dialogo abierto={abierto} titulo={titulo} alCerrar={contenido.alCerrar} ocupado={ocupado}>
+      <Contenido {...contenido} ocupado={ocupado} setOcupado={setOcupado} />
     </Dialogo>
   );
 }
 
 /** Aparte del diálogo para que cada vez que se abre empiece vacío. */
-function Contenido({ confirmar, textoOcupado = 'Guardando…', cancelar = 'Cancelar', conMotivo = false, alConfirmar, alCerrar, children }: PropsContenido) {
+function Contenido({ confirmar, textoOcupado = 'Guardando…', cancelar = 'Cancelar', variante = 'peligro', conMotivo = false, alConfirmar, alCerrar, children, ocupado, setOcupado }: PropsContenido & { ocupado: boolean; setOcupado: (ocupado: boolean) => void }) {
   const idMotivo = useId();
   const [faltaMotivo, setFaltaMotivo] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -57,10 +59,11 @@ function Contenido({ confirmar, textoOcupado = 'Guardando…', cancelar = 'Cance
     setOcupado(true);
     try {
       await alConfirmar(motivo);
+      setOcupado(false);
       alCerrar();
     } catch (e) {
-      setError(e);
       setOcupado(false);
+      setError(e);
     }
   }
 
@@ -75,7 +78,7 @@ function Contenido({ confirmar, textoOcupado = 'Guardando…', cancelar = 'Cance
       <AvisoDeError error={error} />
       <div className="acciones">
         <Boton onClick={alCerrar} disabled={ocupado}>{cancelar}</Boton>
-        <Boton variante="peligro" type="submit" ocupado={ocupado} textoOcupado={textoOcupado}>{confirmar}</Boton>
+        <Boton variante={variante} type="submit" ocupado={ocupado} textoOcupado={textoOcupado}>{confirmar}</Boton>
       </div>
     </form>
   );

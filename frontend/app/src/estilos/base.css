@@ -262,3 +262,8 @@ input[type='color'] { width: 4rem; height: 2.75rem; padding: 0.1875rem; backgrou
 @media (max-width: 55.99rem) {
   .lista-y-detalle--abierto > .lista-y-detalle__lista { display: none; }
 }
+
+/* Cuotas */
+.campos-a-la-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; max-width: 36rem; align-items: end; }
+.acciones--juntas { margin-top: 0; }
+.panel .barra-de-listado h2 { margin: 0; }

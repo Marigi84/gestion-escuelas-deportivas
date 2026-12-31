@@ -69,3 +69,8 @@ export class TokenCsrfError extends Error {
 export function esRepetido(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2002' || JSON.stringify(error.meta ?? {}).includes('23505') || error.message.includes('23505'));
 }
+
+/** La transacción pasó su límite de tiempo y se deshizo, por ejemplo porque esperaba a otra más larga (abrir el mes). */
+export function esDemora(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2028';
+}

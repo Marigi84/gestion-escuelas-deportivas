@@ -45,6 +45,8 @@ fi
 pg_restore --list "$trabajo/base.dump" | grep -vE 'DEFAULT ACL .* (cloud_admin|neon_superuser)$' > "$trabajo/indice.txt"
 pg_restore --exit-on-error --single-transaction --no-owner --role=gestion_owner \
   --use-list="$trabajo/indice.txt" --dbname="$BASE" "$trabajo/base.dump"
+# La copia no trae las estadísticas: sin ellas, las consultas que recorren toda la escuela (abrir el mes) son muy lentas.
+psql -X -q -d "$BASE" -v ON_ERROR_STOP=1 -c analyze
 
 # Mismas tablas y misma cantidad de filas que al sacar la copia
 psql -X -q -A -t -F ' ' -d "$BASE" -v ON_ERROR_STOP=1 -o "$trabajo/filas-restauradas.txt" <<'SQL'

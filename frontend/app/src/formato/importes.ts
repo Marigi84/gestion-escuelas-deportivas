@@ -13,6 +13,16 @@ export function aCentavos(texto: string): number | null {
   return Number(enteros) * 100 + Number(decimales.padEnd(2, '0'));
 }
 
+/** Lo que se escribe como importe, con o sin puntos de miles: "30.000,50" → "30000.50". `null` si no es un importe mayor que cero. */
+export function leerImporte(texto: string): string | null {
+  const limpio = texto.trim();
+  const centavos = aCentavos(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(limpio) ? limpio.replace(/\./g, '') : limpio);
+  return centavos ? deCentavos(centavos) : null;
+}
+
+/** Un importe para corregirlo en un campo: "30000.00" → "30000", "30000.50" → "30000,50". */
+export const importeParaEditar = (importe: string): string => importe.replace(/\.00$/, '').replace('.', ',');
+
 /** Pasa 1250050 centavos a "12500.50". */
 export function deCentavos(centavos: number): string {
   const entero = Math.trunc(centavos / 100);

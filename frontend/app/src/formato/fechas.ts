@@ -24,3 +24,14 @@ export function formatearFecha(aaaammdd: string): string {
   const [a, m, d] = aaaammdd.split('-');
   return `${d}/${m}/${a}`;
 }
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** "2027-04" → "abril de 2027" */
+export function nombreDelMes(periodo: string): string {
+  const [anio, mes] = periodo.split('-');
+  return `${MESES[Number(mes) - 1]} de ${anio}`;
+}
+
+/** Para un título: "Abril de 2027" */
+export const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);

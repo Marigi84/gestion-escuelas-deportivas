@@ -49,13 +49,16 @@ export class BaseDeDatos extends PrismaClient implements OnModuleDestroy {
    * Corre `trabajo` en una transacción con la escuela y el usuario fijados. Se usa
    * `set_config(..., true)`, que equivale a `SET LOCAL`: el dato dura solo esta transacción, así
    * que la conexión vuelve limpia al grupo de conexiones compartido (pooler de Neon).
+   *
+   * @param limite cuántos milisegundos puede tardar. Los 5 segundos de Prisma alcanzan para todo lo que no recorre la
+   *   escuela completa.
    */
-  enEscuela<T>(contexto: ContextoDeEscuela, trabajo: (tx: Transaccion) => Promise<T>): Promise<T> {
+  enEscuela<T>(contexto: ContextoDeEscuela, trabajo: (tx: Transaccion) => Promise<T>, limite = 5_000): Promise<T> {
     return this.$transaction(async (tx) => {
       await tx.$queryRaw`select set_config('app.escuela_id', ${contexto.escuelaId.toString()}, true),
                                 set_config('app.usuario_id', ${contexto.usuarioId.toString()}, true)`;
       return trabajo(tx);
-    });
+    }, { timeout: limite });
   }
 
   /**

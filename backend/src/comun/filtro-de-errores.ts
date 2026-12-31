@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   AccesoDenegadoError,
   ConflictoError,
+  esDemora,
   NoAutenticadoError,
   NoEncontradoError,
   ReglaDeNegocioError,
@@ -90,6 +91,10 @@ export class FiltroDeErrores implements ExceptionFilter {
     if (error instanceof HttpException) {
       const status = error.getStatus();
       return problema(status, status === 404 ? 'No existe el recurso pedido.' : error.message);
+    }
+    if (esDemora(error)) {
+      this.registro.warn(error instanceof Error ? error.message : String(error));
+      return problema(503, 'El servidor está ocupado y no pudo terminar. No se guardó nada: probá de nuevo en un momento.');
     }
     this.registro.error(error instanceof Error ? error.stack : String(error));
     return problema(500, 'Ocurrió un error inesperado.');

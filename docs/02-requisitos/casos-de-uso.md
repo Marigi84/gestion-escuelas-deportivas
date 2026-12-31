@@ -243,7 +243,7 @@ Cada caso detallado sigue esta plantilla:
 | Descripción | El administrador confirma las condiciones del mes y el sistema genera las cuotas de los alumnos activos. |
 | Actor principal | Administrador. |
 | Disparador | Empieza un mes y el dashboard avisa que todavía no se abrió, o el administrador lo elige desde el menú. |
-| Precondiciones | El administrador ingresó a su escuela. El mes no está abierto ni marcado como sin cobro. La escuela tiene un monto de cuota vigente. |
+| Precondiciones | El administrador ingresó a su escuela. Es el mes en curso y no está abierto ni marcado como sin cobro. |
 | Requisitos y reglas | RF-11, RF-16; RN-01 a RN-06, RN-08, RN-09, RN-15, RN-31, RN-49, RN-61. |
 
 **Flujo principal**
@@ -251,12 +251,13 @@ Cada caso detallado sigue esta plantilla:
 1. El administrador elige "Abrir mes". El sistema propone el monto vigente, el vencimiento sugerido y los recargos sugeridos. *Lee: monto de cuota, configuración.*
 2. El administrador confirma o modifica el monto, la fecha de vencimiento y los escalones de recargo.
 3. El sistema crea el mes y una cuota por cada alumno activo, con el monto y el descuento por hermanos si corresponde. *Escribe: mes, cuota. Lee: alumno, permanencia, grupo familiar, configuración.*
-4. El sistema imputa los saldos a favor de cada alumno a su nueva cuota. *Lee: pago. Escribe: imputación.*
+4. El sistema imputa los saldos a favor de cada alumno, primero a lo más viejo que deba y después a su nueva cuota (RN-14, RN-15). *Lee: pago. Escribe: imputación.*
 5. El sistema registra la apertura. *Escribe: auditoría.*
 
 **Flujos alternativos**
 
 - 2a. Si el administrador cambió el monto, el sistema pregunta si es un nuevo monto vigente (CU-09). *Escribe: monto de cuota.*
+- 2b. Si la escuela todavía no cargó ningún monto, el que se escribe queda como el vigente desde ese día. *Escribe: monto de cuota.*
 - 3a. Un alumno se dio de alta a mitad de mes: el administrador ajusta su cuota con el proporcional (CU-12). *Escribe: ajuste.*
 
 **Flujo alternativo B: anular la apertura**

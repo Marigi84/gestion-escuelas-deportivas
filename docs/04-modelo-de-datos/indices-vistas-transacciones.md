@@ -77,13 +77,23 @@ Un índice que no se usa solo agrega costo a cada inserción, así que no se cre
 
 Cada índice se actualiza en cada inserción. Un pago típico inserta una operación, un pago, una o dos imputaciones y un recibo: unas 4 a 6 filas, cada una con 1 a 3 índices. Es un costo bajo frente a la mejora en las consultas. El proceso más pesado, abrir el mes, inserta unas 2.000 cuotas por escuela una vez por mes.
 
+### 2.6 Medición de la apertura del mes
+
+Medida el 31/12/2026 con la API y PostgreSQL 16 en la misma máquina, con la seguridad por filas activa (`backend/test/integracion/apertura-del-mes.test.ts`):
+
+| Caso | Resultado | Tiempo |
+|---|---|---|
+| 2.005 alumnos activos con 36 meses sin pagar, y 1.500 de ellos con un saldo a favor que cubre todo | 2.005 cuotas y 55.500 imputaciones | 5,2 s |
+
+Es un caso extremo a propósito: una escuela real tiene al día la mayoría de los meses anteriores y genera unas pocas imputaciones por alumno. Depende de que PostgreSQL tenga las estadísticas al día: sin ellas, este mismo caso pasó los 30 segundos. Por eso la restauración de un respaldo termina con `analyze`. La transacción tiene un límite de 30 segundos (las demás, 5). Si se pasa, no se guarda nada y la respuesta es 503, para volver a intentar. En producción se suma la demora de la red entre la API y la base, que no se midió: la apertura hace una cantidad fija de consultas, sin importar cuántos alumnos haya.
+
 ## 3. Vistas
 
 Las vistas calculan los datos derivados que el modelo no guarda ([normalización](normalizacion.md), sección 6). Todas se crean con `security_invoker = true`: así la vista respeta la seguridad por filas de quien la consulta, y una escuela no puede ver datos de otra a través de una vista.
 
 | Vista | Qué devuelve | Regla |
 |---|---|---|
-| `v_cuota_importe` | Importe vigente de cada cuota: el último ajuste o, si no hay, el monto con el descuento. | RN-06, RN-33 |
+| `v_cuota_importe` | Importe vigente de cada cuota: el último ajuste o, si no hay, el monto con el descuento, redondeado al peso. | RN-06, RN-33 |
 | `v_deuda` | Cada deuda vigente (cuota, recargo, inscripción o pedido) con su concepto, vencimiento, importe y saldo. | RN-14, RN-48, RN-49, RN-60 |
 | `v_saldo_a_favor` | Saldo a favor de cada pago de cuotas: importe menos lo imputado y lo devuelto. | RN-15, RN-63 |
 | `v_recaudacion` | Por escuela, mes, forma de pago y concepto: lo cobrado, lo devuelto y el neto. | RN-50 |
@@ -107,7 +117,7 @@ La lista de deudores es la consulta más pesada porque suma todas las deudas de 
 
 - **Nivel de aislamiento:** `READ COMMITTED`, el de PostgreSQL por defecto.
 - **Bloqueo explícito de filas** (`SELECT … FOR UPDATE`) sobre lo que la transacción va a controlar y modificar. Por ejemplo, la cuota a la que se imputa. Así, si dos administradores cobran la misma cuota al mismo tiempo, el segundo espera a que termine el primero y ve el saldo actualizado.
-- **Orden fijo de bloqueo** para evitar bloqueos mutuos (*deadlocks*): primero la operación o el mes, después las deudas ordenadas por `id` y, al final, el numerador de recibos.
+- **Orden fijo de bloqueo** para evitar bloqueos mutuos (*deadlocks*): primero la operación o el mes, después la escuela, los alumnos ordenados por `id`, sus deudas ordenadas por `id` y, al final, el numerador de recibos. Cuando el pago impute la deuda (#72), tiene que bloquear al alumno `for update` antes de leerla, para no cruzarse con la apertura del mes: hoy lo que se paga durante una apertura queda como saldo a favor.
 - **Todo o nada:** si falla cualquier paso, se revierte la transacción completa (RNF-13), y el número de recibo no se consume (ADR-009).
 - La **auditoría** se escribe en la misma transacción (ADR-008).
 
@@ -119,7 +129,7 @@ Se descartó el nivel `SERIALIZABLE`: protege sin bloqueos explícitos, pero obl
 |---|---|---|---|
 | **Registrar un pago** (CU-15) | Crear la operación y sus pagos; controlar que sumen el importe; imputar a las deudas, de la más antigua a la más nueva; emitir un recibo por pago; auditar. | Las deudas del alumno, en orden de `id`; al final, el numerador de la escuela. | RN-12 a RN-16, RN-19 a RN-21, S-03 a S-08, S-13, S-14 |
 | **Sincronizar un pago sin conexión** (CU-16) | Igual que el anterior. Si el `uuid` de la operación ya existe, devuelve la existente sin repetirla. | Lo mismo. El doble envío lo frena la clave primaria de la operación. | RN-17, RNF-15 |
-| **Abrir el mes** (CU-10) | Crear o reabrir el mes con monto, vencimiento y recargos; generar una cuota por alumno activo con su descuento; imputar los saldos a favor; auditar. | El mes. Si dos administradores lo abren a la vez, la clave única del mes y la de cuota vigente frenan al segundo. | RN-03, RN-05, RN-06, RN-15, S-10, S-12 |
+| **Abrir el mes** (CU-10) | Crear o reabrir el mes con monto, vencimiento y recargos; generar una cuota por alumno activo con su descuento; imputar los saldos a favor; auditar. | El mes, la escuela (como los cambios de grupo familiar) y los alumnos en orden de `id`. Si dos administradores lo abren a la vez, el segundo espera y se rechaza: la clave única del mes y la de cuota vigente lo frenan. | RN-03, RN-05, RN-06, RN-15, S-10, S-12 |
 | **Anular la apertura** (CU-10) | Verificar que no haya pagos posteriores; anular las cuotas y sus recargos; revertir las imputaciones de saldos a favor; registrar la anulación. | El mes y sus cuotas. | RN-61, S-11 |
 | **Anular un pago** (CU-17) | Anular el pago; revertir sus imputaciones; anular su recibo; anular la operación si no le quedan pagos vigentes; auditar. | El pago y su operación. | RN-18, RN-23 |
 | **Registrar una devolución** (CU-28) | Verificar el saldo a favor; registrar la devolución; auditar. | El pago. | RN-63, S-05, S-09 |

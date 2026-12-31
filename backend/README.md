@@ -139,7 +139,7 @@ test/
   integracion/               con PostgreSQL 16 en Testcontainers
 prisma/schema.prisma         modelo leído de la base
 db/
-  migraciones/               V1 a V16, en SQL
+  migraciones/               V1 a V17, en SQL
   datos-prueba/              datos ficticios (V100), solo local y pruebas
   pruebas/                   pruebas SQL de la base y datos de volumen
 scripts/                     usuarios de la base, migraciones, pruebas SQL y lectura del esquema

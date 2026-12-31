@@ -804,6 +804,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/montos-cuota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Montos_listar"];
+        put?: never;
+        post: operations["Montos_agregar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Meses_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meses/{periodo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Meses_consultar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meses/{periodo}/apertura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Meses_abrir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pagos": {
         parameters: {
             query?: never;
@@ -1411,6 +1475,85 @@ export interface components {
             reactivar: string | null;
             /** @description Los DNI de los tutores que ya existen y se vinculan. Los demás se crean. */
             tutoresExistentes: string[];
+        };
+        MontosDeCuota: {
+            montos: {
+                id: string;
+                /** @description Importe con dos decimales, por ejemplo "30000.00". */
+                monto: string;
+                /** @description AAAA-MM-DD. */
+                fechaDesde: string;
+                /**
+                 * @description Vigente es el que rige hoy.
+                 * @enum {string}
+                 */
+                estado: "futuro" | "vigente" | "anterior";
+            }[];
+        };
+        MontoNuevo: {
+            monto: string;
+            fechaDesde: string;
+        };
+        MesesDelAnio: {
+            anio: number;
+            /** @description AAAA-MM. */
+            mesEnCurso: string;
+            meses: {
+                /** @description AAAA-MM. */
+                periodo: string;
+                /** @enum {string} */
+                estado: "sin_abrir" | "abierto" | "anulado" | "sin_cobro";
+                /** @description Es el mes en curso y no está abierto ni marcado como sin cobro (RN-03). */
+                puedeAbrirse: boolean;
+                /** @description Importe con dos decimales, por ejemplo "30000.00". */
+                monto: string | null;
+                /** @description AAAA-MM-DD. */
+                fechaVencimiento: string | null;
+            }[];
+        };
+        Mes: {
+            /** @description AAAA-MM. */
+            periodo: string;
+            /** @enum {string} */
+            estado: "sin_abrir" | "abierto" | "anulado" | "sin_cobro";
+            /** @description Es el mes en curso y no está abierto ni marcado como sin cobro (RN-03). */
+            puedeAbrirse: boolean;
+            /** @description Nulo si la escuela todavía no cargó ningún monto o el mes no se cobra. */
+            monto: string | null;
+            /** @description AAAA-MM-DD. */
+            fechaVencimiento: string | null;
+            recargos: {
+                porcentaje: number;
+                /** @description Se aplica el día siguiente al vencimiento. */
+                alVencer: boolean;
+                /** @description AAAA-MM-DD. */
+                fechaAplicacion: string;
+            }[];
+            /** @description Porcentaje (RN-06). */
+            descuentoHermanos: number;
+            abiertoEn: string | null;
+            abiertoPor: string | null;
+            /** @description Las cuotas del mes o, si no se abrió, las que se generarían ahora. */
+            resumen: {
+                cuotas: number;
+                conDescuento: number;
+                /** @description Alumnos a los que se les descuenta un saldo a favor (RN-15). */
+                conSaldoAFavor: number;
+            };
+        };
+        AperturaDelMes: {
+            monto: string;
+            /** @description El monto de la escuela que se mostró al proponer. Si cambió mientras tanto, responde 409. */
+            montoPropuesto: string | null;
+            /** @description Además lo registra como el monto de la escuela desde hoy (RN-02). */
+            esMontoNuevo: boolean;
+            fechaVencimiento: string;
+            /** @description Uno o dos escalones, en orden. */
+            recargos: {
+                porcentaje: number;
+                /** @description Nula: al vencer, el día siguiente al vencimiento. */
+                fechaAplicacion: string | null;
+            }[];
         };
         PagoNuevo: {
             /** Format: uuid */
@@ -5059,6 +5202,294 @@ export interface operations {
             };
             /** @description Choca con el estado actual de los datos. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Montos_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los montos, del último al primero. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MontosDeCuota"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Montos_agregar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MontoNuevo"];
+            };
+        };
+        responses: {
+            /** @description El historial con el monto nuevo. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MontosDeCuota"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Meses_listar: {
+        parameters: {
+            query?: {
+                /** @description Si falta, el año en curso. */
+                anio?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los doce meses del año con su estado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MesesDelAnio"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Meses_consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description AAAA-MM. */
+                periodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Las condiciones del mes o, si no se abrió, las que se proponen. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mes"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    Meses_abrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description AAAA-MM. */
+                periodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AperturaDelMes"];
+            };
+        };
+        responses: {
+            /** @description El mes abierto, con el resultado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mes"];
+                };
+            };
+            /** @description Los datos no son válidos. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No hay una sesión iniciada. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Falta el token CSRF o no tiene permiso. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No existe, o es de otra escuela. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Choca con el estado actual de los datos. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description No se cumple una regla de negocio: `codigo` dice cuál. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

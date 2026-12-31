@@ -4,17 +4,17 @@
 
 **RN-01 – Monto único.** Cada escuela define un monto de cuota mensual único para todos sus alumnos. No varía por categoría.
 
-**RN-02 – Actualización con vigencia.** El administrador registra cada nuevo monto con una fecha desde la cual rige. El sistema conserva el historial de montos. Cada cuota guarda el monto vigente al momento de generarse; un aumento no modifica cuotas ya generadas, salvo lo previsto en RN-15 para pagos adelantados.
+**RN-02 – Actualización con vigencia.** El administrador registra cada nuevo monto con una fecha desde la cual rige. El sistema conserva el historial de montos. Cada cuota guarda el monto vigente al momento de generarse; un aumento no modifica cuotas ya generadas, salvo lo previsto en RN-15 para pagos adelantados. La fecha puede ser cualquiera desde el primer día del mes en curso, y no puede haber dos montos con la misma.
 
 ## Generación y vencimiento
 
-**RN-03 – Apertura del mes.** Las cuotas no se generan solas. Cada mes el administrador **abre el mes**: revisa o modifica el monto (RN-02), fija la fecha de vencimiento (RN-05) y los recargos (RN-08, RN-09). Al confirmar, el sistema genera una cuota del mes en curso para cada alumno activo e imputa los saldos a favor (RN-15). Si el mes en curso todavía no se abrió, el dashboard lo avisa (RN-49).
+**RN-03 – Apertura del mes.** Las cuotas no se generan solas. Cada mes el administrador **abre el mes**, que solo puede ser el mes en curso: revisa o modifica el monto (RN-02), fija la fecha de vencimiento (RN-05) y los recargos (RN-08, RN-09). Al confirmar, el sistema genera una cuota del mes en curso para cada alumno activo e imputa los saldos a favor (RN-15). Si el mes en curso todavía no se abrió, el dashboard lo avisa (RN-49).
 
 **RN-61 – Anulación de la apertura.** Si el administrador se equivocó al abrir el mes, puede anular la apertura mientras ninguna cuota de ese mes tenga pagos registrados. Las cuotas quedan anuladas (no se borran) y los saldos a favor que se habían imputado vuelven a estar disponibles. Después puede abrir el mes de nuevo. Queda registrado el motivo, quién y cuándo.
 
 **RN-04 – Meses sin cuota.** Un mes que no se cobra (en Rojas FC, enero) simplemente no se abre. Para que el aviso del dashboard no aparezca, el administrador marca ese mes como **sin cobro**.
 
-**RN-05 – Vencimiento.** El vencimiento no es un día fijo: se define para cada mes al abrirlo (RN-03). La escuela configura un día sugerido (Rojas FC: el 10), que el sistema propone siempre; el administrador lo confirma o lo modifica. No hay calendario de feriados: si el día sugerido es feriado, el administrador lo corre. Si el mes no tiene ese día (por ejemplo, el 31 en abril), se propone el último día del mes.
+**RN-05 – Vencimiento.** El vencimiento no es un día fijo: se define para cada mes al abrirlo (RN-03). La escuela configura un día sugerido (Rojas FC: el 10), que el sistema propone siempre; el administrador lo confirma o lo modifica. No hay calendario de feriados: si el día sugerido es feriado, el administrador lo corre. Si el mes no tiene ese día (por ejemplo, el 31 en abril), se propone el último día del mes. Si el mes se abre cuando el día sugerido ya pasó, también se propone el último. El vencimiento no puede ser anterior al día de la apertura, para que ninguna cuota nazca vencida, ni posterior al último día del mes siguiente.
 
 ## Descuentos
 
@@ -23,6 +23,7 @@
 - El porcentaje es configurable por escuela.
 - Se aplica por igual a **todos** los hermanos, incluido el primero.
 - El porcentaje es el mismo sin importar la cantidad de hermanos.
+- El importe con el descuento se redondea al peso más cercano. Una cuota sin descuento conserva el monto tal como se cargó.
 - Dos alumnos son hermanos cuando el administrador los vincula a mano en un mismo **grupo familiar**. No se deduce de que compartan tutor.
 - El descuento se calcula al generar la cuota y queda guardado en ella. Si un hermano se da de baja, el que sigue pierde el descuento desde la próxima cuota que se genere; las cuotas ya generadas no cambian.
 
