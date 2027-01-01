@@ -161,6 +161,8 @@ Al cerrar el Sprint 4, el 29/12/2026, la velocidad fue otra vez de 38 puntos, co
 
 El 29/12/2026, al comparar el proyecto con la guía general para comenzar proyectos, se sumaron 13 paquetes de seguridad y operación (1.2.9, 26 puntos) y la consulta legal (1.6.4.1, unas 3 horas de Marina). El total pasó a 268 puntos. El calendario no cambia, porque entran en los sprints 5 a 7 sin superar los 38 puntos.
 
+Al cerrar el Sprint 5, el 1/1/2027, la velocidad fue de 37 puntos sobre 38 ([minuta](minutas/2027-01-01-cierre-sprint-5.md)).
+
 Como referencia, la misma v1.0 desarrollada a mano por una sola persona, a 2,5 horas por punto, llevaría unas 43 semanas. Esa equivalencia sale de comparar los puntos de los paquetes con estimación PERT con sus horas esperadas.
 
 ## Cómo se ajusta
