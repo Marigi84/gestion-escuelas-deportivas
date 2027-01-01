@@ -152,7 +152,7 @@ Cuota de marzo de $20.000, vencida el 10/03, con un recargo de $2.000.
 
 ## CU-24 Recargos por mora
 
-Los recargos se aplican por un proceso diario con la hora de Argentina (RNF-24). Datos comunes: cuota de marzo de $20.000 con vencimiento el 10/03/2027, escalón 1 de 10 % al vencer y escalón 2 de 15 % desde el día 20, cada uno sobre el saldo impago al aplicarse. La hora se fija en las pruebas (reloj simulado).
+Los recargos se aplican por un proceso diario con la hora de Argentina (RNF-24). Datos comunes: cuota de marzo de $20.000 con vencimiento el 10/03/2027, escalón 1 de 10 % al vencer y escalón 2 de 15 % desde el día 20, cada uno sobre el saldo impago de la cuota al aplicarse, sin contar otros recargos. La hora se fija en las pruebas (reloj simulado).
 
 ### Tabla de decisión de los recargos
 
@@ -188,7 +188,7 @@ En D4 el escalón condonado no se aplica ni se vuelve a aplicar (R-32). En D6 el
 | PR-CU24-10 | RF-12, RN-62 (D8) | Tabla de decisión | Cuota de $20.000 con recargo de $2.000 aplicado el 11/03. | El 15/03 registrar un pago de $12.000 con fecha de pago 08/03. | El recargo se anula y se vuelve a calcular sobre lo impago al vencimiento: $8.000, por lo que el nuevo recargo es $800.<br>La deuda pendiente es $8.800. |
 | PR-CU24-11 | RF-12, RN-62 (D9) | Tabla de decisión | Cuota de $20.000 con recargo de $2.000 aplicado el 11/03. | El 15/03 registrar un pago de $22.000 con fecha de pago 12/03. | El recargo se mantiene, porque la fecha de pago es posterior al vencimiento.<br>El pago cancela el recargo y la cuota. |
 | PR-CU24-12 | RF-11, RN-62, RN-05 | Valores límite | Cuota de $20.000 con recargo aplicado el 11/03. | El 15/03 registrar un pago de $20.000 con fecha de pago 10/03 (el mismo día del vencimiento). | El pago cuenta como hecho a tiempo (RN-62): el recargo se anula con el motivo pagó antes del vencimiento y la cuota queda en $0. |
-| PR-CU24-15 | RF-12, RN-62 | Escenario | Cuota de $20.000 sin pagos, escalón 1 de 10 % aplicado el 11/03 ($2.000) y escalón 2 de 15 % aplicado el 20/03 ($3.300). | El 22/03 registrar un pago de $12.000 con fecha de pago 09/03. | Se anulan los dos recargos y se recalculan sobre lo impago al vencimiento ($8.000): escalón 1 de $800 y escalón 2 de $1.320. La deuda pendiente es $10.120. |
+| PR-CU24-15 | RF-12, RN-62 | Escenario | Cuota de $20.000 sin pagos, escalón 1 de 10 % aplicado el 11/03 ($2.000) y escalón 2 de 15 % aplicado el 20/03 ($3.000). | El 22/03 registrar un pago de $12.000 con fecha de pago 09/03. | Se anulan los dos recargos y se recalculan sobre lo impago al vencimiento ($8.000): escalón 1 de $800 y escalón 2 de $1.200. La deuda pendiente es $10.000. |
 | PR-CU24-13 | RF-11, RN-08, RNF-24 | Valores límite | Vencimiento el 10/03/2027. Cuota sin pagos. | 1. Correr el proceso el 09/03 a las 12:00 (día anterior).<br>2. Correr el proceso el 10/03 a las 00:00:00 y a las 23:59:59, hora de Argentina (el segundo instante es 02:59:59 UTC del 11/03). | En los tres momentos no se aplica recargo: el día del vencimiento todavía no hay mora. |
 | PR-CU24-14 | RF-11, RN-08, RN-09, RNF-24 | Valores límite | Vencimiento el 10/03/2027. Escalón 1 al vencer y escalón 2 desde el día 20. | 1. Correr el proceso el 11/03 a las 00:00:00 hora de Argentina (03:00:00 UTC).<br>2. Correr el proceso el 19/03 a las 23:59:59.<br>3. Correr el proceso el 20/03 a las 00:00:00. | El 11/03 a las 00:00:00 se aplica el escalón 1.<br>El 19/03 a las 23:59:59 solo existe el escalón 1.<br>El 20/03 a las 00:00:00 se aplica el escalón 2. |
 

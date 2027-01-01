@@ -101,7 +101,7 @@ Los datos personales de una preinscripción se borran al aprobarla y, si se rech
 
 ## 5. Cuotas
 
-La aplicación de recargos al vencer (CU-24) es una tarea programada y no tiene endpoint. Los recargos que se anulan o se recalculan por un pago con fecha anterior al vencimiento (RN-62) los resuelve el servidor al registrar el pago.
+La aplicación de recargos al vencer (CU-24) es una [tarea programada](publicacion.md#tareas-programadas), que no usa la aplicación web. Los recargos que se anulan o se recalculan por un pago con fecha anterior al vencimiento (RN-62) los resuelve el servidor al registrar el pago.
 
 | Método | Ruta | Qué hace | Quién | Reglas / CU |
 |---|---|---|---|---|
@@ -269,7 +269,7 @@ Decididas el 2026-12-04, al revisar esta lista:
 | CU-21 | Gestionar otros administradores y la configuración de la escuela | `GET /administradores`, `POST /administradores`, `POST /administradores/{id}/invitacion`, `POST /administradores/{id}/baja`, `GET /escuela`, `PUT /escuela`, `PUT /escuela/logo`, `PUT /escuela/cobro`, `GET /disciplinas`, `PUT /escuela/disciplinas`, `GET /formas-pago`, `PUT /formas-pago/{id}` |
 | CU-22 | Registrar o crear una escuela | `GET /publico/registro`, `POST /publico/escuelas`, `POST /plataforma/escuelas/{id}/exportacion`, `GET /plataforma/escuelas`, `POST /plataforma/escuelas`, `GET /plataforma/escuelas/{id}`, `PUT /plataforma/escuelas/{id}`, `POST /plataforma/escuelas/{id}/baja`, `POST /plataforma/escuelas/{id}/reactivacion` |
 | CU-23 | Entrar a una escuela en modo soporte | `POST /plataforma/escuelas/{id}/soporte`, `DELETE /plataforma/soporte`, `GET /plataforma/accesos-soporte` |
-| CU-24 | Aplicar recargos al vencer una cuota | Sin endpoint: tarea programada |
+| CU-24 | Aplicar recargos al vencer una cuota | Tarea programada: `POST /tareas/recargos` |
 | CU-25 | Borrar preinscripciones rechazadas y anonimizar escuelas | Sin endpoint: tarea programada |
 | CU-26 | Ver los participantes de un evento | `GET /eventos/{id}/inscripciones` |
 | CU-27 | Ver los pedidos de indumentaria | `GET /pedidos-indumentaria` |

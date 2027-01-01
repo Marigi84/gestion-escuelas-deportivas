@@ -48,6 +48,7 @@ import { SesionesService } from './sesion/sesiones.service.js';
 import { SincronizacionController } from './sincronizacion/sincronizacion.controller.js';
 import { SincronizacionService } from './sincronizacion/sincronizacion.service.js';
 import { AnonimizacionService } from './tareas/anonimizacion.service.js';
+import { RecargosService } from './tareas/recargos.service.js';
 import { TareasController } from './tareas/tareas.controller.js';
 import { TutoresController } from './tutores/tutores.controller.js';
 import { TutoresService } from './tutores/tutores.service.js';
@@ -67,6 +68,7 @@ import { TutoresService } from './tutores/tutores.service.js';
     AltasYBajasService,
     AlumnosService,
     AnonimizacionService,
+    RecargosService,
     ArchivosService,
     AuditoriaService,
     ContrasenasService,

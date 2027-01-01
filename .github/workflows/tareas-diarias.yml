@@ -1,6 +1,7 @@
 name: Tareas diarias
 
 # Lo que el sistema hace solo una vez por día (ADR-016): llama a rutas protegidas de la API con la clave TAREAS_CLAVE.
+#   - Aplicar los recargos de las cuotas vencidas (#71, RN-08, RN-09).
 #   - Anonimizar las escuelas dadas de baja hace 6 meses (#57, RN-42).
 #   - Borrar los datos de las preinscripciones rechazadas hace más de 30 días (#65, RN-27).
 # El registro de estas corridas es público: la API responde solo cantidades.
@@ -19,16 +20,19 @@ concurrency:
 env:
   API: https://api.sportgestor.com.ar/api/v1
 
-# Son independientes: si una falla, la otra corre igual. Lo que no se hizo se vuelve a intentar al día siguiente.
+# Son independientes: si una falla, las otras corren igual. Lo que no se hizo se vuelve a intentar al día siguiente.
 jobs:
   tarea:
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
+          - nombre: Aplicar recargos
+            ruta: recargos
+            resumen: '"Recargos aplicados: \(.aplicados). Escuelas con error: \(.fallidas)."'
           - nombre: Anonimizar escuelas dadas de baja
             ruta: anonimizacion
             resumen: '"Escuelas anonimizadas: \(.anonimizadas). Con error: \(.fallidas)."'
