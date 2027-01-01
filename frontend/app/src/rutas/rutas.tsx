@@ -21,6 +21,10 @@ import { DetalleDeCuota } from '../pantallas/cuotas/DetalleDeCuota.tsx';
 import { Mes } from '../pantallas/cuotas/Mes.tsx';
 import { MesesYMonto } from '../pantallas/cuotas/MesesYMonto.tsx';
 import { ElegirEscuela } from '../pantallas/ElegirEscuela.tsx';
+import { Evento } from '../pantallas/eventos/Evento.tsx';
+import { Eventos } from '../pantallas/eventos/Eventos.tsx';
+import { DetalleDePedido } from '../pantallas/indumentaria/DetalleDePedido.tsx';
+import { Pedidos } from '../pantallas/indumentaria/Pedidos.tsx';
 import { Ingreso, IngresoPortal } from '../pantallas/Ingreso.tsx';
 import { NoEncontrada } from '../pantallas/NoEncontrada.tsx';
 import { NuevaContrasena } from '../pantallas/NuevaContrasena.tsx';
@@ -84,8 +88,10 @@ export const rutas: RouteObject[] = [
           { path: '/cuotas/meses', element: <MesesYMonto /> },
           { path: '/cuotas/meses/:periodo', element: <Mes /> },
           { path: '/cuotas', element: <Cuotas /> },
-          { path: '/eventos', element: <PantallaProvisoria id="P-11" titulo="Eventos" issue={77} /> },
-          { path: '/indumentaria', element: <PantallaProvisoria id="P-13" titulo="Pedidos de indumentaria" issue={79} /> },
+          { path: '/eventos', element: <Eventos /> },
+          { path: '/eventos/:id', element: <Evento /> },
+          { path: '/indumentaria', element: <Pedidos /> },
+          { path: '/indumentaria/:id', element: <DetalleDePedido /> },
           { path: '/cobros/nuevo', element: <RegistrarPago /> },
           { path: '/cobros/pendientes', element: <PagosPendientes /> },
           { path: '/cobros/operaciones', element: <PantallaProvisoria id="P-16" titulo="Pagos y operaciones" issue={75} /> },

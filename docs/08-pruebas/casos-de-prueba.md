@@ -49,6 +49,8 @@ Los nombres de personas (Ana, Bruno, Carla, Laura) y los DNI son inventados. Cad
 | CU-16 Pago sin conexión | PR-CU16 | 10 |
 | CU-10 Apertura del mes | PR-CU10 | 10 |
 | CU-12 Ajustar, condonar o anular una deuda | PR-CU12 | 6 |
+| CU-13 Eventos | PR-CU13 | 7 |
+| CU-14 Pedidos de indumentaria | PR-CU14 | 6 |
 | CU-24 Recargos por mora | PR-CU24 | 15 |
 | CU-05 Preinscripción | PR-CU05 | 6 |
 | DNI: partición de equivalencia | PR-DNI | 6 |
@@ -59,7 +61,7 @@ Los nombres de personas (Ana, Bruno, Carla, Laura) y los DNI son inventados. Cad
 | Datos de salud | PR-SAL | 4 |
 | Modo soporte | PR-SOP | 3 |
 | CU-30 Mensajes a los tutores | PR-CU30 | 6 |
-| **Total** | | **107** |
+| **Total** | | **120** |
 
 ## CU-15 Registrar un pago
 
@@ -149,6 +151,33 @@ Cuota de marzo de $20.000, vencida el 10/03, con un recargo de $2.000.
 | PR-CU12-04 | RF-11, RN-33 | Escenario | Sin pagos. | Anular la cuota con un motivo. | La cuota y su recargo quedan anulados, no borrados, y Ana deja de deberlos. |
 | PR-CU12-05 | RF-11, RN-10 | Escenario | Sin pagos. | 1. Intentar condonar el recargo sin motivo.<br>2. Condonarlo con un motivo. | Sin motivo se rechaza.<br>Después, la deuda es $20.000 y queda registrado quién lo condonó y cuándo. |
 | PR-CU12-06 | RF-11, RN-33 | Escenario | Dos administradores ven la cuota en $20.000. | El primero la ajusta a $15.000 y el segundo a $18.000. | El segundo se rechaza (409) y ve el importe nuevo antes de decidir. |
+
+## CU-13 Crear un evento y anotar alumnos
+
+Viaje de $40.000. Ana y Bruno están activos; Carla está dada de baja.
+
+| ID | Requisito / regla | Técnica | Precondiciones y datos | Pasos | Resultado esperado |
+|---|---|---|---|---|---|
+| PR-CU13-01 | RF-19, RN-55, R-34 | Valores límite | Sin eventos. | Crear un evento con precio: -$1; $0; $40.000. Repetir sin descripción y sin nombre. | El de -$1 y el que no tiene nombre se rechazan (400).<br>Con $0 y con $40.000 se crean, con o sin descripción. |
+| PR-CU13-02 | RF-19, RN-56 | Escenario | Ana está anotada a $40.000. | Cambiar el precio a $50.000 y anotar a Bruno. | Ana sigue debiendo $40.000 y Bruno debe $50.000. |
+| PR-CU13-03 | RF-19, RN-56, R-36 | Escenario | Bruno no está anotado. | Enviar dos veces a la vez la inscripción de Bruno. | Queda una sola inscripción y una sola deuda; el otro envío responde 409. |
+| PR-CU13-04 | RF-19, RN-33, RN-60 | Transición de estados | Bruno está anotado y no pagó. | 1. Intentar anular sin motivo.<br>2. Anular con motivo.<br>3. Anotarlo otra vez. | Sin motivo se rechaza.<br>Anulada, deja de sumar deuda y queda en el historial.<br>Se lo puede anotar de nuevo. |
+| PR-CU13-05 | RF-19, RN-33, S-20 | Escenario | Ana pagó una seña de su inscripción. | Intentar anularla. | Se rechaza (422, RN-33) y el mensaje pide anular primero el pago. No cambia nada. |
+| PR-CU13-06 | RF-19, RN-56, S-19 | Partición de equivalencia | Carla está dada de baja. | 1. Intentar anotarla.<br>2. Anular una inscripción anterior suya sin pagos. | No se la puede anotar (422, RN-56).<br>La anulación se acepta. |
+| PR-CU13-07 | RF-19, RN-55 | Escenario | Dos administradores ven el evento a $40.000. | El primero lo cambia a $45.000 y el segundo a $50.000. | El segundo se rechaza (409) y ve el precio nuevo antes de decidir. |
+
+## CU-14 Registrar un pedido de indumentaria
+
+Fecha de hoy: 05/04/2027.
+
+| ID | Requisito / regla | Técnica | Precondiciones y datos | Pasos | Resultado esperado |
+|---|---|---|---|---|---|
+| PR-CU14-01 | RF-20, RN-58, RN-60 | Escenario | Ana activa. | Registrar un pedido de $18.000 con descripción. | Ana debe $18.000 en indumentaria, aparte de sus cuotas. |
+| PR-CU14-02 | RF-20, RN-58, R-37 | Valores límite | Ana activa. | Intentar con importe $0; con descripción de 201 caracteres; con fecha 06/04. Repetir con $0,01, 200 caracteres y fecha 05/04. | Los tres primeros se rechazan.<br>Los segundos se aceptan. |
+| PR-CU14-03 | RF-20, RN-58, R-50 | Escenario | Ana activa. | 1. Enviar dos veces a la vez el mismo formulario.<br>2. Reenviar la misma clave con otro importe. | Queda un solo pedido y los dos envíos devuelven el mismo.<br>La clave con otros datos se rechaza (409). |
+| PR-CU14-04 | RF-20, RN-33, RN-60 | Transición de estados | Pedido de Ana sin pagos. | Anularlo con un motivo. | Queda en el historial, anulado, y no suma deuda. |
+| PR-CU14-05 | RF-20, RN-33, S-20 | Escenario | Pedido de Ana con una seña. | Intentar anularlo. | Se rechaza (422, RN-33) y el mensaje pide anular primero el pago. |
+| PR-CU14-06 | RF-20, RN-58, S-19 | Partición de equivalencia | Carla está dada de baja. | Intentar registrarle un pedido. | Se rechaza (422, RN-58). |
 
 ## CU-24 Recargos por mora
 

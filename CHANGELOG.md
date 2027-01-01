@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ## [Sin publicar]
 
 ### Agregado
+- Pedidos de indumentaria (#79): se registran con alumno, fecha, importe y descripción, se listan con lo pagado y el saldo, y se pueden anular con un motivo. Un pedido enviado dos veces queda una sola vez (migración V19).
+- Anotar alumnos en un evento y anular una inscripción con un motivo (#78), con lo que pagó cada uno y filtro por categoría. Una inscripción o un pedido con pagos no se anula hasta anular el pago.
+- Eventos (#77), con un precio único que se puede cambiar: los ya anotados conservan el suyo.
 - Recargos por mora automáticos (#71): una tarea diaria aplica uno o dos, según las condiciones de cada mes, sobre lo que falta pagar de la cuota.
 - Listado de cuotas por alumno, mes y estado, con el detalle de cada una (#69). Se puede ajustar el importe o anular la cuota con un motivo, y agregar la cuota a quien entró con el mes ya abierto.
 - Condonar o anular un recargo, con un motivo (#70).

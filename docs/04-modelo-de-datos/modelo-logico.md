@@ -427,6 +427,7 @@ En el DER, el escalón es el discriminador. Como un recargo anulado se puede vol
 | anulado_por | bigint | Sí | FK → usuario | |
 | anulado_en | timestamptz | Sí | | |
 | motivo_anulacion | varchar(200) | Sí | | |
+| clave | uuid | Sí | UK (escuela_id, clave) | La genera la aplicación para que un pedido enviado dos veces quede una sola vez (V19, R-50) |
 
 ### 2.5 Pagos y recibos
 
@@ -1073,6 +1074,7 @@ El modelo se crea con migraciones SQL aplicadas con Flyway, en [`backend/db/migr
 | V16 | Un alumno puede tener más de una preinscripción aprobada (#64). |
 | V17 | El importe con descuento se redondea al peso y un mes se puede volver a abrir con otros recargos (#67). |
 | V18 | El importe de todas las cuotas, también las anuladas (vista `v_cuota`), para listarlas (#69). |
+| V19 | La clave que evita registrar dos veces un pedido de indumentaria (#79). |
 | Pendiente (Sprint 8) | Las tablas de mensajes de la sección 2.7, su seguridad por filas, sus permisos y su anonimización. |
 
 Para desarrollo hay además un juego de datos ficticios (una escuela de demostración con seis alumnos, pagos, recibos, un evento y un pedido) que se carga solo en ese entorno.

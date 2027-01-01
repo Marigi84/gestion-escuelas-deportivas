@@ -4,6 +4,7 @@ import { Campo } from './Campo.tsx';
 interface PropsBuscador {
   etiqueta: string;
   ayuda?: string;
+  error?: string | null;
   inicial?: string;
   /** Con lo escrito, sin espacios de más. Tiene que ser estable (`useCallback`). */
   alBuscar: (texto: string) => void;
@@ -13,7 +14,7 @@ interface PropsBuscador {
 const ESPERA = 300;
 
 /** Busca sola mientras se escribe. */
-export function Buscador({ etiqueta, ayuda, inicial = '', alBuscar }: PropsBuscador) {
+export function Buscador({ etiqueta, ayuda, error, inicial = '', alBuscar }: PropsBuscador) {
   const [escrito, setEscrito] = useState(inicial);
   const buscado = useRef(inicial);
 
@@ -28,7 +29,7 @@ export function Buscador({ etiqueta, ayuda, inicial = '', alBuscar }: PropsBusca
   }, [escrito, alBuscar]);
 
   return (
-    <Campo etiqueta={etiqueta} ayuda={ayuda}>
+    <Campo etiqueta={etiqueta} ayuda={ayuda} error={error}>
       {(c) => <input {...c} type="search" autoComplete="off" maxLength={100} value={escrito} onChange={(e) => setEscrito(e.target.value)} />}
     </Campo>
   );

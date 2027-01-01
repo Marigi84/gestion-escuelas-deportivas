@@ -92,6 +92,7 @@ R-32 incluye los recargos condonados para que el proceso diario no vuelva a apli
 | R-35 | inscripcion_evento | Precio no negativo. Estado `vigente` o `anulada`, con quién, cuándo y motivo si está anulada. | CHECK | RN-56, RN-60 |
 | R-36 | inscripcion_evento | Un alumno tiene a lo sumo una inscripción vigente en cada evento. | Índice único parcial | RN-56 |
 | R-37 | pedido_indumentaria | Importe mayor que 0. Estado `vigente` o `anulado`, con quién, cuándo y motivo si está anulado. | CHECK | RN-58, RN-60 |
+| R-50 | pedido_indumentaria | La clave del formulario no se repite en la escuela. Los pedidos sin clave no chocan entre sí. | Índice único (`escuela_id`, `clave`) | RN-58 |
 
 ### 2.5 Pagos y recibos
 
@@ -137,6 +138,8 @@ R-32 incluye los recargos condonados para que el proceso diario no vuelva a apli
 | S-16 | RN-29 | Aviso de un alumno ya existente o de otra preinscripción pendiente con el mismo DNI. | Búsqueda por `dni_alumno` y por el DNI del alumno en la escuela. |
 | S-17 | RN-26 | La fecha de nacimiento no es futura, y la fecha de pago no es posterior a la de registro. | Validación al guardar, con la hora de Argentina (RNF-24). En la base no se puede usar la fecha actual en un CHECK. |
 | S-18 | RN-11 | Una operación o devolución nueva usa una forma de pago habilitada. | Validación al registrar. La base solo exige que la forma sea de la escuela (R-49), porque los pagos anteriores conservan una forma que después se deshabilitó. |
+| S-19 | RN-56, RN-58 | Solo se anota en un evento, o se le registra un pedido, a un alumno activo. | Con el alumno bloqueado, así no se cruza con su baja. |
+| S-20 | RN-33 | Una inscripción o un pedido con imputaciones vigentes no se anula. | Con el alumno y la deuda bloqueados antes de comprobarlo. |
 
 ## 4. Para el modelo físico
 

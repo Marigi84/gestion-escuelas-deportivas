@@ -10,7 +10,7 @@ interface PropsMenu {
 }
 
 /** Opciones que siguen marcadas en las pantallas de adentro: las pestañas de la configuración, las fichas y cada mes. */
-const CON_SUBPANTALLAS = ['/configuracion', '/alumnos', '/tutores', '/cuotas', '/cuotas/meses'];
+const CON_SUBPANTALLAS = ['/configuracion', '/alumnos', '/tutores', '/cuotas', '/cuotas/meses', '/eventos', '/indumentaria'];
 /** La dirección de los meses empieza igual que la de las cuotas, pero es otra opción. */
 const esExacta = (ruta: string, pathname: string) => !CON_SUBPANTALLAS.includes(ruta) || (ruta === '/cuotas' && pathname.startsWith('/cuotas/meses'));
 const esLaActual = (ruta: string, pathname: string) => pathname === ruta || (!esExacta(ruta, pathname) && pathname.startsWith(`${ruta}/`));
