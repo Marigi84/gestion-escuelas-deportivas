@@ -4,16 +4,19 @@ Qué hacer si algo deja de funcionar, si una publicación salió mal o si alguie
 
 ## Cómo te enterás
 
-| Aviso por mail de GitHub | Qué pasó | Seguir en |
+| Aviso por mail | Qué pasó | Seguir en |
 |---|---|---|
-| **Vigilancia** | La aplicación, la API o la base no responden | [No responde](#no-responde) |
+| **UptimeRobot** | La aplicación o la API no responden | [No responde](#no-responde) |
+| **Vigilancia** (GitHub) | La aplicación, la API o la base no responden | [No responde](#no-responde) |
 | **Aplicación web**, paso "abre y se comunica con la API" | La versión recién publicada no funciona | [Volver a la versión anterior](#volver-a-la-version-anterior) |
 | **Publicar la API** | Falló una migración o la API nueva no responde | [Volver a la versión anterior](#volver-a-la-version-anterior) |
 | **Respaldar la base** o **Tareas diarias** | No salió la copia o una tarea de la noche | [Respaldos](respaldos.md#si-algo-falla) y [tareas programadas](publicacion.md#tareas-programadas) |
 
-La vigilancia (`vigilancia.yml`) corre cada 15 minutos. Comprueba la aplicación y la API en cada corrida, y la base una vez por hora, para no gastar las horas gratis de Neon. Reintenta durante un minuto y medio antes de avisar. Mientras el problema sigue, llega un mail por corrida. Cuando se arregla, dejan de llegar.
+UptimeRobot mira la aplicación y la API cada 5 minutos, y avisa cuando se caen y cuando vuelven. Es el aviso más rápido.
 
-GitHub puede demorar las corridas programadas y las apaga después de 60 días sin actividad en el repositorio. Los mails le llegan a quien creó o cambió por última vez el horario del flujo.
+La vigilancia de GitHub (`vigilancia.yml`) está programada cada 15 minutos, pero GitHub la demora: entre el 31/12/2026 y el 1/1/2027 pasó hasta 7 horas sin correr. Es la única que mira la base. Comprueba la aplicación y la API en cada corrida, y la base una vez por hora, para no gastar las horas gratis de Neon. Reintenta durante un minuto y medio antes de avisar. Mientras el problema sigue, llega un mail por corrida. Cuando se arregla, dejan de llegar.
+
+GitHub además apaga las corridas programadas después de 60 días sin actividad en el repositorio. Los mails le llegan a quien creó o cambió por última vez el horario del flujo.
 
 ## No responde
 

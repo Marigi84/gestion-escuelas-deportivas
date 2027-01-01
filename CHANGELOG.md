@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## [Sin publicar]
 
+## [0.5.0] - 2027-01-01
+
+Cuotas, recargos, eventos e indumentaria, y aviso de caídas: el Sprint 5.
+
 ### Agregado
 - Pedidos de indumentaria (#79): se registran con alumno, fecha, importe y descripción, se listan con lo pagado y el saldo, y se pueden anular con un motivo. Un pedido enviado dos veces queda una sola vez (migración V19).
 - Anotar alumnos en un evento y anular una inscripción con un motivo (#78), con lo que pagó cada uno y filtro por categoría. Una inscripción o un pedido con pagos no se anula hasta anular el pago.
@@ -14,7 +18,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - Anular la apertura de un mes mientras nadie haya pagado, y marcar un mes como sin cobro (#68).
 - Apertura del mes (#67): el administrador revisa el monto, el vencimiento y los recargos que propone la escuela, y se genera una cuota por alumno activo, con el descuento por hermanos y los saldos a favor ya descontados.
 - Monto de la cuota (#66), con su historial y la fecha desde la que rige cada uno, y el estado de los meses del año.
-- Vigilancia (#146): cada 15 minutos se comprueba que la aplicación y la API respondan, y una vez por hora la base. Si algo falla, llega un mail.
+- Vigilancia (#146): cada 15 minutos se comprueba que la aplicación y la API respondan, y una vez por hora la base. Si algo falla, llega un mail. Además, UptimeRobot mira la aplicación y la API cada 5 minutos.
 - Guía de incidentes (#147): volver a la versión anterior, cerrar accesos, cambiar claves y avisar a las escuelas.
 - Las contraseñas muy conocidas se rechazan al elegir una (#151). El mínimo sigue en 8 caracteres y las que ya existen siguen sirviendo.
 - La aplicación se comprueba en un navegador después de cada publicación (#150).

@@ -95,7 +95,7 @@ La API responde solo cantidades, porque el registro de GitHub Actions es públic
 - `https://api.sportgestor.com.ar/api/v1/salud` responde `{"estado":"UP"}` (también lo prueba `publicar-api.yml` al final).
 - `https://app.sportgestor.com.ar` muestra el ingreso (lo prueba `app.yml` al final, en un navegador), y con el administrador de los datos ficticios abre su escuela.
 
-Entre publicaciones, `vigilancia.yml` lo comprueba cada 15 minutos. Si algo falla: [Incidentes y vuelta a la versión anterior](incidentes.md).
+Entre publicaciones, UptimeRobot mira la aplicación y la API cada 5 minutos (plan gratis, sin consultar la base), y `vigilancia.yml` mira además la base. Si algo falla: [Incidentes y vuelta a la versión anterior](incidentes.md).
 
 ## Límites a tener en cuenta
 
