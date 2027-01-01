@@ -93,7 +93,8 @@ Las vistas calculan los datos derivados que el modelo no guarda ([normalización
 
 | Vista | Qué devuelve | Regla |
 |---|---|---|
-| `v_cuota_importe` | Importe vigente de cada cuota: el último ajuste o, si no hay, el monto con el descuento, redondeado al peso. | RN-06, RN-33 |
+| `v_cuota` | Cada cuota, también las anuladas, con su importe: el último ajuste o, si no hay, el monto con el descuento, redondeado al peso. | RN-06, RN-33 |
+| `v_cuota_importe` | Lo mismo, solo de las cuotas vigentes. Es la base de `v_deuda`. | RN-06, RN-33 |
 | `v_deuda` | Cada deuda vigente (cuota, recargo, inscripción o pedido) con su concepto, vencimiento, importe y saldo. | RN-14, RN-48, RN-49, RN-60 |
 | `v_saldo_a_favor` | Saldo a favor de cada pago de cuotas: importe menos lo imputado y lo devuelto. | RN-15, RN-63 |
 | `v_recaudacion` | Por escuela, mes, forma de pago y concepto: lo cobrado, lo devuelto y el neto. | RN-50 |
@@ -130,10 +131,11 @@ Se descartó el nivel `SERIALIZABLE`: protege sin bloqueos explícitos, pero obl
 | **Registrar un pago** (CU-15) | Crear la operación y sus pagos; controlar que sumen el importe; imputar a las deudas, de la más antigua a la más nueva; emitir un recibo por pago; auditar. | Las deudas del alumno, en orden de `id`; al final, el numerador de la escuela. | RN-12 a RN-16, RN-19 a RN-21, S-03 a S-08, S-13, S-14 |
 | **Sincronizar un pago sin conexión** (CU-16) | Igual que el anterior. Si el `uuid` de la operación ya existe, devuelve la existente sin repetirla. | Lo mismo. El doble envío lo frena la clave primaria de la operación. | RN-17, RNF-15 |
 | **Abrir el mes** (CU-10) | Crear o reabrir el mes con monto, vencimiento y recargos; generar una cuota por alumno activo con su descuento; imputar los saldos a favor; auditar. | El mes, la escuela (como los cambios de grupo familiar) y los alumnos en orden de `id`. Si dos administradores lo abren a la vez, el segundo espera y se rechaza: la clave única del mes y la de cuota vigente lo frenan. | RN-03, RN-05, RN-06, RN-15, S-10, S-12 |
-| **Anular la apertura** (CU-10) | Verificar que no haya pagos posteriores; anular las cuotas y sus recargos; revertir las imputaciones de saldos a favor; registrar la anulación. | El mes y sus cuotas. | RN-61, S-11 |
+| **Anular la apertura** (CU-10) | Verificar que no haya pagos posteriores; anular las cuotas y sus recargos; revertir las imputaciones de saldos a favor e imputarlos a las otras cuotas que se deban; registrar la anulación. | El mes, la escuela y los alumnos de sus cuotas, en orden de `id`. Así ningún pago se imputa mientras se anula. | RN-61, S-11 |
+| **Agregar, ajustar o anular una cuota, y condonar o anular un recargo** (CU-10, CU-12) | Controlar el estado; guardar el cambio con su motivo; si lo pagado supera lo que queda, liberar la diferencia e imputarla a las otras deudas; auditar. | El mes (compartido, para no cruzarse con la anulación de su apertura) y el alumno. | RN-10, RN-30, RN-33 |
 | **Anular un pago** (CU-17) | Anular el pago; revertir sus imputaciones; anular su recibo; anular la operación si no le quedan pagos vigentes; auditar. | El pago y su operación. | RN-18, RN-23 |
 | **Registrar una devolución** (CU-28) | Verificar el saldo a favor; registrar la devolución; auditar. | El pago. | RN-63, S-05, S-09 |
-| **Aplicar recargos** (CU-24, proceso diario) | Para cada cuota vencida con saldo, crear el recargo del escalón que corresponde. Una transacción por escuela. | Las cuotas de la escuela que vencen ese día. Si dos procesos corren a la vez, el índice R-32 rechaza el recargo repetido. | RN-08, RN-09 |
+| **Aplicar recargos** (CU-24, proceso diario) | Para cada cuota vencida con saldo, crear el recargo del escalón que corresponde, si todavía no tuvo ninguno de ese escalón. Una transacción por escuela. | Las cuotas de la escuela que vencen ese día. Si dos procesos corren a la vez, el índice R-32 rechaza el recargo repetido. | RN-08, RN-09 |
 
 ### 4.3 Ejemplo: dos cobros simultáneos de la misma cuota
 

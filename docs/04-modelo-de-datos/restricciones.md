@@ -82,7 +82,7 @@ R-20 usa una restricción de exclusión de PostgreSQL (`EXCLUDE USING gist`), qu
 | R-32 | recargo | Una cuota tiene a lo sumo un recargo vigente o condonado por escalón. Un recargo anulado se puede volver a calcular. | Índice único parcial | RN-09, RN-10, RN-62 |
 | R-33 | ajuste | El importe nuevo no es negativo y es distinto del anterior. Motivo no vacío. | CHECK | RN-30, RN-33 |
 
-R-32 incluye los recargos condonados para que el proceso diario no vuelva a aplicar un recargo que el administrador decidió no cobrar.
+R-32 incluye los recargos condonados para que el proceso diario no vuelva a aplicar un recargo que el administrador decidió no cobrar. Los anulados no los frena el índice, porque RN-62 los recalcula: el proceso diario tiene que omitir todo escalón que ya tenga un recargo en esa cuota, en cualquier estado.
 
 ### 2.4 Eventos e indumentaria
 

@@ -15,9 +15,15 @@ export function aCentavos(texto: string): number | null {
 
 /** Lo que se escribe como importe, con o sin puntos de miles: "30.000,50" → "30000.50". `null` si no es un importe mayor que cero. */
 export function leerImporte(texto: string): string | null {
+  const importe = leerImporteOCero(texto);
+  return importe === '0.00' ? null : importe;
+}
+
+/** Como `leerImporte`, pero también acepta el cero. */
+export function leerImporteOCero(texto: string): string | null {
   const limpio = texto.trim();
   const centavos = aCentavos(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(limpio) ? limpio.replace(/\./g, '') : limpio);
-  return centavos ? deCentavos(centavos) : null;
+  return centavos === null ? null : deCentavos(centavos);
 }
 
 /** Un importe para corregirlo en un campo: "30000.00" → "30000", "30000.50" → "30000,50". */

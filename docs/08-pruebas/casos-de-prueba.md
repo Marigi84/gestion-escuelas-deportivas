@@ -47,7 +47,8 @@ Los nombres de personas (Ana, Bruno, Carla, Laura) y los DNI son inventados. Cad
 | Importes: valores límite | PR-IMP | 4 |
 | Formas de pago: partición de equivalencia | PR-FP | 3 |
 | CU-16 Pago sin conexión | PR-CU16 | 10 |
-| CU-10 Apertura del mes | PR-CU10 | 8 |
+| CU-10 Apertura del mes | PR-CU10 | 10 |
+| CU-12 Ajustar, condonar o anular una deuda | PR-CU12 | 6 |
 | CU-24 Recargos por mora | PR-CU24 | 15 |
 | CU-05 Preinscripción | PR-CU05 | 6 |
 | DNI: partición de equivalencia | PR-DNI | 6 |
@@ -58,7 +59,7 @@ Los nombres de personas (Ana, Bruno, Carla, Laura) y los DNI son inventados. Cad
 | Datos de salud | PR-SAL | 4 |
 | Modo soporte | PR-SOP | 3 |
 | CU-30 Mensajes a los tutores | PR-CU30 | 6 |
-| **Total** | | **99** |
+| **Total** | | **107** |
 
 ## CU-15 Registrar un pago
 
@@ -133,6 +134,21 @@ Cuota de referencia de $20.000, vencimiento el 10 y descuento por hermanos del 1
 | PR-CU10-06 | RF-11, RN-61, S-11 | Escenario | Marzo abierto sin pagos. Ana con $5.000 de saldo a favor imputado. | 1. Anular la apertura indicando un motivo.<br>2. Abrir marzo de nuevo. | El mes y las cuotas quedan anulados, no borrados, con motivo, usuario y fecha.<br>El saldo a favor de Ana vuelve a estar disponible.<br>Al reabrir se generan las cuotas y se imputa de nuevo. |
 | PR-CU10-07 | RF-11, RN-61, S-11 | Escenario | Marzo abierto y una cuota con un pago registrado después de la apertura. | Intentar anular la apertura. | El sistema rechaza la anulación (422, RN-61) y sugiere corregir con ajustes.<br>Las cuotas siguen vigentes. |
 | PR-CU10-08 | RF-11, RN-04, RN-49 | Escenario | Enero no se cobra. El dashboard avisa que el mes no está abierto. | Marcar enero como sin cobro. | El mes queda sin cobro y no se genera ninguna cuota.<br>El aviso del dashboard desaparece. |
+| PR-CU10-09 | RF-11, RN-30 | Escenario | Marzo abierto. Diego se da de alta el 15/03. | 1. Ver los alumnos sin cuota de marzo.<br>2. Agregarle la cuota con $10.000.<br>3. Intentar agregársela otra vez. | El aviso muestra a Diego y propone $20.000.<br>La cuota queda en $10.000 y el aviso desaparece.<br>La segunda se rechaza (409). |
+| PR-CU10-10 | RF-11, RN-61 | Escenario | Marzo abierto sin pagos. Hoy es 02/04. | Anular la apertura de marzo. | Las cuotas quedan anuladas.<br>El sistema avisó antes de confirmar que marzo no se puede volver a abrir. |
+
+## CU-12 Ajustar, condonar o anular una deuda
+
+Cuota de marzo de $20.000, vencida el 10/03, con un recargo de $2.000.
+
+| ID | Requisito / regla | Técnica | Precondiciones y datos | Pasos | Resultado esperado |
+|---|---|---|---|---|---|
+| PR-CU12-01 | RF-11, RN-33 | Escenario | Sin pagos. | Ajustar la cuota a $15.000 con un motivo. | La deuda es $17.000: el recargo no cambia.<br>El historial muestra el importe anterior, el nuevo, el motivo, quién y cuándo. |
+| PR-CU12-02 | RF-11, RN-33 | Partición de equivalencia | Sin pagos. | Intentar ajustar a: -1; $20.000 (el mismo); $15.000 sin motivo. | Los tres se rechazan y la cuota no cambia. |
+| PR-CU12-03 | RF-11, RN-33, RN-14, RN-15 | Escenario | Ana pagó $20.000 de marzo y debe $4.000 de abril. | Ajustar marzo a $15.000. | De los $5.000 que sobran, $4.000 pagan abril y $1.000 quedan a favor. |
+| PR-CU12-04 | RF-11, RN-33 | Escenario | Sin pagos. | Anular la cuota con un motivo. | La cuota y su recargo quedan anulados, no borrados, y Ana deja de deberlos. |
+| PR-CU12-05 | RF-11, RN-10 | Escenario | Sin pagos. | 1. Intentar condonar el recargo sin motivo.<br>2. Condonarlo con un motivo. | Sin motivo se rechaza.<br>Después, la deuda es $20.000 y queda registrado quién lo condonó y cuándo. |
+| PR-CU12-06 | RF-11, RN-33 | Escenario | Dos administradores ven la cuota en $20.000. | El primero la ajusta a $15.000 y el segundo a $18.000. | El segundo se rechaza (409) y ve el importe nuevo antes de decidir. |
 
 ## CU-24 Recargos por mora
 
